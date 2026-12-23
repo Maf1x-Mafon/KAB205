@@ -81,6 +81,10 @@ def route(env,start,active):
    for notice in rows:
     if not notice['valentine']:notice['sender_name']=public_sender_name(notice['sender_name'])
    return response(start,{'staff':False,'notices':rows,'count':sum(not r['seen'] for r in rows)})
+  if path=='/communications/clear' and method=='POST' and user:
+   import social
+   if not social.clear_notices(db,user['account_id'],data):return response(start,{'error':'Проверьте запрос.'},'400 Bad Request')
+   return response(start,{'ok':True})
   if path=='/communications/read' and method=='POST' and user:
    ident=data.get('id')
    if type(ident) is not int:return response(start,{'error':'Некорректное уведомление.'},'400 Bad Request')

@@ -1,6 +1,7 @@
 """Fixed inline interface illustrations, with no external image requests."""
 import hashlib,html
 PATHS={
+'arcade':'<path d="M7 6h10q3 0 4 5l1 6q-1 4-4 1l-3-3H9l-3 3q-3 3-4-1l1-6q1-5 4-5Z M6 10.5h4 M8 8.5v4 M15 11.5h.1 M18 9.5h.1"/>',
 'messenger':'<path d="M4 4h16v12H9l-5 4z"/><path d="M8 8h8M8 12h5"/>',
 'modules':'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
 'materials':'<path d="M3 7V4h7l3 3h8v13H3z"/>',

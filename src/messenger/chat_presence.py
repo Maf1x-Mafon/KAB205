@@ -7,6 +7,9 @@ def cards(db,who,people,inbox,env):
  peers={'self':(who[0],str(who[1]))}
  if who[0]=='staff':
   for row in people:peers['dm:'+row['login']]=('staff',row['login'])
+ if who[0]=='student':
+  for key,room in inbox['rooms'].items():
+   if key.startswith('fr:'):peers[key]=('student',str(room['avatar']))
  import student_dialogues
  for i,login,uid in db.execute('select c.id,c.staff,c.account from student_chats c '+student_dialogues._membership(who),(who[1],)):
   key='sc:'+str(i)

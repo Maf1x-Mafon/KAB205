@@ -18,7 +18,7 @@ def setup():
 def destination(who,key):
     staff=who[0]=='staff'
     base=admin_domain.ADMIN if staff else p.ORIGIN
-    paths={'modules':'/modules','profile':'/account-ui/profile' if staff else '/profile','progress':'/my-progress','messenger':'/messenger','admin':'/admin','backups':'/admin/backups','requests':'/admin/password-requests','logout':'/logout'}
+    paths={'arcade':'/account-ui/arcade','modules':'/modules','profile':'/account-ui/profile' if staff else '/profile','progress':'/my-progress','messenger':'/messenger','admin':'/admin','backups':'/admin/backups','requests':'/admin/password-requests','logout':'/logout'}
     if key not in paths or not staff and key in ('admin','backups','requests'):raise ValueError()
     return base,paths[key]
 
@@ -32,6 +32,9 @@ def header(who,env):
         entries=[('messenger','Мессенджер')]+entries+[('admin','Управление')]
         if who[1]=='portalowner':entries.append(('backups','Резервные копии'))
     else:entries.extend([('messenger','Мессенджер'),('progress','Мой прогресс'),('profile','Личный кабинет')])
+    if not staff:
+        entries.append(('arcade','Мини-игры'))
+        if path=='/account-ui/arcade':active='arcade'
     def link(key):
         if key=='materials':return '/' if on_disk else '/disk/connect'
         if on_disk:return '/account-ui/return?'+urlencode({'destination':key})
@@ -56,6 +59,15 @@ def header(who,env):
 
 def route(env,start):
     path=env.get('PATH_INFO','');host=env.get('HTTP_HOST','').split(':')[0]
+    if path=='/account-ui/arcade':
+        import management
+        student=management.student(env)
+        if not student or management.identity(env) or host not in ('kab205.test','www.kab205.test'):
+            return p.response(start,'Доступ только для студентов','403 Forbidden')
+        if env['REQUEST_METHOD'] not in ('GET','HEAD'):
+            return p.response(start,'','405 Method Not Allowed')
+        body=(p.ROOT/'arcade.html').read_text().replace('__UID__',str(int(student[0])))
+        return p.response(start,p.page('Мини-игры',body),headers=[('Cache-Control','private, no-store')])
     if path not in ('/account-ui/return','/account-ui/accept','/account-ui/disk-logout'):return None
     import community
     if path=='/account-ui/accept':
@@ -108,6 +120,6 @@ def route(env,start):
         db.execute('DELETE FROM site_returns WHERE expires<=?',(time.time(),))
         db.execute('INSERT INTO site_returns VALUES(?,?,?,?,?,?,?)',(p.digest(ticket),*who,key,int(time.time())+60,session['expires'],p.digest(env.get('HTTP_USER_AGENT',''))))
         if key=='logout':db.execute('DELETE FROM disk_sessions WHERE token=?',(p.digest(disk_token),))
-    destination_label={'modules':'Учебные модули','profile':'Личный кабинет','progress':'Мой прогресс','messenger':'Мессенджер','admin':'Управление','backups':'Резервные копии','requests':'Уведомления','logout':'Вход в кабинет'}[key]
+    destination_label={'arcade':'Мини-игры','modules':'Учебные модули','profile':'Личный кабинет','progress':'Мой прогресс','messenger':'Мессенджер','admin':'Управление','backups':'Резервные копии','requests':'Уведомления','logout':'Вход в кабинет'}[key]
     body='<main class="form-area"><div><h1>Открываем кабинет</h1><form id="site-return" action="'+base+'/account-ui/accept" method="post"><input type="hidden" name="ticket" value="'+ticket+'"><button>Продолжить</button></form></div></main><script>document.getElementById("site-return").submit()</script>'
     return p.response(start,transition_page.page(body,destination_label),headers=[('Referrer-Policy','strict-origin-when-cross-origin'),('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action "+base+"; base-uri 'none'")])

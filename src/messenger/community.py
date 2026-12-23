@@ -2,6 +2,7 @@ import academic
 import chat_inbox
 import chat_history
 import student_dialogues
+import social
 """Shared profile avatars, staff messenger and authenticated request context."""
 import base64
 import contextvars
@@ -44,6 +45,7 @@ def setup():
         """)
         chat_inbox.setup(db)
         student_dialogues.setup(db)
+        social.setup(db)
         migrate_private_server_rooms(db)
 
 def migrate_private_server_rooms(db):
@@ -176,6 +178,9 @@ def messenger_api(env,start,who):
             chat_inbox.change(db,login,room,peer,d)
             inbox=chat_inbox.inbox(db,login)
         return reply(start,{'ok':True,'inbox':inbox})
+    if requested!='server':
+        try:social.clean(d.get('body'))
+        except ValueError:return reply(start,{'error':'Проверьте текст. Оскорбления и внешние ссылки запрещены.'},'400 Bad Request')
     body=d.get('body','');nonce=d.get('nonce','')
     if not isinstance(body,str) or not body.strip() or len(body)>4000:raise ValueError('Введите сообщение до 4000 символов.')
     if not isinstance(nonce,str) or not 8<=len(nonce)<=80:raise ValueError('Обновите страницу.')
@@ -261,6 +266,10 @@ def route(env,start):
             if path=='/communications/info' and env['REQUEST_METHOD']=='GET':
                 rows=[dict(r) for r in db.execute('SELECT id,sender_name,sender_role,title,body,created,seen FROM student_notices WHERE account=? ORDER BY id DESC LIMIT 50',(who[1],))]
                 return reply(start,{'staff':False,'notices':rows,'count':sum(not r['seen'] for r in rows)})
+            if path=='/communications/clear' and env['REQUEST_METHOD']=='POST':
+                try:ok=social.clear_notices(db,who[1],data(env))
+                except ValueError:ok=False
+                return reply(start,{'ok':ok},'200 OK' if ok else '400 Bad Request')
             if path=='/communications/read' and env['REQUEST_METHOD']=='POST':
                 try:d=data(env)
                 except (ValueError,TypeError):return reply(start,{'error':'Проверьте запрос.'},'400 Bad Request')
@@ -296,9 +305,11 @@ def route(env,start):
         if who[0]!='student':return reply(start,{'error':'Недоступно.'},'403 Forbidden')
         with p.database() as db:db.execute('DELETE FROM profile_avatars WHERE account=?',(who[1],))
         return reply(start,{'ok':True,'avatar':me(who)['avatar']})
+    if path=='/messenger/social':return social.route(env,start,who)
+    if path.startswith('/messenger/gif/'):return social.gif(path,start)
     if path=='/messenger/contacts':return student_dialogues.contacts(env,start,who)
     if path=='/messenger':
-        page=(p.ROOT/'messenger.html').read_text().replace('__CHAT_KIND__',who[0])
+        page=(p.ROOT/'messenger.html').read_text().replace('/*SOCIAL*/',(p.ROOT/'social.js').read_text()).replace('__GIF_COUNT__',str(len(social.gifs()))).replace('__CHAT_KIND__',who[0])
         if who[0]=='staff':
             page=page.replace('<!--STUDENT_PICKER-->',(p.ROOT/'student-picker.html').read_text())
             page+=(p.ROOT/'command-menu.html').read_text()

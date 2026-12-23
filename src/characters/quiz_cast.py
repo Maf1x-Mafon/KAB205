@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from quiz_format import Invalid
 
-COUNTS = dict(skin=6, hair=10, color=6, top=32, pants=10, shoes=11, hat=7, glasses=4)
+COUNTS = dict(skin=6, hair=10, color=6, top=63, pants=10, shoes=11, hat=7, glasses=4)
 MOTIONS = ('dance','wave','jump','cheer','sway','float')
 
 
@@ -71,6 +71,18 @@ def unlocked(db,uid):
     tree=tree or 'tree' in goals
     extra={i for i,ok in [(100,tree),(101,'skin' in goals),(102,'save' in goals),(103,n>=1),(104,n>=2),(105,n>=3),(106,n>=5),(107,n>=10)] if ok}
     extra.update(108+i for i,t in enumerate([0,1,2,3,5,8,10,12,15,20,25,30]) if n>=t and (t>0 or "save" in goals))
+    import seasons,time
+    cfg=db.execute("SELECT mode,students FROM portal_appearance JOIN winter_audience USING(id) WHERE id=1").fetchone()
+    active=seasons.current(cfg) if cfg and cfg['students'] else ''
+    if active and active==seasons.holiday(seasons.today()):
+        goal='festival:'+active
+        db.execute("INSERT OR IGNORE INTO wardrobe_achievements VALUES(?,?,?)",(uid,goal,int(time.time())))
+        goals.add(goal)
+    extra.update(404+i for i,key in enumerate(['winter', 'christmas', 'oldyear', 'water', 'students', 'love', 'defender', 'mar8', 'mas', 'equinox', 'laugh', 'space', 'willow', 'easter', 'may', 'victory', 'letters', 'bell', 'children', 'russia', 'trinity', 'kupala', 'family', 'knowledge', 'teacher', 'halloween', 'unity']) if 'festival:'+key in goals)
+    if 'friend' in goals:extra.add(400)
+    if db.execute('SELECT 1 FROM prompt_entries WHERE account=? LIMIT 1',(uid,)).fetchone():extra.add(401)
+    if n>=7:extra.add(402)
+    if n>=16:extra.add(403)
     old=current(db,uid)
     extra.update(reward_item(k,v) for k,v in old.items() if reward_item(k,v))
     if 'save' in goals:extra.update([111,131,141,151,161])
@@ -90,7 +102,7 @@ def save(db, uid, look, now):
     db.execute("insert or ignore into wardrobe_achievements values(?,?,?)",(uid,'save',now))
     needed={look[k]+offset for k,offset,limit in [('top',0,8),('pants',5,5),('shoes',10,5)] if limit<=look[k]<{"top":10,"pants":8,"shoes":9}[k]}
     needed.update(reward_item(k,v) for k,v in look.items() if reward_item(k,v))
-    if look['top']>=12:needed.add(100+look['top']-12)
+    if look['top']>=12:needed.add((400+look["top"]-32 if look["top"]>=32 else 100+look["top"]-12))
     if needed and not needed.issubset(unlocked(db,uid)):raise Invalid('Эта награда пока закрыта.')
     value=json.dumps(checked(look),separators=(',',':'))
     db.execute("""INSERT INTO quiz_characters(account,costume,updated) VALUES(?,?,?)

@@ -216,7 +216,7 @@ def render(start,active,body,title='Резервные копии',status='200 O
  import backup_domain
  return backup_domain.page(start,active,body,title,status)
 
-CONFIRMATION_WORDS={'restore':'ВОССТАНОВИТЬ','delete':'УДАЛИТЬ','undo':'ОТМЕНИТЬ'}
+CONFIRMATION_WORDS={'prune':'ОЧИСТИТЬ','restore':'ВОССТАНОВИТЬ','delete':'УДАЛИТЬ','undo':'ОТМЕНИТЬ'}
 
 CONFIRMATION_SLIDER='''<style>
 .backups-page .backup-confirmation{max-width:42rem;min-width:0;overflow-wrap:anywhere}
@@ -281,24 +281,28 @@ def route(env,start):
   if action=='create':create();return p.redirect(start,'/admin/backups')
   if action.endswith('-prepare'):
    kind=action[:-8]
-   if kind not in ('restore','delete','undo'):raise ValueError('Неизвестное действие')
+   if kind not in CONFIRMATION_WORDS:raise ValueError('Неизвестное действие')
    if kind=='undo':
     state=undo_state()
     if not state:raise ValueError('Срок отмены истёк или восстановление уже отменено.')
     name=state['before_name']
-   checked(name)
+   if kind=='prune':
+    name='Старые резервные копии'
+   else:checked(name)
    if kind=='delete' and protected(name):raise ValueError('Копия защищена на время отмены восстановления.')
    token=challenge(env,kind,name);word=CONFIRMATION_WORDS[kind]
-   label={'delete':'Удаление копии','restore':'Использовать / откатить базу','undo':'Отмена восстановления'}[kind]
+   label={'prune':'Очистка старых копий','delete':'Удаление копии','restore':'Использовать / откатить базу','undo':'Отмена восстановления'}[kind]
    warning='Копия будет удалена с сервера.' if kind=='delete' else 'Текущее состояние будет заменено выбранной копией. Все текущие работы сначала сохранятся в отдельный архив. Пользователям потребуется войти заново.'
+   if kind=='prune':warning='Удалить старые архивы? Останутся две последние исправные копии и защищённая копия для отмены восстановления, если она есть.'
    body='<p role="alert">'+warning+'</p><p>'+html.escape(name)+'</p><form method="post" class="backup-confirmation" autocomplete="off"><input type="hidden" name="action" value="'+kind+'-confirm"><input type="hidden" name="name" value="'+html.escape(name,quote=True)+'"><input type="hidden" name="token" value="'+token+'">'+CONFIRMATION_SLIDER+'<label>Введите '+word+'<input name="confirmation" required autocomplete="off" pattern="'+word+'"></label><div class="backup-actions"><button type="submit" class="secondary" disabled>Подтвердить</button><a class="button" href="/admin/backups">Отмена</a></div></form>'+CONFIRMATION_SCRIPT
    return render(start,active,body,label)
   if action.endswith('-confirm'):
    kind=action[:-8]
-   if kind not in ('restore','delete','undo'):raise ValueError('Неизвестное действие')
+   if kind not in CONFIRMATION_WORDS:raise ValueError('Неизвестное действие')
    word=CONFIRMATION_WORDS[kind]
    if values.get('slider')!='100' or values.get('accepted')!='yes' or values.get('confirmation')!=word:raise ValueError('Требуется дополнительное подтверждение.')
    consume(env,values.get('token',''),kind,name)
+   if kind=='prune':prune();return p.redirect(start,'/admin/backups')
    if kind=='delete':delete(name);return p.redirect(start,'/admin/backups')
    if kind=='undo':
     state=undo_state()
@@ -317,7 +321,7 @@ def route(env,start):
    return render(start,active,'<p>Состояние восстановлено. Служба перезапускается; войдите заново через несколько секунд.</p><a class="button" href="/login">Войти</a>','Восстановление выполнено')
   raise ValueError('Неизвестное действие')
  if method!='GET':return p.response(start,'','405 Method Not Allowed')
- body='<p>Копия создаётся каждые 6 часов. Очистка выполняется раз в 3 дня и сохраняет все копии за последние 24 часа, а также последнюю исправную копию и копию для отмены восстановления. В архив входят база, работы и прогресс, приложение, модули и обложки. Копии находятся на этом сервере.</p><form method="post"><input type="hidden" name="action" value="create"><button>Создать точку восстановления</button></form>'
+ body='<p>Копия создаётся каждые 6 часов. При очистке сохраняются две последние исправные копии и действующая точка отмены восстановления. В архив входят база, работы и прогресс, приложение, модули и обложки. Копии находятся на этом сервере.</p><form method="post"><input type="hidden" name="action" value="create"><button>Создать точку восстановления</button></form><form method="post"><input type="hidden" name="action" value="prune-prepare"><button class="secondary">Очистить старые копии · оставить две</button></form>'
  state=undo_state()
  if state:
   deadline=dt.datetime.fromtimestamp(state['expires'],ZoneInfo('Europe/Moscow')).strftime('%d.%m %H:%M')

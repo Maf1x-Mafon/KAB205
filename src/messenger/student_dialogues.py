@@ -1,5 +1,6 @@
 """Private, staff-initiated, one-to-one conversations. No staff messages or commands here."""
 import time
+import social
 import re
 from urllib.parse import parse_qs
 
@@ -98,6 +99,7 @@ def _inbox(db,who):
     if who[0]=='staff':
         return chat_inbox.inbox(db,who[1])
     rooms=conversations(db,who)
+    rooms.update(social.rooms(db,int(who[1])))
     return {'rooms':rooms,'login':'student:'+str(who[1]),'now':int(time.time()),
             'total':sum(x['unread'] for x in rooms.values())}
 
@@ -186,12 +188,20 @@ def api(env,start,who,d=None):
     params=parse_qs(env.get('QUERY_STRING',''))
     staff=who[0]=='staff'
     room=d.get('room') if d is not None else params.get('room',[''])[0]
+    if d is not None and 'action' not in d:
+        try:social.clean(d.get('body'))
+        except ValueError:return reply(start,{'error':'Проверьте текст. Оскорбления и внешние ссылки запрещены.'},'400 Bad Request')
     with p.database() as db:
         db.execute('BEGIN IMMEDIATE' if d is not None else 'BEGIN')
         if d is not None and d.get('action')=='open-student' and staff:
             return reply(start,open_student(db,who,d.get('account')))
         if d is None and params.get('inbox')==['1']:
             return reply(start,{'inbox':_inbox(db,who)})
+        if not staff:
+            if d is not None and 'action' in d and d['action'] not in ('clear','delete','reopen','read'):
+                return reply(start,{'error':'Действие недоступно.'},'403 Forbidden')
+            if isinstance(room,str) and room.startswith('fr:'):
+                return social.private(db,who,room,d,env,start)
         denied={'error':'Этот чат недоступен.'}
         if not isinstance(room,str) or (room or d is not None) and not room.startswith('sc:'):
             return reply(start,denied,'403 Forbidden')

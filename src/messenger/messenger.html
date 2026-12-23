@@ -297,7 +297,7 @@ html[data-theme] #restore-rooms button:hover{background:#db9b3124!important}
  const target=new URL(location.href).searchParams.get('room');
  document.body.classList.add('messaging-portal');
  const student='__CHAT_KIND__'==='student',defaultRoom=student?'':'general';
- const valid=k=>student?/^sc:[0-9]+$/.test(k):/^(?:general|server|dm:.+|sc:[0-9]+)$/.test(k);
+ const valid=k=>student?/^(?:sc|fr):[0-9]+$/.test(k):/^(?:general|server|dm:.+|sc:[0-9]+)$/.test(k);
  let room=target&&valid(target)?target:defaultRoom;
  const names=student?new Map():new Map([['general','Общий чат'],['server','Сервер']]);
  let lastSnapshot='',generation=0,requestNonce=null,inbox=null,through=0,readTimer,reading=false,loadId=0,staffKey='',savingMute=false,revision=0;
@@ -488,7 +488,7 @@ html[data-theme] #restore-rooms button:hover{background:#db9b3124!important}
   };
  }
  function updateRoom(){
-  form.hidden=mute.hidden=more.hidden=!room;
+  form.hidden=more.hidden=!room;mute.hidden=student||!room;
   more.disabled=!room||!lastSnapshot;
   title.textContent=room?(names.get(room)||'Переписка'):'Выберите чат';title.title=title.textContent;heading();resource.hidden=room!=='server';
   text.placeholder=room==='server'?'Введите запрос':compact.matches?'Сообщение…':'Написать сообщение…';
@@ -590,7 +590,7 @@ html[data-theme] #restore-rooms button:hover{background:#db9b3124!important}
  });
  function roomButton(key,label,avatar){
   if(hiddenKeys.has(key)){offerRestore(key,label);return}
-  const button=element('button',undefined,rooms);if(key.startsWith('dm:')||key.startsWith('sc:'))portrait(button,key);else if(key==='server')serverAvatar(button);else button.insertAdjacentHTML('beforeend',"<span class=\"group-sign\"><svg class=\"\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 11a9 8 0 0 1-9 8 11 11 0 0 1-4-.8L3 20l1.5-4A8 8 0 0 1 3 11a9 8 0 1 1 18 0ZM8 10h8m-8 4h5\"/></svg></span>");
+  const button=element('button',undefined,rooms);if(key.startsWith('dm:')||/^(sc|fr):/.test(key))portrait(button,key);else if(key==='server')serverAvatar(button);else button.insertAdjacentHTML('beforeend',"<span class=\"group-sign\"><svg class=\"\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 11a9 8 0 0 1-9 8 11 11 0 0 1-4-.8L3 20l1.5-4A8 8 0 0 1 3 11a9 8 0 1 1 18 0ZM8 10h8m-8 4h5\"/></svg></span>");
   element('span',label,button).className='room-name';button.title=label;button.type='button';button.className='messenger-room';button.dataset.room=key;
   const icons=element('span',undefined,button);icons.className='room-indicators';
   icons.append(mute.querySelector('svg').cloneNode(true));
@@ -601,7 +601,7 @@ html[data-theme] #restore-rooms button:hover{background:#db9b3124!important}
   const current=generation,id=++loadId,rev=revision;
   try{
    const data=await api();if(current!==generation||id!==loadId)return;
-   const conversations=Object.entries(data.inbox.rooms).filter(([key])=>key.startsWith('sc:')).map(([key,x])=>[key,x.name,x.avatar]);
+   const conversations=Object.entries(data.inbox.rooms).filter(([key])=>/^(sc|fr):/.test(key)).map(([key,x])=>[key,x.name,x.avatar]);
    hiddenKeys=new Set(Object.keys(data.inbox.rooms).filter(k=>data.inbox.rooms[k].hidden));
    if(hiddenKeys.has(room))leaveDeleted();
    if(!room)data.messages=[];
@@ -624,7 +624,7 @@ html[data-theme] #restore-rooms button:hover{background:#db9b3124!important}
     const d=new Date(message.created*1000),label=d.toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric'});
     if(label!==day){day=label;element('span',label,log).className='chat-day'}
     const bubble=element('article',undefined,log);bubble.className='messenger-bubble'+(message.sender===data.login?' mine':'');
-    const sender=element('div',undefined,bubble);sender.className='messenger-sender';if(message.sender==='__server__'||message.sender==='__system__')serverAvatar(sender);else portrait(sender,message.sender===data.login?"self":room.startsWith("sc:")?room:"dm:"+message.sender);element('strong',message.name,sender);element('p',message.body,bubble);if(message.sender==='__server__'&&message.actions){message.actions.forEach(item=>{const action=element('button',item.action==='files'?'Открыть материалы':({delete_student:'Проверить удаление',reset_progress:'Проверить сброс',rollback_progress:'Проверить возврат',block_student:'Проверить блокировку',unblock_student:'Проверить восстановление доступа'}[item.action]||'Проверить команду'),bubble);action.type='button';action.className='server-request-action';action.onclick=()=>{if(item.action==='files')location.assign('/disk/connect');else window.dispatchEvent(new CustomEvent('site-command-request',{detail:item}))}})}const timestamp=element('time',undefined,bubble);timestamp.dateTime=d.toISOString();timestamp.title=d.toLocaleString('ru-RU');
+    const sender=element('div',undefined,bubble);sender.className='messenger-sender';if(message.sender==='__server__'||message.sender==='__system__')serverAvatar(sender);else portrait(sender,message.sender===data.login?"self":/^(sc|fr):/.test(room)?room:"dm:"+message.sender);element('strong',message.name,sender);renderMedia(message.body,bubble);if(message.sender==='__server__'&&message.actions){message.actions.forEach(item=>{const action=element('button',item.action==='files'?'Открыть материалы':({delete_student:'Проверить удаление',reset_progress:'Проверить сброс',rollback_progress:'Проверить возврат',block_student:'Проверить блокировку',unblock_student:'Проверить восстановление доступа'}[item.action]||'Проверить команду'),bubble);action.type='button';action.className='server-request-action';action.onclick=()=>{if(item.action==='files')location.assign('/disk/connect');else window.dispatchEvent(new CustomEvent('site-command-request',{detail:item}))}})}const timestamp=element('time',undefined,bubble);timestamp.dateTime=d.toISOString();timestamp.title=d.toLocaleString('ru-RU');
     element('span',timestamp.title,timestamp).className='chat-long-time';
     element('span',d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),timestamp).className='chat-short-time';
    });
@@ -650,6 +650,7 @@ html[data-theme] #restore-rooms button:hover{background:#db9b3124!important}
   catch(error){status.textContent=error.message}
   finally{button.disabled=false;resource.disabled=false}
  }
+ /*SOCIAL*/
  form.onsubmit=e=>{e.preventDefault();if(text.value.trim())send(text.value.trim())};
  resource.onclick=()=>send('/status');
  text.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();form.requestSubmit()}});

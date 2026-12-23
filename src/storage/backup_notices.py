@@ -30,12 +30,19 @@ def mark_seen(active,through):
  with p.database() as db:db.execute("UPDATE backup_notices SET seen=1 WHERE id<=?",(through,))
  return True
 
+def clear(active,through):
+ if not allowed(active):return False
+ setup()
+ with p.database() as db:db.execute('DELETE FROM backup_notices WHERE id<=?',(through,))
+ return True
+
 def section(active):
  if not allowed(active):return ''
  import management as m
  notices=rows(active)
  out='<section class="backup-notifications"><h2>Точки восстановления</h2>'
  if not notices:return out+'<p>Новых точек восстановления пока нет.</p></section>'
+ out+='<form method="post"><input type="hidden" name="action" value="backup-notices-clear"><input type="hidden" name="through" value="'+str(notices[0]['id'])+'"><button class="secondary">Очистить все уведомления</button><small> Архивы и заявки останутся.</small></form>'
  if any(not r['seen'] for r in notices):
   out+='<form method="post"><input type="hidden" name="action" value="backup-notices-read"><input type="hidden" name="through" value="'+str(max(r['id'] for r in notices))+'"><button>Отметить прочитанными</button></form>'
  labels={'daily':'По расписанию','manual':'Вручную','before-restore':'Перед восстановлением','before-undo':'Перед отменой восстановления'}

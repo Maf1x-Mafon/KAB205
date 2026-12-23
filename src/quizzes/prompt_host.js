@@ -15,6 +15,7 @@
   const current = () => state.rooms.find(r => r.status !== 'closed');
   const picked = () => state.rooms.find(r => r.id === selected);
 
+  let track=0;
   const music = createQuizMusic();
 
   function drawRoom(room) {
@@ -501,6 +502,15 @@
         </button>
         <input id="pq-volume" type="range" min="0" max="100" step="1" aria-label="Громкость музыки ведущего">
         <span id="pq-percent" aria-hidden="true"></span>`;
+      const nextSong=document.createElement('button');
+      nextSong.type='button';nextSong.dataset.nextSong='1';
+      nextSong.title='Следующая композиция';
+      nextSong.style='grid-column:1/-1;width:100%;padding:6px;border-radius:12px;font-size:13px';
+      panel.append(nextSong);
+
+      const title=()=>nextSong.textContent=['Тёплый вечер','Лёгкий бриз','После пар','Огни города'][track]+'  ▷▷';
+      nextSong.onclick=()=>{track=(track+1)%4;title()};
+      title();
       byId('music-toggle').onclick = () => change(isPlaying() ? 0 : volume);
       byId('volume').oninput = e => change(Number(e.target.value));
       if (score) {
@@ -515,6 +525,7 @@
 
   // Original 96 BPM instrumental. Schedule by the audio clock, independently
   // of room polling, DOM changes and the countdown.
+
   function quizScore(ctx, out) {
     const beat=60/96, bar=4*beat, tau=2*Math.PI;
     const mix=ctx.createGain(), lead=ctx.createGain();
@@ -588,19 +599,26 @@
       [[.5,74],[1.25,69],[2,65]], [[1,67],[2.5,64],[3.5,60]]
     ];
     function schedule(index,start) {
+      if(index && index%32===0) {
+        const button=byId('music')?.querySelector('[data-next-song]');
+        if(button)button.click();
+      }
       const section=Math.floor(index/8)%8;
-      const pattern=(index+(section===3||section===6?8:0))%16;
+      const pattern=(index+[0,4,10,6][track||0]+(section===3||section===6?8:0))%16;
       const [root,...notes]=chords[sequence[pattern]];
       const sparse=section===2||section===6;
       function play(kind,note,at,level,bus=mix){
         const source=ctx.createBufferSource(),amp=ctx.createGain();
         source.buffer=sound(kind,note);
+        source.playbackRate.value=2**([0,3,-2,5][track||0]/12);
+        if(track===1&&kind==='shine')at=at*.85;
+        if(track===2&&kind==='shine')at=3.5-at;
         amp.gain.value=level;
         source.connect(amp); amp.connect(bus);
         source.start(start+at*beat);
       }
       notes.forEach((n,i)=>play('pad',n,.009*i,.043));
-      const arpeggio=section%2?[1,3,2,0,1,2,3,2]:[0,2,3,1,2,1,3,2];
+      const arpeggio=track===3?[3,1,2,0,2,0,1,3]:section%2?[1,3,2,0,1,2,3,2]:[0,2,3,1,2,1,3,2];
       for(let i=0;i<8;i++){
         const at=i/2;
         if(!sparse||i%2===0)play('bass',root+((i===3||i===7)?12:0),at,i%2 ? .115 : .15);

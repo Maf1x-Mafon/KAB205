@@ -29,3 +29,15 @@ html[data-theme] .com-tabs>button[aria-selected=true]{background:#a8792933!impor
  head.querySelectorAll('.admin-tabs a').forEach(a=>{a.removeAttribute('aria-current');if(a.dataset.page===head.dataset.active)a.setAttribute('aria-current','page')});
 })();
 </script>
+<style>
+html[data-theme] body header.unified-header nav.admin-tabs:has([data-page=arcade]){
+ display:flex!important;flex-flow:row nowrap!important;grid-template-columns:none!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;
+ gap:4px!important;scroll-snap-type:x proximity;scrollbar-width:thin;overscroll-behavior-x:contain}
+html[data-theme] body header.unified-header nav.admin-tabs:has([data-page=arcade])>a.nav-button{
+ flex:1 0 0!important;min-width:max-content!important;width:auto!important;white-space:nowrap!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+ padding-inline:clamp(10px,1vw,20px)!important;scroll-snap-align:center}
+</style>
+<script>(()=>{const nav=document.querySelector('nav.admin-tabs:has([data-page=arcade])');if(!nav)return;
+ const current=nav.querySelector('[aria-current=page]');if(current)requestAnimationFrame(()=>{nav.scrollLeft=current.offsetLeft-nav.offsetLeft-(nav.clientWidth-current.offsetWidth)/2})})();</script>

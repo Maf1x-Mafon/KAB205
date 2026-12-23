@@ -60,9 +60,10 @@ def route(env,start,active):
   try:
    import courses
    data=courses.data(env,2048)
-   if data.get('action')=='backup-notices-read':
+   if data.get('action') in ('backup-notices-read','backup-notices-clear'):
     import backup_notices
-    if not backup_notices.mark_seen(active,int(data['through'])):return p.response(start,'','403 Forbidden')
+    handler=backup_notices.clear if data['action']=='backup-notices-clear' else backup_notices.mark_seen
+    if not handler(active,int(data['through'])):return p.response(start,'','403 Forbidden')
     return p.redirect(start,path)
    ident=int(data['id']);decision=data['decision']
    if decision not in ('approve','reject'):raise ValueError()
