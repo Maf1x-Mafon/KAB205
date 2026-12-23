@@ -1,13 +1,12 @@
 """Run only in a disposable copy of the source tree."""
-import io, json, os, secrets, time, sys, tempfile, shutil
+import io, json, os, secrets, time, sys, tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 sandbox = tempfile.TemporaryDirectory()
-app = Path(sandbox.name)
-for file in root.iterdir():
-    if file.is_file() and file.suffix in {'.py','.css','.html','.js','.json','.txt','.png','.svg'}:
-        shutil.copyfile(file,app/file.name)
+sys.path.insert(0,str(root))
+from build import build
+app = build(Path(sandbox.name) / 'portal')
 (app/'roster.txt').touch()
 os.environ['KAB205_DB']=str(app/'private'/'portal.sqlite3')
 sys.path.insert(0,str(app))
