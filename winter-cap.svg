@@ -1,0 +1,8 @@
+<svg class="winter-cap" viewBox="0 0 64 48" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<path fill="#a32431" d="M11 30C9 12 16 6 24 6c13 0 26 12 34 21l-32 8-3-15-9 13z"/>
+<path fill="#e54842" d="M10 28C9 14 12 3 25 3c16 0 24 15 33 23-11-3-22 0-33 6l1-17q-7-2-16 13Z"/>
+<path fill="#ff8170" d="M17 8q13-8 26 6-14-10-26-6Z"/>
+<path d="M22 30C30 24 49 19 58 22q6 2 3 10c-12-1-24 2-35 9-5 0-9-8-4-11Z" fill="#fffbec" stroke="#dacdbb"/>
+<path d="M23 37q21-12 39-9l-1 4c-12-1-24 2-35 9Z" fill="#ded8d2"/>
+<circle cx="10" cy="31" r="8" fill="#fffbf6" stroke="#dad8ce"/><path d="M4 35q8 4 14-6a8 8 0 0 1-14 6" fill="#d9dce1"/>
+</svg>

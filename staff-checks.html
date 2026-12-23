@@ -1,0 +1,42 @@
+<script>
+(()=>{
+ const state=__STAFF_CHECKS__;
+ let busy=false;
+ const child=()=>document.querySelector('iframe.course-frame')?.contentWindow;
+ function redraw(){
+  const data={type:'review-lock-state',personal:true,marked:state.marked,total:state.total,busy};
+  if(child())child().postMessage(data,'*');
+  else document.dispatchEvent(new CustomEvent('review-module-access',{detail:data}))
+ }
+ async function mark(index,fromFrame){
+  if(busy||!Number.isInteger(index)||index<0||index>=state.total)return;
+  const desired=!state.marked.includes(index);
+  // A sandbox can request a confirmation but can never save a mark itself.
+  if(fromFrame&&!confirm(desired?'Отметить урок '+(index+1)+' пройденным для себя?':'Снять личную отметку с урока '+(index+1)+'?'))return;
+  busy=true;redraw();
+  try{
+   const body=new URLSearchParams({action:'staff_lesson_mark',login:state.login,course:state.course,
+      lesson:String(index),marked:desired?'1':'0'});
+   const response=await fetch('/admin/modules',{method:'POST',body,headers:{Accept:'application/json'}});
+   if(response.redirected||!response.ok)throw Error();
+   const result=await response.json();
+   if(result.total!==state.total||result.marked.includes(index)!==desired)throw Error();
+   state.marked=result.marked
+  }catch{
+   alert('Не удалось сохранить личную отметку. Обновите страницу.')
+  }finally{
+   busy=false;redraw()
+  }
+ }
+ window.addEventListener('message',event=>{
+  const frame=child();
+  if(!frame||event.source!==frame)return;
+  if(event.data?.type==='review-lock-ready')redraw();
+  if(event.data?.type==='personal-mark')mark(event.data.index,true)
+ });
+ document.addEventListener('personal-mark',e=>mark(e.detail,false));
+ if(document.body.hasAttribute('data-early-sidebar'))document.addEventListener('portal-sidebar-ready',redraw,{once:true});
+ else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',redraw);
+ else requestAnimationFrame(redraw)
+})();
+</script>

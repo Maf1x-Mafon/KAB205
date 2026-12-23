@@ -1,0 +1,122 @@
+<style>
+@keyframes tree-shimmer{0%,100%{opacity:.52}32%,47%{opacity:1}78%{opacity:.38}}
+@media(prefers-reduced-motion:no-preference){[data-lights="on"] .login-tree-light{animation:tree-shimmer 2.56s ease-in-out var(--shine) infinite}}
+[data-lights="off"] .login-tree-light{opacity:.15}
+</style>
+<svg class="login-winter-tree" viewBox="0 0 640 540" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Зимний вечер в колледже «Царицыно». На ёлке игрушки Python, C++ и Яндекс Практикума">
+ <defs>
+  <radialGradient id="t-sky"><stop stop-color="#57d4ae" stop-opacity=".37"/><stop offset="1" stop-color="#5ab5c5" stop-opacity="0"/></radialGradient>
+  <linearGradient id="t-pine" x1="0" x2=".95" y1=".15" y2=".6"><stop stop-color="#43bb99"/><stop offset=".45" stop-color="#1b826b"/><stop offset="1" stop-color="#0a4140"/></linearGradient>
+  <linearGradient id="t-ice" x1=".2" y1="0" x2=".4" y2="1"><stop stop-color="#effcf2"/><stop offset="1" stop-color="#8ec6ce"/></linearGradient>
+  <linearGradient id="t-snow" x1=".6" y1="0" x2=".4" y2="1"><stop stop-color="#96c8ce"/><stop offset="1" stop-color="#e1f4ec"/></linearGradient>
+  <radialGradient id="t-light"><stop stop-color="#fff3c2"/><stop offset=".23" stop-color="#ffe477" stop-opacity=".86"/><stop offset="1" stop-color="#ffb745" stop-opacity="0"/></radialGradient>
+  <radialGradient id="t-moon"><stop stop-color="#ffefa1" stop-opacity=".5"/><stop offset="1" stop-color="#f8c56d" stop-opacity="0"/></radialGradient>
+  <radialGradient id="t-ball" cx=".28" cy=".2" r=".8"><stop stop-color="#fff" stop-opacity=".4"/><stop offset=".62" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#031d3b" stop-opacity=".42"/></radialGradient>
+  <pattern id="t-dots" width="147" height="116" patternUnits="userSpaceOnUse">
+   <path d="M7 39h.1m32-16h.1m31 53h.1m58-36h.1M96 105h.1M28 97h.1" stroke="#fff9d8" stroke-linecap="round" stroke-width="2.3" opacity=".63"/>
+   <circle cx="60" cy="3" r="1.85" fill="#dbfaf8"/><circle cx="110" cy="63" r="1.9" fill="#ddf4ef" opacity=".5"/>
+  </pattern>
+  <pattern id="t-windows" width="23" height="26" patternUnits="userSpaceOnUse">
+   <path d="M2 5h6v12H2zm8 0h6v12h-6Z" fill="#ffcf79"/>
+  </pattern>
+  <path id="t-star" d="M0-12Q1-1 10 0 1 1 0 12-1 1-10 0-1-1 0-12" fill="#ffe997"/>
+  <g id="t-fir">
+   <path d="M0 0-20 45h7l-21 39h14l-25 43h90L20 84h14L13 45h7Z" fill="currentColor"/>
+   <path d="M0 0-20 45l16-15 9 6L0 23l15 10zm-13 45-21 39 15-12 6 3 6-16-9 5zm-7 39-25 43 14-10 7-17 5 5 4-11Z" fill="#cfebeb" opacity=".78"/>
+  </g>
+  <g id="t-glow"><circle r="13" fill="url(#t-light)"/><circle r="3.7" fill="#fff3b7"/></g>
+  <g id="t-ornament">
+    <path d="M0-36v15" stroke="#fdd490" stroke-width="1.8"/><rect x="-5" y="-25" width="10" height="8" rx="2" fill="#e9b95d"/>
+    <circle r="21" fill="currentColor" stroke="#ffdfa1" stroke-width="1.5"/><circle r="21" fill="url(#t-ball)"/>
+    <path d="M-15-9q2-4 6-5" fill="none" stroke="#fff" stroke-opacity=".8" stroke-linecap="round" stroke-width="2"/>
+  </g>
+  <g id="t-gift">
+   <path d="M-42-55h84V0h-84Z" fill="currentColor"/><path d="M6-55h36V0H6Z" opacity=".17" fill="#240e43"/>
+   <path d="M-46-63h92v16h-92Z" fill="currentColor"/>
+   <path d="M-42-47h84v6h-84Z" fill="#290f23" opacity=".18"/>
+   <path d="M-6-63H6V0H-6Z" fill="#ffda82"/>
+   <path d="M0-63Q-8-86-22-81T0-63Q10-86 24-81T0-63Z" fill="none" stroke="#ffda82" stroke-width="5"/>
+   <circle cy="-64" r="6" fill="#fff1bc"/>
+  </g>
+ </defs>
+ <ellipse cx="311" cy="295" rx="420" ry="278" fill="url(#t-sky)"/>
+ <rect width="640" height="412" fill="url(#t-dots)"/>
+ <circle cx="515" cy="111" r="102" fill="url(#t-moon)"/>
+ <path fill="#fff2bc" d="M524 79a34 34 0 1 0 23 43 30 30 0 0 1-23-43Z"/>
+ <use href="#t-star" x="143" y="126"/><use href="#t-star" x="66" y="202"/><use href="#t-star" x="580" y="216"/><use href="#t-star" x="413" y="64"/>
+ <use href="#t-star" x="191" y="240"/><use href="#t-star" x="466" y="228"/>
+ <path d="M-30 323L0 311Q114 264 280 354T640 270V470H0Z" fill="#83b9c9" opacity=".26"/>
+ <path d="M-24 379L0 370Q163 322 325 374T640 345V488H0Z" fill="#7da8bb"/>
+ <g color="#25526a">
+  <use href="#t-fir" transform="translate(176 257) scale(.8)"/>
+  <use href="#t-fir" transform="translate(464 268) scale(.9)"/>
+  <use href="#t-fir" transform="translate(499 274) scale(.7)"/>
+  <use href="#t-fir" transform="translate(574 242) scale(1.05)"/>
+ </g>
+ <g>
+  <path fill="#295167" d="M-8 324h195v79H-8z"/><path fill="#43718a" d="M-8 311h152v83H-8Z"/>
+  <path fill="url(#t-windows)" d="M-8 314h148v68H-8Z"/>
+  <path d="M46 278h52v130H46Z" fill="#35657c"/><path d="M54 287h36v111H54Z" fill="#204057"/>
+  <path d="M-3 311h49m52 0h49m-105-33h60m43 46h44" stroke="#d4ecef" stroke-linecap="round" stroke-width="6"/>
+  <path stroke="#ffca7c" stroke-width="4" stroke-dasharray="14 5" d="M63 321v60m9-60v60m9-60v60"/>
+  <path d="M72 292l10 4v11l-10 4-10-4v-11z" fill="#ffd985"/><path d="M72 260v15" stroke="#90cbd2" stroke-width="3"/>
+  <path d="M72 248l25 9-25 8" fill="#f3a528"/>
+  <path d="M491 347h161v69H491Z" fill="#23495d"/><path d="M498 341h158v8H486Z" fill="#c8e5e9"/><rect x="511" y="355" width="122" height="53" fill="url(#t-windows)"/>
+ </g>
+ <g color="#153d4b"><use href="#t-fir" transform="translate(15 284) scale(1.3)"/><use href="#t-fir" transform="translate(628 210) scale(1.75)"/><use href="#t-fir" transform="translate(528 320) scale(.91)"/></g>
+ <path d="M-1500 484H-256Q-40 489 0 388Q150 366 310 416T640 364Q745 433 840 415H2050V555H-1500Z" fill="#b9dbe1"/>
+ <path d="M-1500 508H-240Q-76 514 0 411Q143 456 367 419T640 407Q690 470 866 440H2050V555H-1500Z" fill="url(#t-snow)"/>
+ <path d="M-1500 501H-260Q-128 516 0 491Q225 419 411 483T640 470Q730 439 889 470H2050V555H-1500Z" fill="#e5f5f0"/>
+ <ellipse cx="320" cy="471" rx="218" ry="25" fill="#5f9fae" opacity=".4"/>
+ <ellipse cx="320" cy="459" rx="135" ry="18" fill="#548994" opacity=".5"/>
+ <path d="M296 408h45l-4 57h-36Z" fill="#794d37"/>
+ <path d="M320 221Q264 327 135 409l52 1-17 17 75-6-8 14 67-10 19 9 24-12 65 13-10-17 72 8-17-20 53 3Q374 322 320 221" fill="url(#t-pine)"/>
+ <path d="M135 409q64-47 99-84l-18 30 32-10q-30 32-58 41l39-2q-14 16-38 21l-21 22 17-17zm194 14 100-42 81 28-53-3 17 20-72-8 10 17-65-13-24 12Z" fill="#124b45" opacity=".57"/>
+ <path d="M137 407q47-22 80-31-26 20-49 22l16 5Zm323-33 50 35-33-8-15 1 9-6-20-10Z" fill="url(#t-ice)"/>
+ <path d="M320 164Q269 256 174 329l36-1-13 18 73-10-4 12 53-10 24 10 35-15 63 9-10-17 40 4Q375 254 320 164" fill="#053a39" opacity=".66" transform="translate(0 11)"/>
+ <path d="M320 158Q264 256 174 329l36-1-13 18 73-10-4 12 53-10 24 10 35-15 63 9-10-17 40 4Q375 254 320 158" fill="url(#t-pine)"/>
+ <path d="M174 329q33-28 64-69l-10 32 28-13-29 28 15 1-23 13-22 25 13-18Zm234-63 63 63-40-4-16-11 24 3Z" fill="url(#t-ice)"/>
+ <path d="M320 104q-40 74-110 142h42l-16 16 67-16 20 8 25-11 57 16-14-19 42 5q-64-58-113-141" fill="#053a39" opacity=".68" transform="translate(0 11)"/>
+ <path d="M320 104q-40 74-110 142h42l-16 16 67-16 20 8 25-11 57 16-14-19 42 5q-64-58-113-141" fill="url(#t-pine)"/>
+ <path d="M210 246l61-69-20 39 26-9-24 20-17 4 14 6Zm167-55 56 54-42-5-13-14 20 3Z" fill="url(#t-ice)"/>
+ <path d="M320 51q-26 55-75 114h43l-13 10 45-8 42 10-7-13h41Q349 115 320 51" fill="#0b453b" transform="translate(0 9)"/>
+ <path d="M320 51q-26 55-75 114h43l-13 10 45-8 42 10-7-13h41Q349 115 320 51" fill="url(#t-pine)"/>
+ <path d="M320 51q-26 55-75 114l35-13 11-27 4 12 21-40 20 18-3-15 24 15Z" fill="url(#t-ice)"/>
+ <g class="tree-topper" transform="translate(320 55) scale(.85) translate(-320 -55)">
+ <circle cx="320" cy="56" r="71" fill="url(#t-moon)"/>
+ <path d="M320 2l9 23 26-11-6 28 23 14-25 11 8 27-27-10-8 23-10-23-25 10 8-27-25-11 23-14-6-28 25 11Z" fill="#f5ba4a" stroke="#ffe59e" stroke-width="2"/>
+ <circle cx="320" cy="55" r="34" fill="#133341" stroke="#fff3ba" stroke-width="3"/>
+ <image href="/college-dark.svg" x="296" y="30" width="48" height="50"/>
+ </g>
+ <path d="M282 121q38 30 76 0" fill="none" stroke="#ffd486" stroke-width="1.8"/>
+<path d="M250 193q71 76 142 0" fill="none" stroke="#ffd486" stroke-width="1.8"/>
+<path d="M213 274q108 98 216 0" fill="none" stroke="#ffd486" stroke-width="1.8"/>
+<path d="M176 355q144 104 288 0" fill="none" stroke="#ffd486" stroke-width="1.8"/>
+<g class="login-tree-light" style="--shine:-2.56s"><use href="#t-glow" x="282.0" y="121.0"/><use href="#t-glow" x="250.0" y="193.0"/><use href="#t-glow" x="392.0" y="193.0"/><use href="#t-glow" x="213.0" y="274.0"/><use href="#t-glow" x="370.1" y="312.9"/><use href="#t-glow" x="176.0" y="355.0"/><use href="#t-glow" x="340.6" y="405.9"/></g>
+<g class="login-tree-light" style="--shine:-2.24s"><use href="#t-glow" x="301.0" y="132.3"/><use href="#t-glow" x="267.8" y="209.6"/><use href="#t-glow" x="232.6" y="290.2"/><use href="#t-glow" x="389.7" y="303.2"/><use href="#t-glow" x="196.6" y="368.8"/><use href="#t-glow" x="361.1" y="402.8"/></g>
+<g class="login-tree-light" style="--shine:-1.92s"><use href="#t-glow" x="320.0" y="136.0"/><use href="#t-glow" x="285.5" y="221.5"/><use href="#t-glow" x="252.3" y="303.2"/><use href="#t-glow" x="409.4" y="290.2"/><use href="#t-glow" x="217.1" y="380.5"/><use href="#t-glow" x="381.7" y="397.4"/></g>
+<g class="login-tree-light" style="--shine:-1.6s"><use href="#t-glow" x="339.0" y="132.3"/><use href="#t-glow" x="303.3" y="228.6"/><use href="#t-glow" x="271.9" y="312.9"/><use href="#t-glow" x="429.0" y="274.0"/><use href="#t-glow" x="237.7" y="390.0"/><use href="#t-glow" x="402.3" y="390.0"/></g>
+<g class="login-tree-light" style="--shine:-1.28s"><use href="#t-glow" x="358.0" y="121.0"/><use href="#t-glow" x="321.0" y="231.0"/><use href="#t-glow" x="291.5" y="319.4"/><use href="#t-glow" x="258.3" y="397.4"/><use href="#t-glow" x="422.9" y="380.5"/></g>
+<g class="login-tree-light" style="--shine:-0.96s"><use href="#t-glow" x="338.8" y="228.6"/><use href="#t-glow" x="311.2" y="322.6"/><use href="#t-glow" x="278.9" y="402.8"/><use href="#t-glow" x="443.4" y="368.8"/></g>
+<g class="login-tree-light" style="--shine:-0.64s"><use href="#t-glow" x="356.5" y="221.5"/><use href="#t-glow" x="330.8" y="322.6"/><use href="#t-glow" x="299.4" y="405.9"/><use href="#t-glow" x="464.0" y="355.0"/></g>
+<g class="login-tree-light" style="--shine:-0.32s"><use href="#t-glow" x="374.3" y="209.6"/><use href="#t-glow" x="350.5" y="319.4"/><use href="#t-glow" x="320.0" y="407.0"/></g>
+ <g transform="translate(292 204)" color="#2375a6">
+  <use href="#t-ornament"/>
+  <g transform="translate(-13 -13) scale(.46)">
+   <path d="M14 13V7Q14 0 28 0T42 7V20q0 7-7 7H20q-8 0-8 9v5H7C-2 41-2 15 7 15h21v-2Z" fill="#e1f6ff"/>
+   <path d="M14 13V7Q14 0 28 0T42 7V20q0 7-7 7H20q-8 0-8 9v5H7C-2 41-2 15 7 15h21v-2Z" transform="rotate(180 28 28)" fill="#ffd664"/>
+   <circle cx="21" cy="7" r="3" fill="#205785"/><circle cx="35" cy="49" r="3" fill="#205785"/>
+  </g>
+ </g>
+ <g transform="translate(372 282)" color="#594ca8"><use href="#t-ornament"/><text x="0" y="5" text-anchor="middle" fill="#fff" font-size="15" font-weight="800" font-family="Arial,sans-serif">C++</text></g>
+ <g transform="translate(265 371)" color="#ec4943"><use href="#t-ornament"/><text x="0" y="9" text-anchor="middle" fill="white" font-size="27" font-family="Arial,sans-serif" font-weight="700">Я</text></g>
+ <g transform="translate(389 372)" color="#0f6485"><use href="#t-ornament"/><path d="M-7-5l-6 5 6 5M7-5l6 5-6 5M3-10l-6 20" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>
+ <g fill="#fa6659" stroke="#ffd99b" stroke-width="1.6"><circle cx="326" cy="149" r="8"/><circle cx="353" cy="191" r="10"/><circle cx="254" cy="306" r="10"/><circle cx="441" cy="405" r="10"/></g>
+ <g fill="#ffcf5e" stroke="#ffebba" stroke-width="1.5"><circle cx="266" cy="242" r="6"/><circle cx="314" cy="280" r="9"/><circle cx="349" cy="354" r="7"/><circle cx="196" cy="408" r="7"/></g>
+ <use href="#t-gift" color="#e75144" transform="translate(195 470) rotate(-6)"/>
+ <use href="#t-gift" color="#156789" transform="translate(253 488) rotate(4) scale(.67)"/>
+ <use href="#t-gift" color="#605391" transform="translate(432 470) rotate(3) scale(1.04)"/>
+ <use href="#t-gift" color="#de5b42" transform="translate(482 484) rotate(-6) scale(.72)"/>
+ <use href="#t-gift" color="#298067" transform="translate(380 490) scale(.55)"/>
+ <g fill="#fff" opacity=".73"><circle cx="108" cy="449" r="4"/><circle cx="98" cy="458" r="2"/><circle cx="519" cy="497" r="4"/><circle cx="560" cy="462" r="3"/></g>
+</svg>

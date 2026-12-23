@@ -1,0 +1,24 @@
+<dialog id="footer-qr-dialog"><button type="button" id="footer-qr-close" aria-label="Закрыть">×</button><img src="/public/feedback-qr.png" alt="QR-код" width="600" height="600"></dialog>
+<style>
+.footer-qr-button{display:inline-flex!important;align-self:flex-end;width:auto!important;padding:0!important;min-height:0!important;min-width:0!important;border:0!important;background:transparent!important;cursor:zoom-in}
+#footer-qr-dialog{position:fixed;inset:0;box-sizing:border-box;width:min(600px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:30px 14px 14px;border:0;border-radius:12px;background:#fff!important;color:#000!important;overflow:auto}
+#footer-qr-dialog::backdrop{background:#000a}
+#footer-qr-dialog img{display:block;width:100%;height:auto;max-height:calc(100dvh - 100px);object-fit:contain;filter:none!important;background:#fff!important}
+#footer-qr-close{position:absolute;top:3px;right:5px;width:28px!important;height:28px!important;min-height:28px!important;padding:0!important;background:#fff!important;color:#000!important;border:0!important;font-size:23px!important}
+@media(max-width:767px){.footer-qr-button{align-self:flex-start}}
+</style>
+<script>
+(()=>{
+ const trigger=document.getElementById('footer-qr-open'),dialog=document.getElementById('footer-qr-dialog'),close=document.getElementById('footer-qr-close');
+ if(trigger&&dialog){trigger.onclick=()=>dialog.showModal();close.onclick=()=>dialog.close();dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()})}
+ const footer=document.querySelector('.site-footer');
+ if(footer){let scheduled=false;const adjust=()=>{scheduled=false;const rect=footer.getBoundingClientRect(),visible=rect.top<innerHeight&&rect.bottom>0;document.documentElement.style.setProperty('--portal-theme-bottom',(visible?Math.max(20,innerHeight-rect.top+12):20)+'px')};const schedule=()=>{if(!scheduled){scheduled=true;requestAnimationFrame(adjust)}};addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);if(window.ResizeObserver)new ResizeObserver(schedule).observe(footer);adjust()}
+ const author=document.getElementById('footer-hidden-author');
+ if(author){let count=0;author.addEventListener('click',()=>{if(++count===5){count=0;location.assign(author.dataset.video)}})}
+})();
+</script>
+<style>
+#footer-qr-dialog{inset:0!important;margin:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;padding:58px 20px 20px!important;border-radius:0!important;background:white!important;color:black!important;overflow:hidden}
+#footer-qr-dialog[open]{display:grid;place-items:center}#footer-qr-dialog img{width:min(calc(100vw - 40px),calc(100dvh - 90px))!important;height:min(calc(100vw - 40px),calc(100dvh - 90px))!important;max-width:none!important;max-height:none!important;object-fit:contain;image-rendering:pixelated;background:#fff!important;filter:none!important}
+#footer-qr-close{position:fixed;top:10px!important;right:14px!important;width:44px!important;height:44px!important;min-height:44px!important;font-size:30px!important;border:1px solid #ddd!important;border-radius:50%!important;z-index:1}
+</style><style>html[data-theme] body .theme-toggle{bottom:var(--portal-theme-bottom,20px)!important;transition:bottom .16s ease,background-color .16s ease}@media(prefers-reduced-motion:reduce){html[data-theme] body .theme-toggle{transition:none!important}}</style>

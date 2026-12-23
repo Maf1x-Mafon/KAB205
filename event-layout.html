@@ -1,0 +1,12 @@
+<script>
+(()=>{
+ const timeline=document.querySelector('.timeline');if(!timeline)return;
+ const bar=document.createElement('div');bar.className='event-layout-switch';bar.setAttribute('role','group');bar.setAttribute('aria-label','Вид событий');
+ let stored;try{stored=localStorage.getItem('event-layout')}catch{}
+ function set(mode){timeline.dataset.layout=mode;bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layout===mode)));try{localStorage.setItem('event-layout',mode)}catch{}}
+ for(const [mode,label] of [['list','☰ Список'],['grid','▦ Сетка']]){
+ const b=document.createElement('button');b.type='button';b.dataset.layout=mode;b.textContent=label;b.onclick=()=>set(mode);bar.append(b);
+ }
+ timeline.before(bar);set(stored==='grid'?'grid':'list');
+})();
+</script>

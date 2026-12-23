@@ -1,0 +1,43 @@
+<script>
+(()=>{
+  if (window !== window.top) return;
+  const account='__ATT_ACCOUNT__';
+  let next=0,stopped=false,inFlight=false;
+  function visible(){
+    return !document.prerendering && document.visibilityState==='visible' && document.hasFocus();
+  }
+  async function visit(){
+    const now=Date.now();
+    if(stopped||inFlight||!visible()||now<next)return;
+    next=now+4000;
+    inFlight=true;
+    try{
+      const answer=await fetch('/account-ui/attendance-pulse',{
+        method:'POST',credentials:'same-origin',cache:'no-store',keepalive:true,
+        headers:{'X-Attendance':'1','X-Attendance-Account':account}
+      });
+      if(answer.status===403)stopped=true;
+      if(answer.ok){
+        const {quiet}=await answer.json();
+        if(Number.isFinite(quiet))next=now+Math.max(250,Math.min(60,quiet)*1000);
+      }
+    } catch {}
+    finally { inFlight=false; }
+  }
+  // Background polls, autosave, an idle open tab and focus loss cannot mark a new half.
+  for(const name of ['pointerdown','keydown','touchstart','wheel','input']){
+    addEventListener(name,e=>{if(e.isTrusted)visit()},{capture:true,passive:true});
+  }
+  for(const name of ['pageshow','focus']){
+    addEventListener(name,e=>{if(e.isTrusted)visit()});
+  }
+  document.addEventListener('visibilitychange',()=>{if(visible())visit()});
+  document.addEventListener('timeupdate',e=>{
+    if(e.target instanceof HTMLVideoElement&&!e.target.paused&&!e.target.ended)visit();
+  },true);
+  addEventListener('message',e=>{
+    if(e.data?.type==='op-att-active'&&e.source&&e.source===document.querySelector('iframe.course-frame')?.contentWindow)visit();
+  });
+  visit();
+})();
+</script>

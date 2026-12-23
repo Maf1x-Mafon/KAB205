@@ -1,0 +1,47 @@
+<main class="catalog"><h1>Личный кабинет</h1><section class="profile-card" id="staff-look">
+<style>
+#staff-look{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;align-items:start}
+#staff-look .st-view{text-align:center;background:radial-gradient(ellipse,#f3af3240,#ac82440c);border-radius:20px;padding:12px;position:sticky;top:90px}
+#staff-look .st-view svg{display:block;width:100%;max-width:370px;margin:auto}
+#staff-look .st-options{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 16px}
+#staff-look .st-options:first-of-type{display:grid;grid-template-columns:1fr 1fr}
+#staff-look button{font-size:14px!important;width:auto!important;min-width:0;min-height:44px;padding:8px 12px!important;border-radius:13px!important;overflow-wrap:anywhere}
+#staff-look button[aria-pressed]{background:transparent!important;color:inherit!important;border:1px solid #95867170!important}
+#staff-look button[aria-pressed=true]{background:#efa42725!important;border-color:#ec9f19!important;box-shadow:inset 0 0 0 1px #ec9f19}
+#staff-look i{display:block;width:22px;height:22px;border-radius:50%;border:1px solid #9997}
+#staff-look .st-head{transform-origin:64px 83px}
+#staff-look .st-hand{transform-origin:103px 96px}
+@media(prefers-reduced-motion:no-preference){
+.st-hand{animation:stamp-arm 3.2s infinite}
+.st-head{animation:stamp-nod 3.2s infinite}
+.st-print{animation:stamp-text 3.2s infinite}}
+@keyframes stamp-arm{0%,100%,72%{transform:translate(12px,-20px) rotate(-13deg)}22%{transform:translate(4px,-30px) rotate(-6deg)}34%,39%{transform:none}48%{transform:translate(0,-19px)}}
+@keyframes stamp-nod{0%,100%{transform:rotate(-4deg)}35%{transform:translateY(3px) rotate(6deg)}55%{transform:rotate(2deg)}}
+@keyframes stamp-text{0%,33%,100%{opacity:0}34%,85%{opacity:1}}
+@media(max-width:760px){#staff-look{grid-template-columns:minmax(0,1fr);padding:14px;gap:14px}#staff-look .st-view{position:static}#staff-look .st-view svg{max-height:215px}}
+</style>
+<div class="st-view"><strong>__NAME__</strong><div id="stamp-view">__FIG__</div></div>
+<div><h2>Мой гардероб</h2>__CHOICES__<button id="st-save" type="button">Сохранить образ</button> <span role="status"></span></div>
+<script>
+(()=>{
+ const root=document.getElementById('staff-look'),look=__LOOK__,status=root.querySelector('[role=status]'),save=root.querySelector('#st-save');
+ let seq=0;
+ async function render(commit){
+  const id=++seq; status.textContent=commit?'Сохранение…':'';
+  if(commit)root.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{
+   const r=await fetch('/account-ui/staff-style',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({look,save:commit})});
+   if(!r.ok)throw Error();
+   const data=await r.json();if(id!==seq)return;
+   document.getElementById('stamp-view').innerHTML=data.svg;
+   if(commit)location.reload()
+  }catch{if(id===seq){status.textContent='Не удалось обновить образ. Попробуйте ещё раз.';root.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+ }
+ root.querySelectorAll('button[data-key]').forEach(btn=>btn.onclick=()=>{
+  look[btn.dataset.key]=+btn.dataset.i;
+  btn.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  render(false)
+ });
+ save.onclick=()=>render(true)
+})();
+</script></section></main>

@@ -1,0 +1,89 @@
+<button type="button" id="sc-new" aria-haspopup="dialog" aria-controls="sc-picker">
+ <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M21 11a9 8 0 0 1-9 8 11 11 0 0 1-4-.8L3 20l1.5-4A8 8 0 0 1 3 11a9 8 0 1 1 18 0Z M9 11h6 M12 8v6"/>
+ </svg>Чат со студентом
+</button>
+<dialog id="sc-picker" aria-labelledby="sc-title">
+ <div class="sc-head"><h2 id="sc-title">Чат со студентом</h2><button type="button" id="sc-close" aria-label="Закрыть">×</button></div>
+ <p>Выберите группу или найдите студента по имени. Переписку увидите только вы и собеседник.</p>
+ <button type="button" id="sc-back" hidden>← Все группы</button>
+ <input type="search" id="sc-filter" placeholder="Имя или группа" aria-label="Поиск студента или группы" autocomplete="off" autofocus>
+ <div id="sc-note" role="status"></div>
+ <div id="sc-list"></div>
+</dialog>
+<style>
+html[data-theme] .messenger-sidebar #sc-new{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;box-sizing:border-box;line-height:1.25;min-height:44px;font-size:15px;margin:0 0 12px;padding:10px 8px;border-radius:12px;color:#241906!important;background:#f7b436!important;border:1px solid #e6a327!important}
+html[data-theme] .messenger-sidebar #sc-new:hover{background:#ffc356!important}
+html[data-theme] #sc-picker{--sc-line:#d8c9b3;box-sizing:border-box;width:min(450px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 30px);margin:auto;padding:clamp(14px,4vw,22px);border-radius:20px;border:1px solid var(--sc-line);color:#30271a;background:#fffaf2;box-shadow:0 15px 64px #0003;overscroll-behavior:contain}
+html[data-theme=dark] #sc-picker{--sc-line:#55462f;color:#f7f0e4;background:#1d1f20}
+#sc-picker::backdrop{background:#080a0ed0}
+#sc-picker .sc-head{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#sc-picker h2{font-size:21px;margin:0;padding:0;color:inherit}
+#sc-picker p,#sc-picker #sc-note{font-size:14px;line-height:1.45;opacity:.82;margin:6px 0 12px}
+#sc-picker #sc-filter{margin:0;box-sizing:border-box;width:100%;font-size:16px;min-height:44px;padding:10px 12px;background:#997d4210;color:inherit;border:1px solid var(--sc-line);border-radius:12px}
+#sc-picker #sc-list{display:grid;gap:5px;max-height:min(40dvh,355px);overflow:auto;overscroll-behavior:contain}
+html[data-theme] #sc-picker button{display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 15px/1.35 system-ui;width:100%;min-width:0;text-align:left;overflow-wrap:anywhere;box-sizing:border-box;min-height:44px;border:1px solid var(--sc-line)!important;border-radius:12px;padding:10px 12px!important;margin:0;color:inherit!important;background:transparent!important}
+html[data-theme] #sc-picker button:hover,html[data-theme] #sc-picker button:focus-visible{background:#cb8c2824!important;border-color:#dc9a30!important}
+#sc-picker button small{opacity:.8;font-size:13px;font-weight:400}
+html[data-theme] #sc-picker #sc-close{width:44px;font-size:22px;justify-content:center;flex:0 0 44px;padding:0!important}
+html[data-theme] #sc-picker #sc-back{margin-bottom:10px}
+html[data-theme] #sc-picker [hidden]{display:none!important}
+</style>
+<script>
+(()=>{
+ const modal=document.getElementById('sc-picker');
+ const search=modal.querySelector('#sc-filter'),list=modal.querySelector('#sc-list'),back=modal.querySelector('#sc-back'),note=modal.querySelector('#sc-note');
+ let contacts=[],group='',version=0,busy=false;
+ const norm=s=>s.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim();
+ function item(label,caption,action){
+  const el=document.createElement('button'),info=document.createElement('small');
+  el.type='button';el.textContent=label;info.textContent=caption;el.append(info);el.onclick=action;list.append(el);return el
+ }
+ function render(){
+  list.replaceChildren();back.hidden=!group;
+  const query=norm(search.value).split(' ');
+  const matches=contacts.filter(c=>(!group||c.group_code===group)&&query.every(word=>norm(c.name+' '+c.group_code).includes(word)));
+  if(!group&&!query[0]){
+   const groups=new Map();
+   for(const c of matches)groups.set(c.group_code,1+(groups.get(c.group_code)||0));
+   for(const [key,n] of groups){
+    const b=item(key,n+'  →',()=>{group=key;search.value='';render();list.firstChild?.focus()});b.dataset.group=key;
+   }
+   note.textContent=groups.size?'Группы · '+groups.size:'Нет доступных студентов.'
+  }else{
+   for(const c of matches)item(c.name,c.group_code,()=>open(c.id)).dataset.account=c.id;
+   note.textContent=(group?group+' · ':'')+(matches.length?'Студентов — '+matches.length:'Ничего не найдено.')
+  }
+  list.scrollTop=0;
+ }
+ function lock(state){busy=search.disabled=back.disabled=list.inert=state}
+ async function request(url,options){
+  const response=await fetch(url,options),result=await response.json();
+  if(!response.ok)throw Error();
+  return result
+ }
+ async function open(account){
+  if(busy)return;
+  const ticket=version;lock(true);note.textContent='Открываем переписку…';
+  try{
+   const data=await request('/messenger/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'open-student',account})});
+   if(ticket!==version||!modal.open)return;
+   modal.close();modal.dispatchEvent(new CustomEvent('student-open',{detail:data.room}))
+  }catch{if(ticket===version)note.textContent='Не удалось открыть чат. Обновите список и попробуйте снова.'}
+  finally{if(ticket===version)lock(false)}
+ }
+ document.getElementById('sc-new').onclick=async()=>{
+  const ticket=++version;contacts=[];group='';search.value='';list.replaceChildren();back.hidden=true;
+  note.textContent='Загружаем группы…';lock(true);modal.showModal();
+  try{
+   const data=await request('/messenger/contacts',{cache:'no-store'});
+   if(ticket!==version||!modal.open)return;
+   contacts=data.students;render()
+  }catch{if(ticket===version)note.textContent='Не удалось загрузить список. Откройте окно ещё раз.'}
+  finally{if(ticket===version)lock(false)}
+ };
+ search.oninput=render;
+ back.onclick=()=>{group='';search.value='';render();list.firstChild?.focus()};
+ modal.querySelector('#sc-close').onclick=()=>modal.close()
+})();
+</script>

@@ -1,0 +1,135 @@
+<style>
+html[data-theme] .messenger-sidebar #staff-notice-trigger{
+ display:block;width:100%;box-sizing:border-box;min-height:44px;margin:0 0 12px;
+ padding:9px 8px;border:1px solid #b58a47!important;border-radius:12px;
+ font-size:15px;line-height:1.25;background:transparent!important;color:inherit!important
+}
+html[data-theme] .messenger-sidebar #staff-notice-trigger:is(:hover,:focus-visible,[aria-expanded=true]){background:#ebad3821!important}
+
+.com-trigger{min-height:40px;padding:8px 12px;border-radius:10px;white-space:nowrap}.com-panel{position:fixed;right:20px;top:80px;z-index:50000;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 100px);display:flex;flex-direction:column;background:#fffaf2;color:#211b14;border:1px solid #d5c5b0;border-radius:18px;box-shadow:0 20px 80px #0005;opacity:0;transform:translateY(-12px) scale(.98);visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s}.com-panel.com-open{opacity:1;transform:none;visibility:visible}.com-panel header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #d5c5b0}.com-content{padding:16px;overflow:auto;min-height:0}.com-content input,.com-content select,.com-content textarea{box-sizing:border-box;width:100%;margin:6px 0 12px;font:inherit;padding:10px;border:1px solid #a9957a;border-radius:8px}.com-content textarea{min-height:100px}.com-content label{display:block;font-size:14px}.com-notice,.com-message{padding:12px;border:1px solid #d5c5b0;border-radius:12px;margin:10px 0;overflow-wrap:anywhere}.com-notice p,.com-message p{white-space:pre-wrap}.com-notice small{display:block}.com-message.mine{background:#ffedc7;margin-left:28px}.com-message:not(.mine){margin-right:28px}.com-messages{max-height:300px;overflow:auto}.com-tabs{display:flex;gap:8px;margin-bottom:16px}.com-status{font-size:13px}.com-auto{position:fixed;inset:0;z-index:60000;background:#0007;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}.com-auto>article{background:#fffaf2;color:#211b14;padding:24px;border-radius:18px;width:min(480px,100%);max-height:85dvh;overflow:auto;box-shadow:0 20px 70px #0006}.com-auto p{white-space:pre-wrap}.com-content [hidden]{display:none!important}html[data-theme=dark] .com-panel,html[data-theme=dark] .com-auto>article{background:#1b1f22;color:#eee8df;border-color:#51483b}html[data-theme=dark] .com-message.mine{background:#3d2c20}html[data-theme=dark] .com-notice,html[data-theme=dark] .com-message{border-color:#51483b}@media(max-width:767px){.com-panel{right:12px;top:68px;max-height:calc(100dvh - 80px)}.com-trigger{font-size:13px}}@media(prefers-reduced-motion:reduce){.com-panel{transition:none}}
+.com-picker{position:relative;margin:6px 0 14px;min-width:0}.com-picker>select{display:none!important}.com-picker-trigger{display:flex!important;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:11px 13px!important;border:1px solid #b9aa9a!important;border-radius:10px!important;background:#fff!important;color:#211b14!important;text-align:left;font:inherit!important}.com-picker-trigger:after{content:'⌄';font-size:20px}.com-picker-trigger:focus-visible,.com-picker-option:focus-visible{outline:2px solid #f1a627;outline-offset:2px}.com-picker-menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:2;padding:8px;background:#fffaf2;border:1px solid #c9b99f;border-radius:12px;box-shadow:0 12px 32px #12100e33}.com-picker-menu[hidden]{display:none!important}.com-picker-search{margin:0 0 8px!important;background:#fff!important;color:#211b14!important}.com-picker-options{max-height:240px;overflow:auto;overscroll-behavior:contain}.com-picker-option{display:block;width:100%;padding:10px 12px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#45351f!important;text-align:left;font:14px/1.45 inherit!important;white-space:normal;overflow-wrap:anywhere}.com-picker-option:hover,.com-picker-option:focus-visible{background:#fff0d4!important}.com-picker-option[aria-selected=true]{background:#f1a627!important;color:#12100e!important;font-weight:650}.com-picker-empty,.com-template-help{font:13px/1.5 system-ui;color:#75634f;margin:6px 0 14px}.com-picker-status{font:12px/1.4 system-ui;color:#75634f;padding:6px}.com-picker-menu{animation:com-picker-in .15s ease-out}@keyframes com-picker-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}html[data-theme=dark] .com-picker-trigger{background:#121416!important;color:#eee8df!important;border-color:#5b5146!important}html[data-theme=dark] .com-picker-menu{background:#202427;border-color:#5b5146}html[data-theme=dark] .com-picker-search{background:#121416!important;color:#eee8df!important}html[data-theme=dark] .com-picker-option{color:#eadcc7!important}html[data-theme=dark] .com-picker-option:hover,html[data-theme=dark] .com-picker-option:focus-visible{background:#443626!important;color:#ffe0a6!important}html[data-theme=dark] .com-picker-option[aria-selected=true]{background:#f1a627!important;color:#12100e!important}html[data-theme=dark] .com-picker-empty,html[data-theme=dark] .com-picker-status,html[data-theme=dark] .com-template-help{color:#b2aaa0}@media(prefers-reduced-motion:reduce){.com-picker-menu{animation:none}}
+.com-trigger.com-student-bell{position:relative;display:inline-flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;min-width:44px;min-height:44px;padding:10px!important;flex:0 0 44px}.com-student-bell svg{display:block;width:22px;height:22px;pointer-events:none}.com-bell-count{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;box-sizing:content-box;display:flex;align-items:center;justify-content:center;padding:0 3px;border:2px solid #fffaf2;border-radius:99px;background:#b7462e;color:#fff;font:700 10px/1 system-ui}.com-bell-count[hidden]{display:none!important}html[data-theme=dark] .com-bell-count{border-color:#1b1f22}
+</style>
+<script>(()=>{
+if(window.top!==window||window.__COURSE_REVIEW__)return;
+let info,panel,content,trigger,timer,autoShowing=false,automaticPaused=false;const shown=new Set();
+async function api(path,data){const r=await fetch('/communications/'+path,{cache:'no-store',...(data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})});const v=await r.json();if(!r.ok)throw Error(v.error||'Не удалось выполнить запрос.');return v}
+function el(tag,text,parent){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(parent)parent.append(x);return x}
+function option(select,value,text){const x=el('option',text,select);x.value=value}
+let pickerSequence=0;
+function enhancePickers(){content.querySelectorAll('select:not([data-com-picker])').forEach(select=>{
+ select.dataset.comPicker='true';const searchable=select.dataset.searchable==='true',wrap=document.createElement('div');wrap.className='com-picker';select.before(wrap);wrap.append(select);const trigger=el('button','',wrap);trigger.type='button';trigger.className='com-picker-trigger';trigger.setAttribute('aria-haspopup','listbox');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-label',select.getAttribute('aria-label')||select.labels?.[0]?.firstChild?.textContent||'Выбор');
+ const menu=el('div',undefined,wrap);menu.className='com-picker-menu';menu.hidden=true;const search=searchable?el('input',undefined,menu):null;if(search){search.type='search';search.placeholder='Введите часть ФИО или группу';search.className='com-picker-search';search.setAttribute('aria-label','Поиск получателя');search.autocomplete='off'}const list=el('div',undefined,menu);list.className='com-picker-options';list.id='com-picker-'+(++pickerSequence);list.setAttribute('role','listbox');list.setAttribute('aria-label',trigger.getAttribute('aria-label'));trigger.setAttribute('aria-controls',list.id);const status=el('div','',menu);status.className='com-picker-status';status.setAttribute('role','status');
+ const normalize=value=>value.toLocaleLowerCase('ru').replaceAll('ё','е').trim();
+ function close(){menu.hidden=true;trigger.setAttribute('aria-expanded','false')}
+ function sync(){trigger.textContent=select.selectedOptions[0]?.textContent||'Выберите';trigger.disabled=select.disabled}
+ function draw(){list.replaceChildren();const terms=normalize(search?.value||'').split(/\s+/).filter(Boolean);let count=0;for(const option of select.options){if(!terms.every(term=>normalize(option.textContent).includes(term)))continue;count++;const item=el('button',option.textContent,list);item.type='button';item.className='com-picker-option';item.setAttribute('role','option');item.setAttribute('aria-selected',String(option.selected));item.disabled=option.disabled;item.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));sync();close();trigger.focus()}}if(!count){const empty=el('p','Никого не найдено. Измените запрос.',list);empty.className='com-picker-empty'}status.textContent=search?'Найдено: '+count:''}
+ function open(){content.querySelectorAll('.com-picker').forEach(other=>{if(other!==wrap){other.querySelector('.com-picker-menu').hidden=true;other.querySelector('.com-picker-trigger').setAttribute('aria-expanded','false')}});if(search)search.value='';draw();menu.hidden=false;trigger.setAttribute('aria-expanded','true');(search||list.querySelector('[aria-selected=true]')||list.querySelector('button'))?.focus()}
+ trigger.onclick=()=>menu.hidden?open():close();trigger.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open()}};if(search)search.oninput=draw;
+ menu.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();trigger.focus()}if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)&&!(e.target===search&&['Home','End'].includes(e.key))){e.preventDefault();const items=[...list.querySelectorAll('button:not(:disabled)')],i=items.indexOf(document.activeElement),next=e.key==='Home'?0:e.key==='End'?items.length-1:e.key==='ArrowDown'?(i+1)%items.length:i<0?items.length-1:(i-1+items.length)%items.length;items[next]?.focus()}};
+ select.addEventListener('change',()=>{sync();draw()});wrap.addEventListener('focusout',()=>setTimeout(()=>{if(!wrap.contains(document.activeElement))close()},0));sync();
+ })}
+document.addEventListener('pointerdown',e=>{if(!content)return;content.querySelectorAll('.com-picker').forEach(wrap=>{if(!wrap.contains(e.target)){wrap.querySelector('.com-picker-menu').hidden=true;wrap.querySelector('.com-picker-trigger').setAttribute('aria-expanded','false')}})});
+function notice(n,parent){const a=el('article',undefined,parent);a.className='com-notice';el('strong',n.title,a);el('small',n.sender_role==='Система'?'От кого: Система':'От кого: '+n.sender_name+' · '+n.sender_role,a);el('p',n.body,a);el('small',new Date(n.created*1000).toLocaleString('ru-RU'),a);return a}
+async function automatic(){
+ if(window.campusReady)await window.campusReady;
+ if(window.campusDnd)return;
+ if(info.staff||autoShowing||automaticPaused)return;
+ const n=info.notices.find(n=>!n.seen&&!shown.has(n.id));if(!n)return;
+ shown.add(n.id);autoShowing=true;
+ const overlay=el('div',undefined,document.body);overlay.className='com-auto';
+ const a=notice(n.valentine?{...n,sender_name:'',sender_role:'Система',body:'Открытка сохранена в ваших уведомлениях.'}:n,overlay);a.setAttribute('role','dialog');a.setAttribute('aria-modal','true');a.setAttribute('aria-label',n.title);
+ if(n.valentine){
+  const label=a.querySelector('small');label.hidden=true;label.textContent='';
+  const read=el('button','Открыть открытку',a);read.type='button';read.style.margin='12px 10px 8px 0';
+  read.onclick=()=>{label.hidden=false;label.textContent=n.sender_name+' · '+n.sender_role;a.querySelector('p').textContent=n.body;read.remove();close.focus()}
+ }
+ const close=el('button','Понятно',a);close.type='button';let closing=false,finished=false;
+ const escape=e=>{if(e.key==='Escape'){e.preventDefault();dismiss(true)}};
+ function finish(){if(finished)return;finished=true;overlay.remove();document.removeEventListener('keydown',escape);autoShowing=false;updateCount();if(automaticPaused)trigger?.focus();else automatic()}
+ async function dismiss(pauseQueue=false){
+  if(closing)return;closing=true;close.disabled=true;
+  try{await api('read',{id:n.id});n.seen=1;if(pauseQueue)automaticPaused=true;overlay.classList.add('com-dismiss');overlay.addEventListener('transitionend',finish,{once:true});setTimeout(finish,240)}
+  catch(e){closing=false;close.disabled=false;el('p',e.message,a)}
+ }
+ close.onclick=()=>dismiss(false);overlay.addEventListener('click',e=>{if(e.target===overlay)dismiss(true)});document.addEventListener('keydown',escape);close.focus();
+}
+function updateCount(){if(info.staff)return;const count=info.notices.filter(n=>!n.seen).length;trigger.classList.add('com-student-bell');if(!trigger.querySelector('svg')){trigger.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';const badge=el('span','',trigger);badge.className='com-bell-count';badge.setAttribute('aria-hidden','true')}const badge=trigger.querySelector('.com-bell-count');badge.textContent=count>99?'99+':String(count);badge.hidden=count===0;const label=count?'Уведомления. Непрочитанных: '+count:'Уведомления. Нет непрочитанных';trigger.setAttribute('aria-label',label);trigger.title=label}
+function render(){content.replaceChildren();content.scrollTop=0;if(!info.staff){info.notices.forEach(n=>notice(n,content));if(!info.notices.length)el('p','Пока нет уведомлений.',content);return}
+const form=el('form',undefined,content);const senderLabel=el('label','Отправитель',form),sendAs=el('select',undefined,senderLabel);sendAs.setAttribute('aria-label','Отправитель уведомления');option(sendAs,'self','От своего имени');option(sendAs,'system','Система — сообщение от сервера');const senderHelp=el('p','При выборе системы студент не увидит имя сотрудника. Автор отправки сохраняется во внутренней записи.',form);senderHelp.className='com-template-help';const presetLabel=el('label','Шаблон сообщения',form),preset=el('select',undefined,presetLabel);preset.setAttribute('aria-label','Шаблон сообщения');option(preset,'','Без шаблона — свой текст');const help=el('p','Шаблон только заполняет заголовок и текст. Измените их перед отправкой. Это не тема чата.',form);help.className='com-template-help';const presets=[['Напоминание','Пожалуйста, завершите задания текущего урока.'],['Проверка работы','Ваша работа проверена. Посмотрите результаты и комментарии преподавателя.'],['Важное сообщение','Обратите внимание на изменения в учебном процессе.']];presets.forEach((x,i)=>option(preset,String(i),x[0]));const label=el('label','Получатель',form),target=el('select',undefined,label);target.dataset.searchable='true';target.setAttribute('aria-label','Получатель уведомления');option(target,'all','Все студенты');info.groups.forEach(g=>option(target,'group:'+g,'Группа '+g));info.students.forEach(s=>option(target,'student:'+s.id,s.group_code+' · '+s.name));const titleLabel=el('label','Заголовок',form),title=el('input',undefined,titleLabel);title.required=true;title.maxLength=120;const bodyLabel=el('label','Сообщение',form),body=el('textarea',undefined,bodyLabel);body.required=true;body.maxLength=5000;preset.onchange=()=>{if(preset.value==='')return;const p=presets[Number(preset.value)];if(p){title.value=p[0];body.value=p[1]}};const send=el('button','Отправить уведомление',form),status=el('p','',form);status.className='com-status';form.onsubmit=async e=>{e.preventDefault();send.disabled=true;try{const v=await api('send',{target:target.value,title:title.value,body:body.value,send_as:sendAs.value});status.textContent='Отправлено: '+v.sent}catch(err){status.textContent=err.message}finally{send.disabled=false}};enhancePickers()}
+async function init(){const headerHost=document.querySelector('header.admin-header,header.top');if(!headerHost)return;if(headerHost.matches('.admin-header:not(.unified-header)')&&!headerHost.querySelector('.admin-tabs'))return;const sidebar=document.querySelector('.messenger-sidebar #sc-new');
+if(!sidebar&&headerHost.querySelector('[data-page="admin"]'))return;
+try{info=await api('info')}catch{return}
+if(info.staff&&!sidebar)return;
+let head=headerHost.querySelector('.header-notifications');if(!head){head=document.createElement('div');head.className='header-notifications';const identity=headerHost.querySelector(':scope>.admin-account,:scope>.student-account');headerHost.insertBefore(head,identity||null)}const recovery=headerHost.querySelector(':scope>.recovery-alert');if(recovery)head.append(recovery);
+if(info.staff){
+ trigger=document.createElement('button');
+ trigger.id='staff-notice-trigger';
+ trigger.textContent='Рассылка студентам';
+ sidebar.after(trigger);
+}else{
+ trigger=el('button','',head);
+ trigger.className='com-trigger com-student-bell';
+ head.prepend(trigger);
+}
+trigger.type='button';
+trigger.setAttribute('aria-controls','student-notices');
+trigger.setAttribute('aria-expanded','false');panel=el('section',undefined,document.body);panel.className='com-panel';panel.id='student-notices';panel.setAttribute('aria-label',info.staff?'Рассылка студентам':'Уведомления');const header=el('header',undefined,panel);el('strong',info.staff?'Рассылка студентам':'Уведомления',header);const close=el('button','×',header);close.type='button';close.setAttribute('aria-label','Закрыть');content=el('div',undefined,panel);content.className='com-content';const root=document.documentElement,mobile=matchMedia('(max-width:900px),(max-width:1024px) and (max-height:520px)');
+function positionPanel(){
+ const active=panel.classList.contains('com-open')&&mobile.matches;
+ root.classList.toggle('chat-panel-active',active);
+ if(!active)return;
+ const v=window.visualViewport;
+ panel.style.setProperty('--panel-y',(v?.offsetTop||0)+'px');
+ panel.style.setProperty('--panel-h',(v?.height||innerHeight)+'px');
+ const focused=document.activeElement;
+ if(panel.contains(focused)&&focused.matches('input,textarea'))requestAnimationFrame(()=>{
+  if(!panel.contains(focused))return;
+  const r=focused.getBoundingClientRect(),box=content.getBoundingClientRect();
+  const search=focused.classList.contains('com-picker-search');
+  if(search||r.bottom>box.bottom-8||r.top<box.top+8)
+   content.scrollTop+=r.top-box.top-(search?12:Math.max(8,(box.height-r.height)/2));
+ });
+}
+panel.addEventListener('focusin',positionPanel);
+mobile.addEventListener('change',positionPanel);
+window.visualViewport?.addEventListener('resize',positionPanel);
+window.visualViewport?.addEventListener('scroll',positionPanel);
+window.addEventListener('resize',positionPanel);
+const toggle=state=>{
+ panel.classList.toggle('com-open',state);
+ trigger.setAttribute('aria-expanded',String(state));
+ positionPanel();
+ if(state){render();content.scrollTop=0;if(info.staff)close.focus({preventScroll:true})}
+ else if(panel.contains(document.activeElement))trigger.focus({preventScroll:true})
+};trigger.onclick=()=>toggle(!panel.classList.contains('com-open'));close.onclick=()=>toggle(false);document.addEventListener('pointerdown',e=>{if((!info.staff||mobile.matches)&&panel.classList.contains('com-open')&&!panel.contains(e.target)&&!trigger.contains(e.target))toggle(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});updateCount();automatic();timer=setInterval(async()=>{if(document.hidden)return;try{info=await api('info');updateCount();automatic()}catch{}},10000)}
+init();window.addEventListener('pagehide',()=>clearInterval(timer));
+})();</script><style>
+.com-panel{transition:opacity .2s ease,transform .2s ease,visibility .2s;transform:translateY(-24px)}.com-panel.com-open{transform:translateY(0)}
+.com-auto{opacity:1;transition:opacity .22s ease}.com-auto>article{transform:translateY(0);opacity:1;transition:transform .22s ease,opacity .22s ease;animation:com-notice-in .2s ease-out}.com-auto.com-dismiss{opacity:0;pointer-events:none}.com-auto.com-dismiss>article{animation:none;transform:translateY(-40px);opacity:0}@keyframes com-notice-in{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.com-auto,.com-auto>article,.com-panel{transition:none!important;animation:none!important}}
+</style><style>
+@media(max-width:900px),(max-width:1024px) and (max-height:520px){
+ html.chat-panel-active,html.chat-panel-active body{overflow:hidden!important;overscroll-behavior:none}
+ html.chat-panel-active body .com-panel.com-open{
+  inset:auto 0 auto 0!important;top:var(--panel-y,0px)!important;
+  width:100%!important;max-width:none!important;max-height:var(--panel-h,100dvh)!important;
+  border-radius:0 0 18px 18px;box-sizing:border-box;box-shadow:0 0 0 110vmax #05080b8c;overscroll-behavior:contain;
+  z-index:90000;overflow:hidden;transform:none!important
+ }
+ html.chat-panel-active .com-panel>header{flex:none;padding:max(8px,env(safe-area-inset-top)) 14px 8px;line-height:1.3}
+ html.chat-panel-active .com-panel>header button{min-width:44px!important;min-height:44px!important;height:44px!important;padding:0!important;font-size:23px}
+ html.chat-panel-active .com-content{overflow-y:auto;overscroll-behavior:contain;padding:12px 14px max(16px,env(safe-area-inset-bottom));scroll-padding:14px}
+ .com-panel .com-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 12px}
+ .com-panel .com-tabs>button{font-size:14px!important;padding:8px 4px!important;white-space:normal!important;min-height:44px;min-width:0}
+ .com-panel .com-content :is(a.button,form>button){display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:46px}
+ html.chat-panel-active .com-content :is(textarea,input,select){min-width:0;font-size:16px!important;scroll-margin-block:14px}
+ .com-panel .com-content form,.com-panel .com-content form>label{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ html.chat-panel-active .com-picker .com-picker-menu{position:relative;inset:auto;margin-top:6px;max-width:100%;box-sizing:border-box;box-shadow:none}
+ .com-panel .com-picker-options{max-height:min(260px,calc(var(--panel-h,100dvh) * .44))}
+ .com-panel .com-picker button{min-height:44px;white-space:normal!important;word-break:normal;overflow-wrap:anywhere}
+ .com-panel .com-picker .com-picker-trigger{font-size:15px!important}
+ .com-panel .com-content form textarea{min-height:92px;max-height:32dvh;resize:vertical}
+ .com-panel .com-template-help{margin:0 0 12px;line-height:1.35}
+}
+</style>

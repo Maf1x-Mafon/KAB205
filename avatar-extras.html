@@ -1,0 +1,27 @@
+<style>
+.profile-page>.avatar-editor{width:100%!important;grid-template-columns:72px minmax(180px,1fr) minmax(240px,1fr)!important;gap:8px 20px!important}
+.profile-page>.avatar-editor>.account-avatar{width:72px!important;height:72px!important}
+.avatar-presets{grid-column:3;grid-row:2/5;display:flex;flex-direction:column;justify-content:center;gap:8px;align-self:stretch}
+.avatar-presets>span{font-size:13px}.avatar-presets>div{display:flex;gap:8px;flex-wrap:wrap}
+html[data-theme] .avatar-presets .avatar-preset{display:inline-flex!important;width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;padding:3px!important;margin:0!important;border:1px solid #7d633d!important;border-radius:50%!important;background:transparent!important;cursor:pointer}
+.avatar-preset img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+html[data-theme] .avatar-presets .avatar-preset[aria-pressed=true]{border:3px solid #e8ad40!important;padding:1px!important}
+.server-chat-avatar{width:32px!important;height:32px!important;flex:0 0 32px!important;object-fit:cover!important;object-position:center!important;border-radius:50%!important;background:#211c16!important}
+.messenger-sender .server-chat-avatar{width:28px!important;height:28px!important;flex-basis:28px!important}
+@media(max-width:850px){.profile-page>.avatar-editor{grid-template-columns:64px minmax(0,1fr)!important;gap:8px 14px!important}.avatar-presets{grid-column:1/-1;grid-row:auto;padding-top:8px;border-top:1px solid var(--border,#6b5334)}}
+@media(max-width:500px){.profile-page>.avatar-editor{grid-template-columns:56px minmax(0,1fr)!important}.profile-page>.avatar-editor>.account-avatar{width:56px!important;height:56px!important}}
+</style>
+<script>
+(()=>{
+ document.querySelectorAll('.avatar-preset').forEach(button=>button.onclick=async()=>{
+  const buttons=[...document.querySelectorAll('.avatar-preset')],status=document.getElementById('avatar-status');
+  buttons.forEach(b=>b.disabled=true);status.textContent='Сохраняем…';
+  try{
+   const r=await fetch('/account-ui/avatar/preset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({preset:button.dataset.preset})});
+   const data=await r.json();if(!r.ok)throw Error(data.error||'Не удалось сохранить аватар.');
+   document.querySelectorAll('.student-avatar img').forEach(img=>img.src=data.avatar+'&theme='+(img.classList.contains('avatar-dark')?'dark':'light'));
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));status.textContent='Аватар сохранён.';
+  }catch(error){status.textContent=error.message}finally{buttons.forEach(b=>b.disabled=false)}
+ });
+})();
+</script>

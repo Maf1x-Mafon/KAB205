@@ -1,0 +1,21 @@
+<script>
+(()=>{
+ const forms=[...document.querySelectorAll('form[action="/login"],form[action="/student/login"],form[action="/register"]')];
+ for(const form of forms){
+  const identity=form.querySelector('[name=email],[name=login]');if(!identity)continue;
+  let staff=[];const block=document.createElement('fieldset');block.style.cssText='padding:12px;border:1px solid #a77c3b;border-radius:10px;margin:12px 0';
+  const legend=document.createElement('legend');legend.textContent='Проверка входа';block.append(legend);
+  const label=document.createElement('label'),slider=document.createElement('input'),token=document.createElement('input'),value=document.createElement('output');
+  slider.type='range';slider.min='0';slider.max='8';slider.value='0';slider.name='challenge_answer';slider.required=true;
+  token.type='hidden';token.name='challenge_token';
+  label.append(document.createTextNode('Загрузка проверки…'),slider,value);block.append(label,token);form.querySelector('button[type=submit],button:not([type])')?.before(block);
+  slider.oninput=()=>value.textContent=slider.value;
+  async function update(){
+   try{const r=await fetch('/security/challenge',{cache:'no-store'});if(!r.ok)throw Error();const d=await r.json();staff=d.staff||[];token.value=d.token;identity.dispatchEvent(new Event('input'));label.firstChild.textContent='Переместите ползунок на '+d.target;slider.value='0';value.textContent='0'}
+   catch{label.firstChild.textContent='Не удалось загрузить проверку. Обновите страницу.'}
+  }
+  identity.addEventListener('input',()=>{const v=identity.value.trim().toLowerCase();block.hidden=staff.includes(v);slider.disabled=block.hidden;token.disabled=block.hidden});
+  update();
+ }
+})();
+</script>

@@ -1,0 +1,73 @@
+<style>
+html[data-theme] .season-settings{width:min(1120px,93%);max-width:1120px;padding:32px 0 56px!important;margin:0 auto}
+.season-settings .season-back{display:inline-flex;align-items:center;gap:7px;min-height:40px;font-size:15px;text-decoration:none;font-weight:650}
+.season-settings .season-back:hover{text-decoration:underline}
+html[data-theme] .season-settings h1{font-size:clamp(30px,3.2vw,48px);letter-spacing:-.04em;margin:12px 0 24px}
+.season-panel{--line:#dacfc2;--active:#ad560a;--sub:#715e50;--card:white;--tint:#fff4da;display:grid;grid-template-columns:1.04fr 1fr;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--card)}
+html[data-theme=dark] .season-panel{--line:#40464b;--active:#ffc154;--sub:#c0c7ca;--card:#1c2023;--tint:#362c1e;color:#f8f2ea}
+.season-settings .season-editor{padding:clamp(22px,3vw,40px);margin:0;display:block;width:100%;max-width:none;min-width:0}
+.season-editor fieldset{margin:0;padding:0;min-width:0;border:0}
+html[data-theme] .season-editor legend{font-size:24px;font-weight:700;line-height:1.2;padding:0;margin:0 0 20px}
+html[data-theme] .season-editor label{display:flex;align-items:center;gap:14px;cursor:pointer;margin:0 0 10px;padding:13px 15px;line-height:1.28;border:1px solid var(--line);border-radius:13px;color:inherit}
+html[data-theme] .season-editor label:has(input[type=radio]:checked){background:var(--tint);border-color:var(--active)}
+.season-editor label>span{display:grid;gap:4px;font-size:16px}
+html[data-theme] .season-editor small{color:var(--sub);font-size:14px;font-weight:400}
+html[data-theme] .season-editor label input[type=radio]{appearance:auto!important;accent-color:var(--active);width:19px!important;height:19px!important;flex:0 0 19px;min-height:0!important;margin:0;padding:0}
+html[data-theme] .season-editor .season-motion{border:0;justify-content:space-between;margin:9px 0 14px;padding:12px 0}
+html[data-theme] .season-editor .season-motion input{
+ appearance:none!important;width:46px!important;min-height:0!important;height:26px!important;flex:0 0 46px;
+ border:0!important;background:#777f84!important;border-radius:20px!important;padding:3px!important;margin:0;cursor:pointer
+}
+html[data-theme] .season-editor .season-motion input:checked{background:#e8a320!important}
+.season-motion input:before{content:'';display:block;width:20px;height:20px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0003}
+.season-motion input:checked:before{transform:translateX(20px)}
+.season-editor input:focus-visible{outline:2px solid var(--active);outline-offset:3px}
+.season-editor .season-motion:has(input:disabled){opacity:.55;cursor:default}
+html[data-theme] .season-editor button{width:100%;border-radius:12px}
+.season-preview{background:linear-gradient(160deg,#102438,#184e55);position:relative;display:flex;align-items:stretch;justify-content:flex-end;flex-direction:column;isolation:isolate;overflow:hidden}
+html[data-theme] .season-preview .season-info{color:#ebf6f3!important;margin:auto 7% 0!important;padding:30px 0 18px;font-size:16px;line-height:1.5}
+html[data-theme] .season-preview .season-info strong{display:block;color:#ffdd97!important;font-size:19px;margin-bottom:8px}
+.season-preview .login-winter-tree{display:block;width:100%;height:auto;max-height:480px;overflow:visible}
+.season-preview .plain-logo{display:none}
+.season-preview[data-lights=off] .login-winter-tree{display:none}
+.season-preview[data-lights=off] .plain-logo{display:block;width:120px;max-width:40%;margin:auto}
+@media(max-width:850px){
+ html[data-theme] body>main.catalog.season-settings{width:100%;padding:12px 16px 70px!important}
+ .season-panel{grid-template-columns:100%;border-radius:18px}
+ .season-settings .season-editor{padding:20px}
+ html[data-theme] .season-editor button{width:calc(100% - 34px)!important}
+ .season-preview{min-height:160px;display:grid;grid-template-columns:53% 47%;align-items:center}
+ html[data-theme] .season-preview .season-info{margin:0!important;padding:18px 0 36px 18px;font-size:14px}
+ html[data-theme] .season-preview .season-info strong{font-size:16px}
+ .season-preview .season-info{z-index:1}.season-preview .login-winter-tree{align-self:end;max-height:205px;overflow:visible;margin-top:12px}
+}
+@media(max-width:850px){html[data-theme] .season-editor .season-motion{padding-right:36px}}
+</style>
+<main class="catalog season-settings">
+ <a class="season-back" href="/admin"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>Управление</a>
+ <h1>Внешний вид</h1>
+ <!--message-->
+ <div class="season-panel">
+  <form class="season-editor" method="post" action="/account-ui/appearance">
+   <fieldset><legend>Новогодняя тема</legend><!--choices--></fieldset>
+   <label class="season-motion"><span><strong>Переливание огней</strong><small>Учитывает настройку движения на устройстве</small></span><input type="checkbox" name="animation" value="1" role="switch" __ANIMATION__></label>
+   <!--audience-->
+   <button type="submit">Сохранить</button>
+  </form>
+  <div class="season-preview" data-lights="on">
+   <p class="season-info"><strong>Предпросмотр</strong>Общий режим действует для выбранных ролей. На странице входа она видна всем. Серая лампочка меняет подсветку только для администрации в этом браузере.</p>
+   <!--winter-tree--><img class="plain-logo" src="/college-dark.svg" alt="Колледж Царицыно">
+  </div>
+ </div>
+</main>
+<script>
+(()=>{
+ const form=document.querySelector('.season-editor'),preview=document.querySelector('.season-preview');
+ function show(){
+  const mode=form.elements.mode.value;
+  const active=mode==='on'||mode==='calendar'&&__IN_SEASON__;
+  preview.dataset.lights=active?(form.elements.animation.checked?'on':'static'):'off';
+ }
+ form.addEventListener('change',show);show();
+})();
+</script>

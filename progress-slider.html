@@ -1,0 +1,66 @@
+<style>
+html[data-theme] main.catalog .module-deck>:is(.group-course-line,li)[hidden]{display:none!important}
+main.catalog .module-deck{min-width:0;max-width:100%;touch-action:pan-y pinch-zoom}
+main.catalog .module-deck>.group-course-line{min-width:0;overflow-wrap:anywhere}
+main.catalog .module-deck progress{min-width:0;max-width:100%}
+main.catalog .module-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;
+ margin:14px 0 10px;width:100%;min-width:0;box-sizing:border-box}
+html[data-theme] main.catalog .module-pager button{box-sizing:border-box;display:grid!important;place-items:center;
+ width:40px!important;height:40px!important;flex:0 0 40px;min-width:0!important;min-height:40px!important;margin:0!important;
+ padding:0!important;border-radius:12px!important;background:transparent!important;color:inherit!important;
+ border:1px solid #aa936b77!important;box-shadow:none!important;cursor:pointer}
+html[data-theme] main.catalog .module-pager button:hover:not(:disabled){background:#f2a72727!important;border-color:#eaa52e!important}
+html[data-theme] main.catalog .module-pager button:disabled{opacity:.35!important;cursor:default}
+main.catalog .module-pager label{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;flex:1;min-width:0;max-width:290px;font:600 13px/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+html[data-theme] main.catalog .module-pager input[type=range]{appearance:auto!important;display:block!important;box-sizing:border-box;min-width:0!important;min-height:0!important;width:100%!important;height:24px!important;padding:0!important;margin:0!important;background:transparent!important;accent-color:#efa523!important;cursor:ew-resize;border:0!important}
+.module-pager :is(input,button):focus-visible{outline:2px solid #eea729;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.module-deck>.group-course-line:not([hidden]){animation:deck-slide .21s ease-out}}
+@keyframes deck-slide{from{transform:translateX(var(--step,0));opacity:.55}to{transform:none;opacity:1}}
+</style>
+<template id="module-pages">
+ <div class="module-pager" role="group">
+  <button type="button" aria-label="Предыдущие модули"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 4l-6 6 6 6"/></svg></button>
+  <label><output aria-live="polite"></output><input type="range" min="1" value="1" step="1" aria-label="Страница прогресса"></label>
+  <button type="button" aria-label="Следующие модули"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg></button>
+ </div>
+</template>
+<script>
+(()=>{
+ const size=3,parents=new Set(Array.from(document.querySelectorAll('main.catalog .group-course-line'),line=>line.parentElement));
+ function setup(parent,items,list=false){
+  if(items.length<=size)return;
+  const deck=list?parent:document.createElement('div'),pages=Math.ceil(items.length/size);
+  const pager=document.querySelector('#module-pages').content.firstElementChild.cloneNode(true);
+  const group=parent.closest('details')?.querySelector('summary strong')||parent.querySelector('h3,h2');
+  pager.setAttribute('aria-label','Прогресс по модулям · '+(group?.textContent||'Группа'));
+  const [prev,next]=pager.querySelectorAll('button'),range=pager.querySelector('input'),out=pager.querySelector('output');
+  if(!list){items[0].before(deck);deck.append(...items)}
+  deck.classList.add('module-deck');deck.before(pager);
+  let page=1,origin=null;
+  range.max=pages;
+  function show(n){
+   n=Math.max(1,Math.min(pages,n));
+   deck.style.setProperty('--step',n===page?'0px':n>page?'7px':'-7px');
+   page=n;range.value=n;
+   const start=(n-1)*size,until=Math.min(items.length,start+size);
+   items.forEach((item,i)=>{item.hidden=i<start||i>=until});
+   prev.disabled=n===1;next.disabled=n===pages;
+   out.textContent=(start+1)+'–'+until+' из '+items.length;
+   range.setAttribute('aria-valuetext',out.textContent);
+  }
+  prev.onclick=()=>show(page-1);next.onclick=()=>show(page+1);
+  range.oninput=()=>show(Number(range.value));
+  deck.addEventListener('touchstart',e=>{origin=e.touches.length===1?e.touches[0]:null},{passive:true});
+  deck.addEventListener('touchend',e=>{
+   if(!origin)return;
+   const end=e.changedTouches[0],x=end.clientX-origin.clientX,y=end.clientY-origin.clientY;
+   if(Math.abs(x)>46&&Math.abs(x)>1.6*Math.abs(y))show(page+(x<0?1:-1));
+   origin=null
+  },{passive:true});
+  deck.addEventListener('touchcancel',()=>origin=null);
+  show(1);
+ }
+ parents.forEach(parent=>setup(parent,[...parent.querySelectorAll(':scope>.group-course-line')]));
+ for(const list of document.querySelectorAll('.compact-student>ul'))setup(list,[...list.children],true);
+})();
+</script>

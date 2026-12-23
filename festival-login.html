@@ -1,0 +1,61 @@
+<style>
+html[data-theme] body main.festival-entry{min-height:100svh;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(410px,1.04fr);align-items:stretch}
+html[data-theme] body main.festival-entry .cover.fest-hero{
+ --base:__NIGHT__;--ink:white;--accent:__ACCENT__;display:flex!important;flex-direction:column;position:relative;align-items:center;justify-content:center;isolation:isolate;overflow:hidden;min-width:0;gap:18px;padding:6% 7%!important;
+ background:radial-gradient(ellipse at 45% 55%,color-mix(in srgb,var(--accent) 54%,transparent),transparent 65%),var(--base)!important;color:var(--ink)!important
+}
+html[data-theme=light] body main.festival-entry .cover.fest-hero{--base:__PAPER__;--ink:__NIGHT__}
+html[data-theme] .fest-hero:after{display:none!important}
+.fest-brand{display:flex;align-items:center;gap:16px;width:100%}
+html[data-theme] body .fest-brand img{display:block;width:clamp(52px,6vw,86px)!important;height:auto!important;margin:0!important}
+html[data-theme=light] body .fest-brand img{content:url('/college.png')!important}
+.fest-brand .auth-course-title span+span:before{content:" "}
+html[data-theme] body .fest-brand h2{color:var(--ink)!important;font-size:clamp(18px,2.2vw,34px)!important;line-height:1.12!important;margin:0!important;letter-spacing:-.035em;overflow-wrap:anywhere}
+html[data-theme] body .fest-brand p{font-size:clamp(13px,1.3vw,18px)!important;line-height:1.35!important;color:var(--ink)!important;opacity:.85;margin:8px 0 0!important;white-space:normal!important;overflow-wrap:anywhere}
+html[data-theme] .fest-brand .auth-course-title span{white-space:normal!important;display:inline!important}
+html[data-theme] body .fest-hero .fest-poster{width:100%;max-width:58svh;display:grid;place-items:center;gap:10px}
+.fest-poster svg{display:block;width:100%;overflow:visible;max-height:54svh}
+html[data-theme] body .fest-hero .fest-poster strong{font-size:clamp(22px,3.3vw,50px);line-height:1.06;letter-spacing:-.04em;text-align:center;text-wrap:balance;color:var(--ink)}
+.fest-hero .fest-art{filter:drop-shadow(0 6px 7px #2b173738);transform-origin:center}
+@keyframes fest-bob{to{transform:translateY(-4px) rotate(2deg)}}
+@media(prefers-reduced-motion:no-preference){.fest-hero[data-move="1"] .fest-art{animation:fest-bob 4s ease-in-out infinite alternate}}
+@media(max-width:800px){
+html[data-theme] body main.festival-entry{display:flex!important;flex-direction:column!important}
+html[data-theme] body main.festival-entry .cover.fest-hero{display:grid!important;grid-template-columns:43% 1fr;gap:5%;padding:22px 6%!important;height:auto;min-height:180px}
+html[data-theme] .fest-brand{flex-direction:column;align-items:start;gap:8px}
+html[data-theme] body .fest-brand h2{font-size:clamp(14px,4vw,23px)!important}
+.fest-brand p{display:none}
+html[data-theme] body .fest-brand img{width:46px!important}
+.fest-poster svg{max-height:164px}
+html[data-theme] body .fest-hero .fest-poster strong{font-size:clamp(15px,4vw,24px);overflow-wrap:anywhere}
+}
+html[data-theme] .festival-entry .y27-form-heading{display:flex!important;align-items:center;justify-content:space-between;margin-bottom:18px!important;gap:12px}
+html[data-theme] body .festival-entry .y27-form-heading #theme-toggle{position:static!important;width:43px!important;height:43px!important;min-height:43px!important;flex:0 0 43px;margin:0!important;transform:none!important;align-self:center!important}
+</style>
+<aside class="cover fest-hero" data-festival="__FEST__" data-move="__MOVE__">
+ <div class="fest-brand"><img src="/college-dark.svg" alt="Колледж Царицыно"><div><!--title--></div></div>
+ <div class="fest-poster">
+ <svg viewBox="0 0 180 163" fill="none" aria-hidden="true">
+ <g stroke="var(--ink)" stroke-width=".5" opacity=".33">
+ <circle cx="90" cy="82" r="74" stroke-dasharray=".8 4"/><ellipse cx="90" cy="82" rx="91" ry="49" transform="rotate(-31 90 82)"/><circle cx="90" cy="82" r="61" stroke-dasharray="28 9"/>
+ </g>
+ <circle cx="90" cy="82" r="57" fill="#fff" opacity=".27"/>
+ <path fill="var(--accent)" d="M30 12l2 10 10 2-10 3-2 10-3-10-10-3 10-2zM153 113l3 11 11 3-11 3-3 11-3-11-11-3 11-3z"/>
+ <g fill="var(--ink)"><circle r="2" cx="143" cy="17"/><circle r="2.5" cx="42" cy="140"/><circle r="1.6" cx="8" cy="68"/><circle r="1.6" cx="168" cy="56"/></g>
+ <g class="fest-art"><g transform="translate(37 29) scale(1.06)">__ICON__</g></g>
+ </svg>
+ <strong>__NAME__</strong>
+ </div>
+</aside>
+<script>(()=>{function placeToggle(){
+ const toggle=document.getElementById('theme-toggle'),heading=document.querySelector('main.festival-entry .form-wrap>h1');
+ if(!toggle||!heading)return;
+ if(innerWidth<1120 || innerHeight<730){
+  heading.classList.add('y27-form-heading');
+  if(toggle.parentElement!==heading)heading.append(toggle);
+ }else if(toggle.parentElement===heading){heading.classList.remove('y27-form-heading');document.body.append(toggle)}
+}
+window.addEventListener('DOMContentLoaded',placeToggle);
+window.addEventListener('resize',placeToggle);
+})();</script>
+

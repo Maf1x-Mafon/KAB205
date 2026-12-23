@@ -1,0 +1,78 @@
+<style>
+main.catalog .syllabus-tools{--line:#ded5c9;--panel:#fff;--ink:#302820;--muted:#735f4a;
+ display:grid;grid-template-columns:minmax(106px,.7fr) minmax(176px,1.35fr) minmax(180px,1.2fr) auto;align-items:end;
+ gap:12px 16px;padding:16px 18px;margin:18px 0 24px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-sizing:border-box}
+html[data-theme=dark] main.catalog .syllabus-tools{--line:#42474b;--panel:#1b1f22;--ink:#f3eee6;--muted:#c0bbb4}
+main.catalog .syllabus-tools label{min-width:0;display:grid;gap:6px;margin:0!important;color:var(--muted)!important;font-size:13px;font-weight:600}
+html[data-theme] main.catalog .syllabus-tools select.syllabus-select,html[data-theme] main.catalog .syllabus-tools button{
+ display:block!important;box-sizing:border-box;margin:0!important;min-width:0;width:100%!important;max-width:100%;
+ height:44px!important;min-height:44px;padding:0 12px!important;font-family:inherit;font-weight:500;
+ font-size:16px;border:1px solid var(--line)!important;border-radius:10px;background:var(--panel)!important;
+ color:var(--ink)!important;cursor:pointer;text-overflow:ellipsis;appearance:auto}
+html[data-theme] main.catalog .syllabus-tools button{width:auto!important;font-size:14px;font-weight:600}
+html[data-theme] main.catalog .syllabus-tools button:disabled{opacity:.55;cursor:default}
+.syllabus-tools div{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.syllabus-tools output{white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)!important}
+.syllabus-tools :is(select,button):focus-visible{outline:2px solid #ec9f20;outline-offset:2px}
+html[data-theme] main.catalog :is(.admin-module-grid,.cards)>.module[hidden]{display:none!important}
+@media(max-width:890px){main.catalog .syllabus-tools{grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:12px}}
+@media(max-width:550px){main.catalog .syllabus-tools{grid-template-columns:minmax(0,1fr);margin:14px 0 18px;gap:10px}}
+</style>
+<template id="syllabus-filters">
+ <section class="syllabus-tools" aria-label="Фильтры модулей">
+  <label>Курс<select class="syllabus-select"><option value="">Все курсы</option></select></label>
+  <label>Код предмета<select class="syllabus-select"><option value="">Все предметы</option></select></label>
+  <label>Сортировка<select class="syllabus-select">
+   <option value="plan">По учебному плану</option><option value="year">По курсу</option><option value="code">По коду предмета</option>
+  </select></label>
+  <div><output aria-live="polite"></output><button type="button">Сбросить</button></div>
+ </section>
+</template>
+<script>
+(()=>{
+ const grid=document.querySelector('main.catalog .admin-module-grid,main.student-dashboard .cards');
+ if(!grid)return;
+ const cards=Array.from(grid.querySelectorAll(':scope > .module'),(node,index)=>{
+  const d=node.querySelector('[data-course-year]')?.dataset;
+  return {node,index,year:d?.courseYear||'',code:d?.subjectCode||''}
+ });
+ const scoped=!!grid.closest('[data-course-scope]');
+ if(!cards.length||(scoped&&new Set(cards.map(row=>row.code)).size<2))return;
+ const tools=document.getElementById('syllabus-filters').content.firstElementChild.cloneNode(true);
+ const [year,code,sort]=tools.querySelectorAll('select'),reset=tools.querySelector('button'),count=tools.querySelector('output');
+ if(scoped){
+  year.closest('label').remove();
+  sort.querySelector('option[value="year"]')?.remove()
+ }
+ const compare=new Intl.Collator('ru',{numeric:true,sensitivity:'base'}).compare;
+ const options=k=>[...new Set(cards.map(row=>row[k]).filter(Boolean))].sort(compare);
+ options('year').forEach(y=>year.add(new Option(y+' курс',y)));
+ function syncCodes(){
+  const old=code.value;
+  code.length=1;
+  for(const c of options('code')){
+   if(!year.value||cards.some(row=>row.year===year.value&&row.code===c))code.add(new Option(c,c,false,old===c));
+  }
+ }
+ function update(){
+  let shown=0;
+  const order=sort.value;
+  const sorted=cards.slice().sort((a,b)=>{
+   const byYear=Number(a.year)-Number(b.year),byCode=compare(a.code,b.code);
+   return (order==='year'?byYear||byCode:order==='code'?byCode||byYear:0)||a.index-b.index
+  });
+  for(const row of sorted){
+   row.node.hidden=!!((year.value&&year.value!==row.year)||(code.value&&code.value!==row.code));
+   if(!row.node.hidden)shown++;
+  }
+  // Keep invitations and temporary events ahead of the sorted modules.
+  sorted.forEach(({node})=>grid.append(node));
+  count.textContent=shown+' из '+cards.length;
+  reset.disabled=!year.value&&!code.value&&order==='plan';
+ }
+ tools.addEventListener('change',e=>{if(e.target===year)syncCodes();update()});
+ reset.addEventListener('click',()=>{year.value=code.value='';sort.value='plan';syncCodes();update();(scoped?code:year).focus()});
+ grid.before(tools);syncCodes();update();
+ window.addEventListener('pageshow',()=>{syncCodes();update()});
+})();
+</script>

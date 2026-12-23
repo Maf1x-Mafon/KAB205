@@ -1,0 +1,642 @@
+<style>
+html[data-theme] body main.winter-entry{min-height:100svh;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(410px,1.04fr);align-items:stretch}
+html[data-theme] body main.winter-entry .cover.y27{
+ display:flex!important;position:relative;flex-direction:column!important;align-items:center;justify-content:center;isolation:isolate;
+ width:100%;min-width:0;min-height:0;gap:0;padding:0!important;overflow:hidden;
+ color:#fff7e4!important;background:radial-gradient(ellipse at 50% 74%,#367678 0%,#154457 44%,transparent 77%),linear-gradient(145deg,#061325,#12314c 65%,#23516e)!important
+}
+.y27:after{display:none!important}
+.y27-sky{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;z-index:-1}
+.y27 .y27-heading{position:relative;display:flex;align-items:center;gap:18px;width:100%;padding:clamp(40px,7svh,86px) 6.5% 0;pointer-events:none}
+.y27 .y27-brand{display:block;position:relative;flex:0 0 clamp(56px,min(6vw,9svh),90px)}
+html[data-theme] body .y27 .y27-brand .college{display:block;width:100%!important;height:auto!important;content:url('/college-dark.svg');margin:0!important}
+.y27-brand .winter-cap{position:absolute;width:65%;height:auto;left:-9%;top:-17%;transform:rotate(-8deg)}
+html[data-theme] body .winter-entry .y27-copy{min-width:0;display:block!important;margin:0!important;max-width:none!important}
+html[data-theme] body .y27 .y27-copy h2{margin:0 0 6px!important;line-height:1.1!important;letter-spacing:-.025em;text-wrap:balance;color:#fff9ec!important;font:700 clamp(20px,1.9vw,38px)/1.15 "Segoe UI",Arial,sans-serif!important}
+html[data-theme] body .y27 .auth-course-title span{display:inline!important;white-space:normal!important}
+.y27 .auth-course-title span+span:before{content:" "}
+html[data-theme] body .y27 .y27-copy p{font:500 clamp(13px,1.02vw,19px)/1.3 "Segoe UI",Arial,sans-serif!important;letter-spacing:.012em;color:#c4dce3!important;margin:0!important}
+html[data-theme] body .y27 button#y27-open{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 auto;padding:0!important;margin:0!important;background:none!important;box-shadow:none!important;border:0!important;cursor:pointer;max-width:none!important;width:100%!important;min-width:0;min-height:310px;height:calc(100svh - clamp(116px,17svh,200px));border-radius:0;overflow:hidden;color:#ffefca!important;transform:none!important;touch-action:manipulation}
+#y27-open:focus-visible{outline:3px solid #ffca71;outline-offset:-5px}
+#y27-open .y27-stage{position:absolute;inset:0;display:block;pointer-events:none}
+#y27-open .y27-stage>svg{display:block!important;width:100%!important;height:100%!important;max-height:none!important;overflow:visible}
+#y27-open .y27-stage image{display:block}
+#y27-open .y27-caption{position:absolute;bottom:clamp(14px,3.1svh,38px);left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:11px;line-height:1.3;font-size:clamp(14px,1.12vw,20px);font-weight:620;border:1px solid #ffdf9766;padding:12px 19px;background:linear-gradient(160deg,#0e3546fa,#071f33f5);border-radius:40px;box-shadow:0 6px 24px #03152659;width:max-content;max-width:92%;transition:background .2s}
+.y27-caption svg{flex:none;width:19px!important;height:19px!important}
+#y27-open:is(:focus-visible,:hover) .y27-caption{border-color:#ffdfa6;background:#194653}
+#y27-text{overflow-wrap:anywhere;white-space:normal}
+html[data-theme] body .winter-entry .form-wrap form>button[type=submit],html[data-theme] body .winter-entry .form-wrap form>button:not([type]){border-radius:11px}
+html[data-theme] .winter-entry .form-wrap form input:is([name=email],[type=password]){border-radius:10px}
+html[data-theme] .winter-entry .form-wrap [role=alert]:empty{display:none}
+@media(max-width:800px){
+ html[data-theme] body main.winter-entry{display:flex!important;flex-direction:column!important}
+ html[data-theme] body main.winter-entry .cover.y27{display:grid!important;grid-template-columns:38% 62%;grid-template-rows:minmax(0,1fr);height:clamp(180px,min(66vw,31svh),330px);min-height:0!important;flex:none}
+ html[data-theme] body .y27 .y27-heading{padding:15px 0 0 14%;flex-direction:column;align-items:start;gap:9px;z-index:1}
+ .y27 .y27-brand{flex:0 0 auto;width:clamp(42px,12vw,71px)}
+ html[data-theme] body .y27 .y27-copy h2{font-size:clamp(15px,4.1vw,25px)!important}
+ html[data-theme] body .y27 .y27-copy p{display:none}
+ html[data-theme] body .y27 button#y27-open{overflow:visible;height:100%;min-height:0;min-width:0}
+ #y27-open .y27-caption{bottom:7px;font-size:12px;padding:6px 10px;gap:5px;max-width:98%}
+ .y27-caption svg{width:14px!important;height:14px!important}
+ html[data-theme] body .winter-entry .form-area{padding:clamp(18px,3svh,36px) 6% 38px!important;margin:0!important;place-items:start center;flex:1}
+ html[data-theme] body .winter-entry .form-wrap h1{font-size:clamp(23px,6.7vw,32px)!important}
+}
+@media(max-width:460px){html[data-theme] .winter-entry .form-wrap .alternate{padding-inline:32px;line-height:1.5}}
+@media(max-height:540px) and (max-width:800px){
+ html[data-theme] body main.winter-entry .cover.y27{height:140px}
+ html[data-theme] body .y27 .y27-heading{flex-direction:row;align-items:center;gap:12px;padding-top:0}
+ .y27 .y27-brand{width:40px}
+}
+@keyframes y27-glow{0%,100%{opacity:.45}50%{opacity:1}}
+@media(prefers-reduced-motion:no-preference){.y27[data-lights=on] .y27-lit{animation:y27-glow 3s ease-in-out infinite;animation-delay:var(--d)}}
+@media(min-width:801px){
+ html[data-theme] body main.winter-entry .cover.y27{position:sticky;top:0;align-self:start;min-height:0!important;height:100svh!important}
+ html[data-theme] body .y27 button#y27-open{max-height:58vw;min-height:0!important}
+ .y27 .y27-heading{padding-top:clamp(24px,6.4svh,78px)}
+ #y27-open .y27-stage{bottom:clamp(8px,calc(92px - 9svh),45px)}
+}
+@media(max-width:800px){
+ #y27-open .y27-stage{inset:5px 0 22px}
+ #y27-open .y27-caption{bottom:5px}
+ .y27-sky{transform:translateY(5px)}
+}
+@media(max-width:800px) and (max-height:540px){
+ #y27-open .y27-stage{inset:3px 0 26px}
+ html[data-theme] body .y27 .y27-copy h2{font-size:clamp(14px,3.1vw,20px)!important}
+}
+#y27-open #y27-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-theme] .winter-entry .y27-form-heading{display:flex!important;align-items:center;justify-content:space-between;margin-bottom:18px!important;gap:12px}
+html[data-theme] body .winter-entry .y27-form-heading #theme-toggle{position:static!important;width:43px!important;height:43px!important;min-height:43px!important;flex:0 0 43px;margin:0!important;transform:none!important;align-self:center!important}
+/* The login scene follows the site's theme switch without a second reload. */
+.y27 .wg-day{display:none}
+html[data-theme=light] body main.winter-entry .cover.y27{
+ background:radial-gradient(ellipse at 78% 33%,#fffbe0 0%,transparent 28%),linear-gradient(160deg,#94cbf4 0,#c2e5fa 39%,#f8f9f3 78%,#d9ecf9 100%)!important;
+ color:#112f4b!important}
+html[data-theme=light] .y27 .wg-night{display:none}
+html[data-theme=light] .y27 .wg-day{display:block}
+html[data-theme=light] body .y27 .y27-copy h2{color:#112d47!important;text-shadow:0 1px #fff7}
+html[data-theme=light] body .y27 .y27-copy p{color:#224c6b!important}
+html[data-theme=light] body .y27 .y27-brand .college{content:url('/college.png')!important}
+html[data-theme=light] .y27 .y27-sky{transform:none}
+#y27-pine{filter:drop-shadow(0 8px 6px #00171f42)}
+html[data-theme=light] .y27 #y27-pine{filter:brightness(1.22) saturate(1.13) drop-shadow(0 8px 6px #18475734)}
+#y27-toys{filter:drop-shadow(-2px 4px 2px #00151885)}
+#y27-pine .y27-tier{filter:drop-shadow(-2px 8px 4px #011d1b91)}
+@media(max-width:600px){#y27-pine .y27-tier{filter:none}}
+html[data-theme=light] .y27 #y27-open .y27-caption{background:#fffdf7;color:#143752!important;border-color:#b4cad7;box-shadow:0 5px 14px #294f7229}
+html[data-theme=light] .y27 #y27-open:hover .y27-caption{background:#fff6dd;border-color:#c28c38}
+html[data-theme=light] .y27 .ice-edge{opacity:.46}
+#y27-open #y27-toys [data-owner]{pointer-events:all;cursor:pointer}
+#y27-toys [data-owner]:hover{filter:drop-shadow(0 1px 5px #fff4b2)}
+#y27-open .y27-caption{line-height:1.27}
+@media(max-width:460px){#y27-open .y27-caption{font-size:11px;gap:4px;padding-inline:9px}}
+
+</style>
+<aside class="cover y27" data-lights="on">
+<svg class="y27-sky" viewBox="0 0 700 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+ <pattern id="y27-dust" width="241" height="231" patternUnits="userSpaceOnUse"><g fill="#d0f6ff"><circle cx="31" cy="33" r="1.4"/><circle cx="195" cy="193" r="1.9"/><circle cx="221" cy="81" r="1"/><circle cx="98" cy="103" r="2.1" opacity=".65"/><circle cx="153" cy="62" r="1"/><circle cx="11" cy="143" r="2.7" opacity=".4"/><circle cx="87" cy="204" r="1"/></g></pattern>
+ <linearGradient id="y27-slope" x2="0" y2="1"><stop stop-color="#b8dfdf"/><stop offset="1" stop-color="#508d9e"/></linearGradient>
+</defs>
+<g class="wg-night"><rect width="700" height="900" fill="url(#y27-dust)" opacity=".75"/>
+<g fill="#ffdca0"><path d="M622 238q-34 32 12 52q-37 10-45-20t33-32"/><path d="M82 385l4 11 11 4-11 3-4 12-3-12-11-3 11-4zM570 370l3 9 8 2-8 3-3 8-3-8-9-3 9-2zM171 234l2 7 6 2-6 2-2 7-2-7-6-2 6-2z"/></g>
+<path fill="#59899c" opacity=".35" d="M0 729l33-89 26 67 30-112 22 97 22-66 42 113 371 22 33-97 26 37 29-114 28 105 17-55 40 84v180H0z"/>
+<path fill="url(#y27-slope)" opacity=".6" d="M0 763Q176 693 410 780Q557 851 700 749v151H0z"/>
+<path fill="#cee8ea" opacity=".65" d="M0 824Q220 869 443 802Q610 765 700 815v85H0z"/>
+</g><g class="wg-day">
+<defs>
+ <radialGradient id="wg-sun"><stop stop-color="#fffde5"/><stop offset=".33" stop-color="#ffedaa" stop-opacity=".92"/><stop offset="1" stop-color="#fcf8be" stop-opacity="0"/></radialGradient>
+ <linearGradient id="wg-icehill" x1="0" x2=".05" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c2e2f1"/></linearGradient>
+ <g id="wg-cloud" fill="#fff" opacity=".78"><path d="M-15 22C-15 6 5 0 18 3Q36-23 69-6C94-62 175-42 177 4Q201 1 213 19Q122 26-15 22Z"/></g>
+ <path id="wg-pine" d="M0-113-18-69-10-71-27-40-16-43-33-9-5-12-5 2H4V-12L34-9 17-43 27-40 10-71 19-69Z"/>
+</defs>
+<circle cx="603" cy="278" r="116" fill="url(#wg-sun)"/>
+<circle cx="603" cy="278" r="38" fill="#ffca56"/><circle cx="603" cy="278" r="34" fill="#ffda65"/>
+<use href="#wg-cloud" transform="translate(548 320) scale(.86)"/>
+<use href="#wg-cloud" transform="translate(-47 302) scale(.92)"/>
+<use href="#wg-cloud" transform="translate(125 340) scale(.35)"/>
+<use href="#wg-cloud" transform="translate(570 448) scale(1.1)"/>
+<path fill="#accfe6" d="M0 588 70 510 205 620 375 523 512 598 639 488 700 544V900H0Z"/>
+<path fill="#f9ffff" d="M0 588 70 510 134 562 89 547 78 565 52 552Z M569 549 639 488 700 544 656 520 642 534 628 522Z"/>
+<path fill="#c1dfef" d="M0 571Q125 593 269 705T700 555V900H0Z"/>
+<g fill="#87b5d0"><use href="#wg-pine" transform="translate(46 718) scale(.87)"/><use href="#wg-pine" transform="translate(88 694) scale(1.45)"/><use href="#wg-pine" transform="translate(631 721) scale(1.1)"/><use href="#wg-pine" transform="translate(676 683) scale(1.06)"/></g>
+<path fill="url(#wg-icehill)" d="M0 679 Q118 638 353 738T700 645V900H0Z"/>
+<path fill="#c1deee" d="M0 713Q206 802 456 772T700 718V900H0Z"/>
+<path fill="url(#wg-icehill)" d="M0 780Q137 834 347 808T700 805V900H0Z"/>
+<path fill="#fff" d="M0 847Q271 891 477 854T700 868V900H0Z"/>
+<rect width="700" height="900" fill="url(#y27-dust)" opacity=".74"/>
+</g>
+</svg>
+<div class="y27-heading"><span class="y27-brand"><img class="college" src="/college-dark.svg" alt="Колледж Царицыно"><!--winter-hat--></span><div class="y27-copy"><!--winter-title--></div></div>
+<button type="button" id="y27-open" aria-haspopup="dialog" aria-controls="y27-menu" aria-label="Настроить новогоднюю ёлку">
+<span class="y27-stage" aria-hidden="true"><svg viewBox="0 0 640 660" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <radialGradient id="y27-bloom"><stop stop-color="#fffdd9"/><stop offset=".22" stop-color="#ffe38f" stop-opacity=".87"/><stop offset="1" stop-color="#ffbb49" stop-opacity="0"/></radialGradient>
+ <linearGradient id="y27-star" x2=".45" y2="1"><stop stop-color="#fffcdb"/><stop offset=".5" stop-color="#ffd479"/><stop offset="1" stop-color="#f29b38"/></linearGradient>
+ <radialGradient id="y27-ground"><stop stop-color="#061b26" stop-opacity=".68"/><stop offset=".55" stop-color="#0c3245" stop-opacity=".31"/><stop offset="1" stop-color="#0c3245" stop-opacity="0"/></radialGradient>
+ <radialGradient id="y27-needles" fx=".68" fy=".42"><stop stop-color="#98ffd2" stop-opacity=".17"/><stop offset=".53" stop-color="#6fddad" stop-opacity=".03"/><stop offset=".87" stop-color="#001525" stop-opacity=".18"/><stop offset="1" stop-color="#001525" stop-opacity="0"/></radialGradient>
+ <radialGradient id="y27-glass" cx=".5" cy=".5" fx=".27" fy=".19">
+  <stop stop-color="#fff" stop-opacity=".49"/><stop offset=".32" stop-color="#fff" stop-opacity="0"/>
+  <stop offset=".64" stop-color="#031024" stop-opacity="0"/><stop offset=".91" stop-color="#031024" stop-opacity=".46"/><stop offset="1" stop-color="#fff4db" stop-opacity=".22"/>
+ </radialGradient>
+ <image id="y27-l" href="/winter-27/left.webp" x="-59" width="118" height="166"/>
+ <image id="y27-r" href="/winter-27/right.webp" x="-59" width="118" height="166"/>
+ <image id="y27-t" href="/winter-27/top.webp" x="-59" width="118" height="166"/>
+</defs>
+<ellipse cx="320" cy="579" rx="298" ry="44" fill="url(#y27-ground)"/>
+<path fill="#0c3b37" d="M320 49L220 230l25-13-92 129 39-17-92 134 44-20-85 85q261 66 522 0l-85-85 44 20-92-134 39 17-92-129 25 13z"/>
+<g id="y27-pine"></g><g id="y27-gold"></g>
+<g id="y27-crown">
+<circle cx="320" cy="60" r="60" fill="url(#y27-bloom)" opacity=".72"/>
+<path fill="url(#y27-star)" stroke="#ffe5a4" stroke-width="2" d="M320 3l15 34 37 5-27 26 6 36-31-16-31 16 6-36-27-26 37-5z"/>
+<path fill="#a44411" opacity=".31" d="M320 59V3l15 34ZM320 59l52-17-27 26ZM320 59l31 45-31-16ZM320 59l-31 45 6-36ZM320 59l-52-17 37-5Z"/>
+<circle cx="320" cy="59" r="29" stroke="#ffeaa9" stroke-width="2" fill="#102a3a"/>
+<image href="/college-dark.svg" x="301" y="40" width="38" height="38"/>
+</g>
+<g id="y27-toys"></g></svg></span>
+<span class="y27-caption"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 4q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9ZM18 1q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Z"/></svg><span id="y27-text">Нарядить ёлку</span></span>
+</button><span class="wg-arrows"><button type="button" aria-label="Повернуть ёлку влево" data-wg-spin="-1">‹</button><button type="button" aria-label="Повернуть ёлку вправо" data-wg-spin="1">›</button></span>
+</aside>
+<style>
+#wg-dialog{--w-bg:#fffdf8;--w-fg:#193145;--w-line:#d7e1e5;--w-note:#476276;--w-field:#f2f6f7;--w-link:#0c6273;--w-head:linear-gradient(147deg,#b8e3ff,#e6f7fa 60%,#fff2c8);--w-shadow:#2f77882a;--w-mark:#126a72}
+html[data-theme=dark] #wg-dialog{color-scheme:dark;--w-bg:#102331;--w-fg:#f8f5e8;--w-line:#385365;--w-note:#bdd3e3;--w-field:#0d1d29;--w-link:#ffdd8d;--w-head:radial-gradient(ellipse at 51% 97%,#2f665e,#163d51 63%,#102a43);--w-shadow:#03152661;--w-mark:#ffcf7b}
+html[data-theme] body #wg-dialog{box-sizing:border-box;position:fixed;inset:0;margin:auto!important;width:min(456px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 28px);padding:0;border:1px solid var(--w-line);border-radius:24px;overflow:auto;color:var(--w-fg);background:var(--w-bg);box-shadow:0 22px 90px #020f20aa;font:15px/1.35 "Segoe UI",Arial,sans-serif;overscroll-behavior:contain;text-align:left}
+#wg-dialog::backdrop{background:#02182ba3;backdrop-filter:blur(5px)}
+body:has(#wg-dialog[open]){overflow:hidden}
+#wg-dialog:not([open]),#wg-dialog [hidden]{display:none!important}
+#wg-dialog *{box-sizing:border-box}
+#wg-dialog .wg-row{display:flex;align-items:center;gap:10px;min-width:0}
+#wg-dialog .wg-head{justify-content:space-between;position:sticky;top:0;z-index:2;background:var(--w-bg);padding:16px 22px 12px}
+html[data-theme] body #wg-dialog :is(h2,h3){font:700 22px/1.15 "Segoe UI",Arial,sans-serif;letter-spacing:-.02em;margin:0;color:inherit}
+#wg-dialog section{margin:0;padding:0 22px 20px;min-width:0}
+#wg-dialog p,#wg-dialog small{font:400 14px/1.4 "Segoe UI",Arial,sans-serif;margin:8px 0;color:var(--w-note)}
+html[data-theme] body #wg-dialog button,html[data-theme] body #wg-launch{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;width:auto;min-width:0;min-height:40px;max-width:100%;padding:10px 15px;margin:0;background:var(--w-field);border:1px solid var(--w-line);border-radius:13px;color:var(--w-fg);font:600 15px/1.2 "Segoe UI",Arial,sans-serif;box-shadow:none;transform:none;text-align:center;white-space:normal}
+html[data-theme] body #wg-dialog button:hover{border-color:var(--w-mark)}
+html[data-theme] body #wg-dialog button:disabled{opacity:.48;cursor:wait}
+html[data-theme] body #wg-dialog button.wg-primary{background:#ffbe50;border-color:#ffbe50;color:#2e210b;flex:auto;min-height:45px}
+html[data-theme] body #wg-dialog button.wg-quiet{background:transparent;color:var(--w-link);border:0;font-size:14px;padding:7px 4px}
+html[data-theme] body #wg-dialog button.wg-remove{color:#bb4038}
+html[data-theme=dark] body #wg-dialog button.wg-remove{color:#ffa898}
+html[data-theme] body #wg-dialog .wg-round{border-radius:50%;width:40px;height:40px;font:500 23px/1 Arial;padding:0}
+html[data-theme] body #wg-dialog .wg-top{background:var(--w-head);border-radius:18px;padding:6px;min-height:110px;margin:0 0 14px;justify-content:space-evenly;overflow:hidden}
+html[data-theme] body #wg-dialog .wg-top button{background:#ffffffd6;border-color:transparent;color:#143344}
+#wg-dialog svg.wg-sample{display:block;width:120px;height:120px;max-width:100%;margin:auto;filter:drop-shadow(0 5px 6px #0018233b)}
+#wg-dialog .wg-top #wg-sample{flex:0 1 124px}
+#wg-dialog .wg-two{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px}
+html[data-theme] body #wg-dialog label{display:block;color:inherit;font:600 14px/1.32 "Segoe UI",Arial,sans-serif;margin:11px 0 6px}
+html[data-theme] body #wg-dialog :is(select,input[type=text]){display:block!important;position:static!important;opacity:1!important;width:100%;height:43px;min-width:0;background:var(--w-field);border:1px solid var(--w-line);color:var(--w-fg);border-radius:11px;margin:0;padding:0 11px;font:400 16px/1.2 "Segoe UI",Arial,sans-serif;appearance:auto}
+html[data-theme] body #wg-dialog #wg-permit{display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:14px;font-weight:400;margin:12px 0}
+html[data-theme] body #wg-dialog input[type=checkbox]{flex:none;width:19px!important;height:19px!important;min-height:0!important;margin:0!important;padding:0!important;appearance:auto;accent-color:#137a79}
+#wg-dialog #wg-tones{display:flex;gap:9px;align-items:center}
+html[data-theme] body #wg-dialog #wg-tones button{width:34px;min-height:34px;border-radius:50%;background:var(--t);border:2px solid var(--w-bg);box-shadow:0 0 0 1px var(--w-line);padding:0;color:#13283d;text-shadow:0 1px #ffffff7a;font-size:19px}
+html[data-theme] body #wg-dialog #wg-tones button[aria-pressed=true]{box-shadow:0 0 0 2px var(--w-mark)}
+#wg-dialog .wg-foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-top:14px}
+#wg-dialog .wg-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#wg-dialog .wg-figure{position:relative;border-radius:18px;max-width:100%;background:var(--w-head);overflow:hidden}
+#wg-dialog .wg-figure>svg{display:block;width:100%;height:min(399px,47svh);margin:8px auto -2%}
+#wg-dialog .wg-figure [data-owner]{cursor:pointer}
+#wg-dialog .wg-figure .y27-lit{opacity:.85}
+#wg-dialog .wg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+html[data-theme] body #wg-dialog .wg-grid button{display:block;width:100%;min-width:0;aspect-ratio:1/1.05;padding:2px;background:var(--w-head)}
+#wg-dialog .wg-grid svg.wg-sample{width:100%;height:100%;pointer-events:none}
+html[data-theme] body #wg-dialog #wg-face{display:grid;place-items:center;padding:10px;background:var(--w-head);border-radius:18px}
+#wg-dialog #wg-face svg.wg-sample{width:198px;height:201px}
+html[data-theme] body #wg-dialog #wg-signed{margin:19px auto 9px;text-align:center;overflow-wrap:anywhere}
+#wg-dialog #wg-wish-text{text-align:center;font-size:17px;line-height:1.4}
+#wg-dialog #wg-msg{padding:0 22px 15px;color:var(--w-link);font-size:14px}
+#wg-dialog #wg-msg:empty{display:none}
+html[data-theme] body #wg-launch{background:linear-gradient(125deg,#16485c,#115c58);color:#fff9e9;border-color:#8cc9b444;min-height:42px;padding-inline:17px;border-radius:28px}
+html[data-theme] body #wg-launch:hover{background:#226661}
+#wg-launch svg{display:block;width:20px;height:20px;color:#ffda81}
+.winter-public-link{display:flex;align-items:center;justify-content:flex-start;margin:0 0 18px}
+@media(max-width:425px){
+ html[data-theme] body #wg-dialog .wg-head{padding:12px 16px 9px}
+ html[data-theme] body #wg-dialog section{padding:0 15px 16px}
+ html[data-theme] body #wg-dialog .wg-top{min-height:88px;margin-bottom:7px}
+ #wg-dialog svg.wg-sample{height:96px}
+ html[data-theme] body #wg-dialog :is(h2,h3){font-size:20px}
+ html[data-theme] body #wg-dialog .wg-foot button{font-size:14px;padding-inline:10px}
+ #wg-dialog .wg-row{gap:6px}
+ #wg-dialog .wg-two{gap:7px}
+}
+#wg-dialog .wg-figure{position:relative}
+ .wg-arrows{display:flex;pointer-events:none;position:absolute;top:42%;left:1%;width:98%;justify-content:space-between;z-index:1}
+ html[data-theme] body :is(#wg-dialog,.y27) .wg-arrows button{display:flex;align-items:center;justify-content:center;pointer-events:auto;min-height:38px!important;padding:0;margin:0;width:38px;height:38px;border-radius:50%;font:24px/1 Arial;color:white;cursor:pointer;background:#112e42a8;border:1px solid #fff6}
+ html[data-theme=light] body :is(#wg-dialog,.y27) .wg-arrows button{color:#164560;background:#ffffffcc;border-color:#36709738}
+ html[data-theme] body .y27 .wg-arrows{top:52%;left:3%;width:94%}
+ @media(max-width:800px){html[data-theme] body .y27 .wg-arrows{left:40%;width:59%;top:35%}html[data-theme] body .y27 .wg-arrows button{width:29px;height:29px;min-height:29px!important;font-size:22px}}
+ #wg-dialog #wg-msg:not(:empty){position:sticky;bottom:0;background:var(--w-bg);padding-top:8px}
+ </style>
+<dialog id="wg-dialog" aria-labelledby="wg-title">
+ <div class="wg-row wg-head"><h2 id="wg-title">Общая ёлка</h2><button type="button" class="wg-round" id="wg-close" aria-label="Закрыть">×</button></div>
+ <section id="wg-browse" hidden>
+  <div id="wg-scene" class="wg-figure"></div>
+  <div id="wg-list" class="wg-grid"></div>
+  <p id="wg-info"></p>
+  <div class="wg-actions" id="wg-pages" hidden><button type="button" class="wg-round" aria-label="Предыдущие игрушки" id="wg-back">‹</button><small id="wg-page"></small><button type="button" class="wg-round" aria-label="Следующие игрушки" id="wg-more">›</button></div>
+  <div class="wg-foot"><button type="button" id="wg-swap" class="wg-quiet">Все игрушки</button><button type="button" id="wg-new" class="wg-primary">Создать игрушку</button></div>
+ </section>
+ <section id="wg-detail" hidden>
+  <div id="wg-face"></div>
+  <h3 id="wg-signed"></h3>
+  <p id="wg-wish-text"></p>
+  <div class="wg-actions"><button type="button" class="wg-quiet" id="wg-see">Все игрушки</button><button type="button" class="wg-quiet wg-remove" id="wg-remove" hidden>Снять с ёлки</button></div>
+  <div class="wg-foot"><button type="button" id="wg-edit" class="wg-primary">Создать игрушку</button></div>
+ </section>
+ <section id="wg-designer" hidden>
+  <div class="wg-top wg-row">
+   <button type="button" class="wg-round" aria-label="Предыдущая фигурка" id="wg-prev">‹</button>
+   <div id="wg-sample"></div>
+   <button type="button" class="wg-round" aria-label="Следующая фигурка" id="wg-next">›</button>
+  </div>
+  <div class="wg-actions"><small id="wg-index"></small><button type="button" class="wg-quiet" id="wg-random">Случайная фигурка</button></div>
+  <div class="wg-two"><div><label for="wg-style">Коллекция</label>
+  <select id="wg-style" data-custom-select="native"><option value="home">Как дома</option><option value="childhood">Как в детстве</option><option value="fairy_tale">Как в сказке</option><option value="yard">Как во дворе</option><option value="comic">Как в комиксе</option><option value="geek">Как у гика</option><option value="party">На вечеринке</option></select></div></div>
+  <label id="wg-tone-label">Цвет шара</label><div id="wg-tones" role="group" aria-labelledby="wg-tone-label"></div>
+  <label for="wg-wish">Пожелание</label><select id="wg-wish" data-custom-select="native"></select>
+  <label for="wg-name">Фамилия и имя</label><input type="text" id="wg-name" maxlength="56" placeholder="Можно оставить без подписи" autocomplete="off" spellcheck="false">
+  <label id="wg-permit" hidden><input type="checkbox" id="wg-consent"><span>Показывать мою подпись всем, в том числе на экране входа</span></label>
+  <p id="wg-notice"></p>
+  <div class="wg-foot"><button type="button" id="wg-all" class="wg-quiet">Все игрушки</button><button type="button" id="wg-save" class="wg-primary">Повесить на ёлку</button></div>
+  <button type="button" class="wg-quiet wg-remove" id="wg-take" hidden>Снять мою игрушку</button>
+ </section>
+ <section id="wg-confirm" hidden><p>Игрушка и подпись исчезнут с общей ёлки.</p><div class="wg-foot"><button type="button" id="wg-cancel">Оставить</button><button type="button" id="wg-delete" class="wg-primary">Снять с ёлки</button></div></section>
+ <div role="status" aria-live="polite" id="wg-msg"></div>
+</dialog>
+<script>
+(()=>{
+const get=id=>document.getElementById('y27-'+id);
+const bank={"home": 142, "yard": 109, "childhood": 116, "comic": 112, "fairy_tale": 114, "geek": 104, "party": 103};
+function svg(parent,name,attrs){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',name);
+ for(const k in attrs)el.setAttribute(k,attrs[k]);
+ parent.append(el);return el;
+}
+const pine=get('pine'),wire=get('gold'),crown=get('crown'),branches=[];
+for(let layer=7;layer>=0;layer--){
+ const tier=svg(pine,'g',{class:'y27-tier'});
+ const y=53+layer*53, width=39+layer*32, n=layer+3, size=.52+layer*.066;
+ // Group neighbouring sprays by depth so only four transforms per tier need to change.
+ let cluster;
+ for(let k=n;k>=0;k--){
+  const f=k/n,depth=1-f*f,z=Math.round(3*depth)/3;
+  if(cluster?.z!==z){
+   cluster={node:svg(tier,'g',{}),z,y,reach:2+width*.034};
+   branches.push(cluster)
+  }
+  const side=k?[1,-1]:[1];
+  for(const sign of side){
+   const angle=sign*(-f*46+(layer%2?2:-3)),x=320+sign*f*width*.69;
+   const scale=size*(1-(k%3)*.037);
+   const top=y+f*10+(10+.9*layer)*depth;
+   svg(cluster.node,'use',{opacity:(1-.20*f*f).toFixed(3),href:'#y27-'+(k===0?'t':sign===1?'r':'l'),transform:'translate('+x+' '+top+') rotate('+angle+') scale('+scale+')'});
+  }
+ }
+ svg(cluster.node,'ellipse',{cx:320,cy:y+113*size,rx:width+24,ry:57*size,fill:'url(#y27-needles)'});
+}
+
+
+function placeToggle(){
+ const toggle=document.getElementById('theme-toggle'),heading=document.querySelector('main.winter-entry .form-wrap>h1');
+ if(!toggle||!heading)return;
+ if(innerWidth<1120 || innerHeight<730){
+  heading.classList.add('y27-form-heading');
+  if(toggle.parentElement!==heading)heading.append(toggle);
+ }else if(toggle.parentElement===heading){heading.classList.remove('y27-form-heading');document.body.append(toggle)}
+}
+window.addEventListener('DOMContentLoaded',placeToggle);
+window.addEventListener('resize',placeToggle);
+
+const $=i=>document.getElementById('wg-'+i),dialog=$('dialog'),login=get('open'),host=get('toys');
+const url='/winter-27/tree',draftKey='wg.draft27',colors={gold:['Золото','#ffcb69'],ice:['Лёд','#8bd5ff'],rose:['Клюква','#ff8594'],mint:['Мята','#6ddfbb'],lilac:['Сирень','#c3a1ff']};
+let data,selection={},viewed=null,current='',page=0,order=[],angle=0,waiting=false,rings=[];
+const random=n=>Math.floor(Math.random()*n),shuffle=a=>{for(let i=a.length-1;i>0;--i){const n=random(i+1);[a[i],a[n]]=[a[n],a[i]]}return a};
+const valid=t=>typeof t==='string'&&/^[a-z_]+-\d{1,3}$/.test(t)&&Number(t.split('-')[1])<bank[t.split('-')[0]];
+const all=Object.entries(bank).flatMap(([k,n])=>Array.from({length:n},(_,i)=>k+'-'+i));
+function art(parent,item,ball=true){
+ const c=colors[item.tone]?.[1]||'#ffcd61';
+ if(ball){
+  svg(parent,'circle',{cx:50,cy:54,r:44,fill:'#091f30','fill-opacity':.82,stroke:c,'stroke-width':3});
+  svg(parent,'circle',{cx:50,cy:54,r:41,fill:c,'fill-opacity':.26});
+  svg(parent,'path',{d:'M28 25 Q38 17 55 18',stroke:'white','stroke-width':4,'stroke-linecap':'round',fill:'none',opacity:.64});
+  svg(parent,'rect',{x:42,y:4,width:16,height:9,rx:2,fill:c});
+  svg(parent,'circle',{cx:50,cy:3,r:4,stroke:c,fill:'none','stroke-width':2});
+ }
+ const size=ball?74:100;
+ svg(parent,'image',{href:'/winter-27/'+item.toy+'.webp',x:(100-size)/2,y:ball?15:1,width:size,height:size,'data-bauble':item.toy});
+}
+function sample(parent,item){
+ parent.replaceChildren();
+ art(svg(parent,'svg',{viewBox:'0 -3 100 105',class:'wg-sample','aria-hidden':'true'}),item);
+}
+const rows=[1,2,3,4,6,7,8,9],slots=[],stage=host.ownerSVGElement;
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const scene=stage.closest('.y27');
+const animated=()=>!motion.matches&&scene?.dataset.lights==='on';
+let lookX=0,lookY=0;
+// A curved strand projects onto a quadratic Bézier. Its lights and hooks use the
+// same depth z so they stay attached as the viewing angle changes.
+const strands=[];
+rows.forEach((n,i)=>{
+ const y=107+i*55,w=47+i*31,d=9+i*4.3;
+ const path=svg(wire,'path',{fill:'none',stroke:'#ffe298','stroke-width':1.4,opacity:.82});
+ const lights=[];
+ strands.push({path,lights,y,w,d});
+ const dots=4+n*2;
+ for(let j=0;j<=dots;j++){
+  const u=2*j/dots-1;
+  const g=svg(wire,'g',{class:'y27-lit',style:'--d:-'+((j+i*4)%11)*.27+'s'});
+  lights.push({g,x:320+u*w,z:1-u*u});
+  svg(g,'circle',{r:10.8-3*u*u,fill:'url(#y27-bloom)'});
+  svg(g,'circle',{r:3-.8*u*u,fill:'#fff9da'});
+ }
+ for(let j=0;j<n;j++)slots.push({i,j,n,group:svg(host,'g',{})});
+});
+function project(yaw,pitch){
+ crown.setAttribute('transform','translate('+(yaw*3)+' '+(pitch*1.6)+')');
+ for(const {node,z,y,reach} of branches){
+  if(!z)continue;
+  node.setAttribute('transform','translate('+(yaw*z*reach)+' '+(pitch*z*reach*.48)+') rotate('+(-yaw*z*1.1)+' 320 '+y+')');
+ }
+ for(const strand of strands){
+  const {path,lights,y,w,d}=strand,reach=2+w*.048;
+  const shift=strand.shift=reach*yaw,drop=strand.drop=d+reach*.48*pitch;
+  path.setAttribute('d','M'+(320-w)+' '+y+'q'+(w+2*shift)+' '+(2*drop)+' '+(w*2)+' 0');
+  for(const {g,x,z} of lights)g.setAttribute('transform','translate('+(x+shift*z)+' '+(y+drop*z)+')');
+ }
+}
+project(0,0);
+function position(){
+ const sway=Math.sin(angle*Math.PI/3);
+ project(lookX+(animated() ? .58*sway : 0),lookY);
+ for(const slot of slots){
+  const {i,j,n,group}=slot;
+  const {y,w,shift,drop}=strands[i];
+  const lane=rings[i],phase=(j+.5+angle*Math.max(1,Math.round(n/4)))/n;
+  const loops=Math.floor(phase);
+  const fraction=phase-loops;
+  const t=fraction+(i===0 ? .4*sway*fraction*(1-fraction) : 0),edge=Math.abs(2*t-1);
+  const idx=((j-loops*n)%lane.length+lane.length)%lane.length;
+  if(slot.item!==lane[idx]){slot.item=lane[idx];decorate(group,slot.item)}
+  const u=(2*t-1)*(1+.055*(1-edge*edge)),z=1-u*u;
+  const x=320+u*w+shift*z,cy=y+drop*z;
+  const size=(i===0?52:57)*(.72+.28*z);
+  group.setAttribute('transform','translate('+x+' '+cy+') scale('+(size/100)+')');
+  group.setAttribute('opacity',String(Math.min(1,(1-edge)*n*1.4)*(.82+.18*z)));
+ }
+}
+function hang(){
+ const fillers=shuffle(all.slice()),items=order.slice(0,40),used=new Set(items.map(i=>i.toy));
+ while(items.length<40){const toy=fillers.pop();if(!used.has(toy))items.push({toy})}
+ shuffle(items);
+ if(data?.mine){
+  const own=items.findIndex(x=>x.id===data.mine.id);
+  if(own>=0)[items[own],items[12]]=[items[12],items[own]];
+ }
+ cancelAnimationFrame(anim);press=null;angle=0;
+ let offset=0;
+ rings=rows.map(n=>{const first=offset;offset+=n;return items.slice(first,offset)});
+ order.slice(40).forEach((item,i)=>rings[slots[39-(i*17)%40].i].push(item));
+ position();
+}
+function decorate(group,item){
+  group.replaceChildren();
+  group.removeAttribute('data-owner');
+  if(item.id)group.dataset.owner=item.id;
+  group.setAttribute('pointer-events','all');
+  svg(group,'path',{d:'M0 0v13',stroke:'#ffde92','stroke-width':2});
+  const core=svg(group,'g',{transform:'translate(-50 7)'});
+  art(core,item,!!item.id);
+  if(item.id)svg(core,'circle',{cx:50,cy:54,r:42,fill:'url(#y27-glass)'});
+  svg(core,'rect',{width:100,height:100,fill:'transparent','data-bauble':item.toy});
+}
+let press,swallow=0,anim;
+let tiltFrame=0,targetX=0,targetY=0;
+function tilt(x=0,y=0){
+ if(!rings.length||!animated())return;
+ targetX=x;targetY=y;
+ if(tiltFrame||x===lookX&&y===lookY)return;
+ let previous=performance.now();
+ function step(now){
+  const amount=1-Math.exp(-Math.max(1,now-previous)/65);
+  previous=now;
+  lookX+=(targetX-lookX)*amount;
+  lookY+=(targetY-lookY)*amount;
+  const done=Math.abs(targetX-lookX)+Math.abs(targetY-lookY)<.008;
+  if(done){lookX=targetX;lookY=targetY}
+  position();
+  tiltFrame=done?0:requestAnimationFrame(step)
+ }
+ tiltFrame=requestAnimationFrame(step)
+}
+motion.addEventListener('change',()=>{
+ cancelAnimationFrame(tiltFrame);tiltFrame=0;
+ lookX=lookY=0;
+ if(rings.length)position()
+});
+function spin(dir,to=Math.round(angle)+dir){
+ if(!rings.length)return;
+ cancelAnimationFrame(anim);
+ const from=angle,at=performance.now(),duration=animated()?420:0;
+ function frame(now){
+  const f=duration?Math.min(1,Math.max(0,(now-at)/duration)):1;
+  angle=from+(to-from)*(1-(1-f)**3);position();
+  if(f<1)anim=requestAnimationFrame(frame);
+ }
+ frame(at)
+}
+for(const b of document.querySelectorAll('[data-wg-spin]'))b.onclick=e=>{e.preventDefault();e.stopPropagation();spin(Number(b.dataset.wgSpin))};
+stage.style.touchAction='pan-y';
+stage.style.pointerEvents='auto';
+stage.style.cursor='grab';
+stage.addEventListener('pointerdown',e=>{
+ if(e.button!==0||!e.isPrimary||!rings.length)return;
+ cancelAnimationFrame(tiltFrame);tiltFrame=0;
+ cancelAnimationFrame(anim);press={x:e.clientX,angle,id:e.pointerId,moved:false}
+});
+stage.addEventListener('pointerleave',()=>tilt());
+stage.addEventListener('pointermove',e=>{
+ if(!press){
+  if(e.pointerType==='touch'||!e.isPrimary||!animated())return;
+  const box=stage.getBoundingClientRect();
+  tilt(2*(e.clientX-box.left)/box.width-1,2*(e.clientY-box.top)/box.height-1);
+  return
+ }
+ if(e.pointerId!==press.id)return;
+ const dx=e.clientX-press.x;
+ if(!press.moved&&Math.abs(dx)<6)return;
+ if(!press.moved){stage.setPointerCapture(e.pointerId);press.moved=true}
+ angle=press.angle+dx/Math.max(50,stage.getBoundingClientRect().width*.21);if(rings.length)position()
+});
+function release(e){
+ if(press?.id!==e.pointerId)return;
+ if(press.moved){swallow=performance.now()+330;spin(0,Math.round(angle))}
+ press=null
+}
+window.addEventListener('pointerup',release);window.addEventListener('pointercancel',release);
+async function api(path='',body){
+ const r=await fetch(url+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+ if(!r.ok||r.redirected)throw Error(String(r.status));
+ return r.json()
+}
+function message(text=''){$('msg').textContent=text}
+function error(e){
+ message(({'409':'Игрушка уже изменилась. Откройте ёлку заново.','403':'Для публикации войдите в свой кабинет.','404':'Игрушка больше не на ёлке.','400':'Проверьте подпись и выбор игрушки.'})[e.message]||'Не удалось связаться с ёлкой. Попробуйте ещё раз.');
+ $('msg').scrollIntoView({block:'nearest'})
+}
+function show(key,title){
+ current=key;
+ for(const v of ['browse','detail','designer','confirm'])$(v).hidden=key!==v;
+ $('title').textContent=title;message();
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0
+}
+function hide(){if(!waiting)dialog.close()}
+$('close').onclick=hide;
+dialog.addEventListener('cancel',e=>{if(waiting)e.preventDefault()});
+dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hide()}});
+function sync(list){
+ data=list;
+ order=shuffle(data.items.slice());
+ if(data.mine)order=[data.mine,...order.filter(x=>x.id!==data.mine.id)];
+ $('wish').replaceChildren(...data.wishes.map((txt,i)=>new Option(txt,String(i))));
+ $('edit').textContent=$('new').textContent=data.mine?'Моя игрушка':'Создать игрушку';
+ $('edit').hidden=$('new').hidden=data.moderate;
+ if(login){
+  get('text').textContent=order.length?'Общая ёлка · '+order.length:'Нарядить ёлку';
+  login.setAttribute('aria-label','Открыть общую ёлку')
+ }
+ hang()
+}
+async function reload(){
+ const res=await api();
+ if(!res.items)throw Error('404');
+ sync(res)
+}
+async function call(fn){
+ if(waiting)return;
+ waiting=true;
+ try{await fn()}catch(e){if(!dialog.open)show('browse','Общая ёлка');error(e)}finally{waiting=false}
+}
+function browse(grid=false,reset=true){
+ if(reset)page=0;
+ show('browse','Общая ёлка');
+ grid=grid||!!login;
+ $('scene').hidden=grid;$('list').hidden=!grid;$('swap').hidden=!!login;
+ $('swap').textContent=grid?'К ёлке':'Все игрушки';
+ $('info').textContent=order.length?(grid?'Нажмите на игрушку, чтобы узнать, кто её повесил.':'Поверните ёлку пальцем или мышью. Игрушки в шарах сделали студенты.'):'На ёлке пока только украшения. Можно повесить свою игрушку.';
+ $('pages').hidden=!grid||order.length<=12;
+ $('page').textContent=(page+1)+' из '+Math.ceil(order.length/12);
+ $('list').replaceChildren();
+ if(grid){
+  for(const [i,item] of order.slice(page*12,page*12+12).entries()){
+   const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Открыть игрушку '+(page*12+i+1));
+   b.dataset.owner=item.id;sample(b,item);b.onclick=()=>inspect(item.id);$('list').append(b)
+  }
+ }
+}
+$('swap').onclick=()=>browse($('list').hidden);
+$('back').onclick=()=>{page=(page+Math.ceil(order.length/12)-1)%Math.ceil(order.length/12);browse(true,false)};
+$('more').onclick=()=>{page=(page+1)%Math.ceil(order.length/12);browse(true,false)};
+$('all').onclick=()=>browse(true);
+$('see').onclick=()=>browse(true,false);
+function detail(row){
+ viewed=row;show('detail',row.id===data.mine?.id?'Моя игрушка':'Игрушка с ёлки');
+ sample($('face'),row);
+ $('signed').textContent=row.caption||'Без подписи';$('wish-text').textContent=data.wishes[row.wish];
+ $('remove').hidden=!(data.moderate||data.mine?.id===row.id)
+}
+function inspect(id){call(async()=>{if(!data)await reload();detail(await api('?toy='+encodeURIComponent(id)))})}
+function tone(){
+ for(const el of $('tones').children){
+  const selected=el.value===selection.tone;el.setAttribute('aria-pressed',String(selected));el.textContent=selected?'✓':''
+ }
+ sample($('sample'),selection);
+ const [type,k]=selection.toy.split('-');$('style').value=type;
+ $('index').textContent='Фигурка '+(Number(k)+1)+' из '+bank[type]
+}
+for(const [id,[text,c]] of Object.entries(colors)){
+ const b=document.createElement('button');b.type='button';b.value=id;b.setAttribute('aria-label',text);b.style.setProperty('--t',c);
+ b.onclick=()=>{selection.tone=id;tone()};$('tones').append(b)
+}
+function shift(dir){
+ const [type,k]=selection.toy.split('-');selection.toy=type+'-'+((Number(k)+dir+bank[type])%bank[type]);tone()
+}
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
+$('style').onchange=()=>{selection.toy=$('style').value+'-0';tone()};
+$('random').onclick=()=>{selection.toy=all[random(all.length)];tone()};
+function permit(){
+ const signed=$('name').value.trim().length>0;
+ $('permit').hidden=!(data.student&&signed);
+ $('notice').textContent=data.student?(signed?'':'Без подписи будет видно только ваше пожелание.'):'Войдите в кабинет, чтобы повесить игрушку. Выбор сохранится до входа.';
+}
+$('name').oninput=()=>{$('consent').checked=false;permit()};
+function create(draft){
+ if(data.moderate)return browse(true);
+ selection={toy:all[random(all.length)],tone:'gold',wish:0,caption:'',...data.mine,...draft};
+ if(!valid(selection.toy)||!Object.hasOwn(colors,selection.tone)){selection.toy='home-0';selection.tone='gold'}
+ $('wish').value=String(selection.wish);$('name').value=selection.caption||'';
+ $('consent').checked=false;
+ $('take').hidden=!data.mine;
+ $('save').textContent=data.student?(data.mine?'Сохранить изменения':'Повесить на ёлку'):'Войти и продолжить';
+ $('all').hidden=!order.length;
+ show('designer',data.mine?'Моя игрушка':'Создать игрушку');tone();permit()
+}
+$('edit').onclick=$('new').onclick=()=>create();
+$('save').onclick=()=>call(async()=>{
+ const caption=$('name').value.trim().replace(/\s+/g,' ');
+ if(caption&&!/^[А-Яа-яЁёA-Za-z]+(?:[ ’'-][А-Яа-яЁёA-Za-z]+)*$/.test(caption)){
+  message('В подписи можно использовать буквы, пробелы, дефисы и апострофы.');$('name').focus();return
+ }
+ const item={toy:selection.toy,tone:selection.tone,wish:Number($('wish').value),caption};
+ if(!data.student){
+  try{sessionStorage.setItem(draftKey,JSON.stringify({item,expires:Date.now()+15*60000}))}
+  catch{message('Браузер не может сохранить выбор. Сначала войдите и откройте общую ёлку в кабинете.');return}
+  dialog.close();
+  const field=document.querySelector('form[action="/login"] input:not([type=hidden]),.form-wrap input[autocomplete=username]');
+  if(field&&location.pathname!=='/register'){field.focus();field.scrollIntoView({block:'center'})}
+  else location.assign('/login');
+  return
+ }
+ if(caption&&!$('consent').checked){message('Подтвердите публикацию подписи или оставьте поле пустым.');$('consent').focus();return}
+ $('save').disabled=true;
+ try{
+  const res=await api('',{action:'save',...item,publicSignature:!!caption,id:data.mine?.id,version:data.mine?.version});
+  await reload();browse();message('Готово! Ваша игрушка на общей ёлке.');
+ }finally{$('save').disabled=false}
+});
+let back;
+function remove(item,callback){viewed=item;back=callback;show('confirm','Снять игрушку?')}
+$('take').onclick=()=>remove(data.mine,()=>create());
+$('remove').onclick=()=>remove(viewed,()=>detail(viewed));
+$('cancel').onclick=()=>back();
+$('delete').onclick=()=>call(async()=>{
+ await api('',{action:'remove',id:viewed.id,version:viewed.version});
+ await reload();browse();message('Игрушка снята с ёлки.')
+});
+function openTree(e){
+ if(performance.now()<swallow)return;
+ const item=e.target.closest('[data-owner]');
+ if(item){inspect(item.dataset.owner);return}
+ if(!login)return;
+ call(async()=>{
+  if(!data)await reload();
+  const picked=e.target.closest('[data-bauble]')?.dataset.bauble;
+  if(!e.target.closest('.y27-caption')||!order.length)create(picked?{toy:picked}:null);else browse(true)
+ })
+}
+if(login){
+ login.onclick=openTree;
+ reload().catch(()=>hang());
+ window.addEventListener('pageshow',e=>{if(e.persisted&&!dialog.open)reload().catch(()=>{})});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!dialog.open)reload().catch(()=>{})});
+}else{
+ stage.addEventListener('click',openTree);
+ $('launch').onclick=()=>call(async()=>{await reload();browse()});
+ let pending;
+ try{pending=JSON.parse(sessionStorage.getItem(draftKey));sessionStorage.removeItem(draftKey)}catch{}
+ if(pending?.expires>Date.now()&&valid(pending?.item?.toy))call(async()=>{await reload();if(data.student)create(pending.item)})
+}
+
+
+})();
+</script>

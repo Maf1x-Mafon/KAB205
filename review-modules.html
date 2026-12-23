@@ -1,0 +1,305 @@
+<button type="button" id="review-modules-open" aria-label="Доступ к модулям" aria-haspopup="dialog" aria-controls="review-modules" data-course="__COURSE__">
+<svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="10.5" width="16" height="11" rx="2.5"/><path d="M7 10V7a5 5 0 0 1 9.8-1.5M11.5 15v2"/></svg>Доступ<span>к модулям</span></button>
+<style>
+.admin-work-review nav .work-profile .lesson-access-link{display:flex!important;justify-content:center;align-items:center;min-height:44px;padding:8px 10px!important;margin:6px 0 0!important;box-sizing:border-box;border:1px solid #c59242!important;border-radius:9px;color:#ffcf77!important;background:#3a2a19!important;text-decoration:none!important;font-size:15px!important}
+html body #review-modules-open,html body #review-modules button{
+ box-sizing:border-box!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;
+ height:auto!important;min-height:42px!important;width:auto!important;max-width:100%!important;margin:0!important;padding:10px 15px!important;
+ background:#f5ad28!important;color:#231904!important;border:1px solid #d99014!important;border-radius:11px!important;box-shadow:none!important;
+ font:650 14px/1.35 system-ui,sans-serif!important;text-align:center!important;cursor:pointer!important;white-space:normal!important;
+ text-transform:none!important;letter-spacing:normal!important;flex-shrink:0
+}
+#review-modules-open svg{flex:none;color:#231904!important;stroke:currentColor!important}
+#review-modules-open span{color:inherit!important;font:inherit!important;margin-left:-4px}
+html body #os #progress small{display:block;margin-top:6px;font:500 13px/1.4 system-ui;color:var(--quiet)}
+html body.admin-work-review nav .work-profile #review-modules-open{width:100%!important;margin:10px 0 0!important;padding:9px 6px!important}
+@media(min-width:701px) and (max-width:1000px){
+ html[data-theme] body.staff-frame>.course-head:has(#review-modules-open){display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;gap:3px 12px!important;align-items:center!important}
+ html[data-theme] body.staff-frame>.course-head:has(#review-modules-open) :is(.student-face,#review-modules-open,.lesson-access-link){grid-row:1/3}
+ html[data-theme] body.staff-frame>.course-head:has(#review-modules-open) #save-status{grid-area:2/2;padding:0!important;font-size:12px!important}
+ html[data-theme] body.staff-frame>.course-head:has(#review-modules-open) h1{grid-area:1/2;font-size:15px!important}
+}
+@media(max-width:767px){
+ html body.admin-work-review:has(#review-modules-open){--rm-slot:min(180px,calc((100vw - 96px)/3))}
+ html[data-theme] body.admin-work-review.staff-lesson:has(#review-modules-open) :is(.lesson-drawer-trigger,.module-home-link),html body.admin-work-review>#review-modules-open{width:var(--rm-slot)!important;font-size:13px!important;line-height:1.1!important;min-width:0!important}
+ html body.admin-work-review>#review-modules-open{position:fixed!important;left:calc(50vw - 28px);transform:translateX(-50%)!important;top:27px!important;height:44px!important;padding:4px!important;z-index:10010;gap:5px!important}
+ html body.admin-work-review>#review-modules-open span,html body.admin-work-review.drawer-open>#review-modules-open{display:none!important}
+}
+@media(max-width:374px){html body.admin-work-review>#review-modules-open svg{display:none}}
+@media(max-width:700px){
+ html[data-theme] body.staff-frame>.course-head:has(#review-modules-open){display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:5px 8px!important;padding:8px 12px!important}
+ html[data-theme] body.staff-frame>.course-head:has(#review-modules-open) :is(h1,#save-status){grid-column:1/-1!important;padding:0!important;text-align:left!important;line-height:1.25!important;width:100%!important}
+ html[data-theme] body.staff-frame>.course-head:has(#review-modules-open) .student-face{display:none!important}
+ html[data-theme] body.staff-frame>.course-head:has(#review-modules-open) :is(#review-modules-open,a.lesson-access-link){max-width:100%!important;width:100%!important;padding:6px 3px!important;margin:0!important;font-size:13px!important;min-height:44px!important;height:100%!important;line-height:1.2!important}
+ html[data-theme] body.staff-frame>.course-head #review-modules-open svg{display:none}
+}
+@media(max-width:600px){
+ html body #os .topline:has(#review-modules-open){display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px}
+ html body #os .topline:has(#review-modules-open) #caption{grid-column:1/-1}
+ html body #os .topline:has(#review-modules-open) :is(#review-modules-open,#home){width:100%!important;padding:8px 4px!important;font-size:13px!important;min-height:44px!important}
+}
+html body #review-modules-open:hover,html body #review-modules button:hover{filter:brightness(1.07)}
+html body #review-modules-open:focus-visible,html body #review-modules button:focus-visible{outline:3px solid #b97809!important;outline-offset:3px}
+html body #review-modules{
+ --rm-paper:#fffaf2;--rm-card:#fff;--rm-ink:#211e1a;--rm-quiet:#70614e;--rm-border:#e4d9c6;--rm-ok:#126f56;--rm-amber:#935407;--rm-tint:#fff0ce;
+ position:fixed!important;inset:0!important;margin:auto!important;padding:0!important;box-sizing:border-box!important;
+ width:min(636px,calc(100vw - 32px))!important;height:fit-content!important;max-width:none!important;max-height:90vh!important;max-height:90dvh!important;
+ border-radius:21px!important;border:1px solid var(--rm-border)!important;overflow:hidden!important;background:var(--rm-paper)!important;
+ color:var(--rm-ink)!important;box-shadow:0 25px 90px #0005!important;font:400 15px/1.5 system-ui,sans-serif!important;text-align:left!important
+}
+html[data-theme=dark] body #review-modules{--rm-paper:#171a1e;--rm-card:#22262b;--rm-ink:#f8f1e7;--rm-quiet:#c5beb3;--rm-border:#424341;--rm-ok:#75dabb;--rm-amber:#ffc66a;--rm-tint:#372c1e}
+#review-modules::backdrop{background:rgb(8 11 16 / .62);backdrop-filter:blur(3px)}
+html body #review-modules:not([open]),html body #review-modules [hidden]{display:none!important}
+html body #review-modules[open]{display:flex!important;flex-direction:column!important}
+#review-modules *{box-sizing:border-box;overflow-wrap:anywhere}
+#review-modules .rm-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:21px 23px 17px;border-bottom:1px solid var(--rm-border)}
+#review-modules .rm-title{font-size:22px;font-weight:750;line-height:1.25;letter-spacing:-.025em}
+#review-modules .rm-id{margin-top:4px;color:var(--rm-quiet);font-size:14px}
+html body #review-modules button.rm-secondary{background:var(--rm-card)!important;color:var(--rm-ink)!important;border-color:var(--rm-border)!important}
+html body #review-modules button.rm-credit{background:#11684f!important;border-color:#11684f!important;color:white!important}
+html body #review-modules #rm-close{width:42px!important;padding:8px!important;border-radius:50%!important}
+#review-modules .rm-list{overflow:auto;overscroll-behavior:contain;min-height:0;padding:16px 22px;display:grid;gap:10px;scrollbar-width:thin}
+#review-modules .rm-row{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:16px;background:var(--rm-card);border:1px solid var(--rm-border);border-radius:14px}
+#review-modules .rm-info{min-width:0}
+#review-modules .rm-course{font-size:16px;line-height:1.35;font-weight:680}
+#review-modules .rm-caption{font-size:12px;font-weight:650;letter-spacing:.025em;margin-bottom:5px;color:var(--rm-quiet)}
+#review-modules .rm-row[data-current] .rm-caption{color:var(--rm-amber)}
+#review-modules .rm-row[data-current]{border-color:var(--rm-amber)}
+#review-modules .rm-state{margin-top:6px;font-size:13px;color:var(--rm-ok);font-weight:620}
+#review-modules .rm-state.rm-closed{color:var(--rm-quiet)}
+#review-modules .rm-note{color:var(--rm-quiet);font-size:14px;line-height:1.42;padding:15px 22px 19px;border-top:1px solid var(--rm-border)}
+#review-modules .rm-note[data-success]{color:var(--rm-ok);font-weight:650}
+#review-modules .rm-note[data-error]{color:var(--rm-amber);font-weight:650}
+#review-modules .rm-confirm{padding:20px;display:grid;gap:14px;border-radius:14px;background:var(--rm-tint)}
+#review-modules .rm-actions{display:flex;gap:9px;flex-wrap:wrap}
+html body #review-modules button:disabled{opacity:.65!important;cursor:wait!important}
+html:has(#review-modules[open]){overflow:hidden!important}
+@media(max-width:600px){
+ html body #review-modules{width:calc(100vw - 20px)!important;max-height:92dvh!important;border-radius:16px!important}
+ #review-modules .rm-header{padding:16px}
+ #review-modules .rm-title{font-size:19px}
+ #review-modules .rm-list{padding:12px}
+ #review-modules .rm-row{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:13px}
+ #review-modules .rm-confirm{padding:14px}
+ #review-modules .rm-note{padding:12px 15px 15px;font-size:13px}
+ html body #review-modules .rm-list button{width:100%!important;min-height:44px!important}
+ html body #review-modules-open{padding:10px 12px!important;min-height:44px!important}
+}
+@media(max-height:500px){
+ html body #review-modules{max-height:96dvh!important}
+ #review-modules .rm-header{padding:9px 15px;align-items:center}
+ #review-modules .rm-title{font-size:17px}
+ #review-modules .rm-id{font-size:13px;margin-top:0}
+ #review-modules .rm-note{font-size:13px;padding:8px 15px}
+ #review-modules .rm-list{padding:9px 14px}
+ #review-modules .rm-row,#review-modules .rm-confirm{padding:10px 13px;gap:8px}
+}
+</style>
+<script>
+(()=>{
+ const trigger=document.getElementById('review-modules-open'),current=trigger.dataset.course;
+ if(current==='python')addEventListener('DOMContentLoaded',()=>{
+  const profile=document.querySelector('nav .work-profile');
+  const access=document.querySelector('.review-banner .lesson-access-link');
+  if(access&&profile)profile.append(access);
+  const mobile=matchMedia('(max-width:767px)');
+  function place(){
+   if(mobile.matches)document.body.append(trigger);
+   else if(profile)profile.append(trigger);
+   else document.querySelector('.review-banner')?.append(trigger)
+  }
+  mobile.addEventListener('change',place);place()
+ });
+ const endpoint='/admin/student-settings/__ROSTER__',account='__ACCOUNT__';
+ const modal=document.createElement('dialog');
+ modal.id='review-modules';modal.setAttribute('aria-labelledby','rm-title');
+ modal.innerHTML='<div class="rm-header"><div><div id="rm-title" class="rm-title" role="heading" aria-level="2">Доступ к модулям</div><div class="rm-id"></div></div><button type="button" class="rm-secondary" id="rm-close" aria-label="Закрыть" autofocus><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div><div class="rm-list"></div><div class="rm-note" role="status" aria-live="polite"></div>';
+ const list=modal.querySelector('.rm-list'),note=modal.querySelector('.rm-note'),close=modal.querySelector('#rm-close');
+ const info='Можно начать модуль раньше. Порядок уроков и работы студента сохранятся.';
+ const title=modal.querySelector('.rm-title');
+ let model,busy=false,sequence=0,lesson=null,returnTo=null,requestCredit=false,reloadReview=false;
+ function node(cls,text,tag='div'){
+  const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
+ }
+ function button(text,click,secondary=false){
+  const el=node(secondary?'rm-secondary':'rm-primary',text,'button');
+  el.type='button';el.onclick=click;return el
+ }
+ function message(text,mode=''){
+  note.textContent=text;note.toggleAttribute('data-error',mode==='error');note.toggleAttribute('data-success',mode==='success')
+ }
+ function display(key,scroll=0){
+  list.replaceChildren();
+  const person=model.name+' · '+model.group;
+  modal.querySelector('.rm-id').textContent=person;
+  model.items.forEach((item,index)=>{
+   const row=node('rm-row',''),desc=node('rm-info',''),count=item.available.length;
+   row.dataset.course=item.key;
+   row.toggleAttribute('data-current',item.key===current);
+   desc.append(node('rm-caption','Модуль '+String(index+1).padStart(2,'0')+(item.key===current?' · Просматриваете сейчас':'')),node('rm-course',item.title));
+   const status=item.personal?'Открыт вручную':item.group?'Открыт для группы':item.restricted?(count?'Доступны отдельные уроки':'Закрыт'):item.completed>=item.total?'Завершён':count?'Доступен по порядку':'Уроки закрыты';
+   desc.append(node('rm-state'+(count?'':' rm-closed'),status+' · Доступно '+count+' из '+item.total+' уроков'));
+   row.append(desc);
+   if(item.personal||item.restricted){
+    const act=button(item.personal?'Снять исключение':'Открыть модуль',()=>confirmChange(item,list.scrollTop),item.personal);
+    act.setAttribute('aria-label',act.textContent+' «'+item.title+'»');row.append(act)
+   }
+   list.append(row)
+  });
+  if(!model.items.length)list.append(node('rm-id','Для этой группы пока нет опубликованных модулей.'));
+  list.scrollTop=scroll;
+  const target=key&&[...list.children].find(r=>r.dataset.course===key);
+  if(target)target.querySelector('button')?.focus({preventScroll:true});
+ }
+ function selection(){return model?.items.find(item=>item.key===current)}
+ function mayCredit(item){
+  return item&&!item.creditBlocked&&!item.pending&&!item.restricted&&item.available.includes(item.completed);
+ }
+ function frame(){return document.querySelector('iframe.course-frame')}
+ function syncLocks(){
+  if(!model)return;
+  const selected=selection(),target=frame()?.contentWindow;
+  if(selected){
+   const badge=document.querySelector('.course-head .lesson-access-link,.work-profile .lesson-access-link,.review-banner .lesson-access-link');
+   if(badge)badge.textContent=(current==='python'?'Доступ студента':'Уроки')+' · '+selected.available.length+' из '+selected.total;
+  }
+  const state={type:'review-lock-state',total:selected?.total||0,available:selected?.available||[],
+    credit:mayCredit(selected)?selected.completed:-1};
+  if(target)target.postMessage(state,'*');
+  else document.dispatchEvent(new CustomEvent('review-module-access',{detail:{...state,key:current}}))
+ }
+ function openAccess(index,source,credit=false){
+  if(modal.open||busy)return;
+  if(index!==null&&(!Number.isInteger(index)||index<0||index>=selection()?.total||!selection()))return;
+  lesson=index;returnTo=source;requestCredit=credit;
+  if(!modal.isConnected)document.body.append(modal);
+  title.textContent=lesson===null?'Доступ к модулям':'Доступ к уроку';
+  modal.querySelector('.rm-id').textContent='';
+  list.replaceChildren();modal.showModal();openList()
+ }
+ // The sandbox may request a dialog. Only a deliberate action in the parent
+ // can change permissions. Student, course and lesson titles come from the server.
+ window.addEventListener('message',event=>{
+  const target=frame();
+  if(!target||event.source!==target.contentWindow)return;
+  if(event.data?.type==='review-lock-ready')syncLocks();
+  if(event.data?.type==='review-lock-pick')openAccess(event.data.index,target,event.data.credit===true)
+ });
+ document.addEventListener('review-lock-pick',event=>openAccess(event.detail,event.target));
+ document.addEventListener('review-credit-pick',event=>openAccess(event.detail,event.target,true));
+ document.addEventListener('DOMContentLoaded',()=>refresh(null,0,true).catch(()=>{
+  if(!model&&!modal.open)trigger.title='Нажмите, чтобы обновить данные доступа'
+ }));
+ function showLessonAccess(){
+  const item=selection(),n=lesson+1;
+  title.textContent='Доступ к уроку';
+  modal.querySelector('.rm-id').textContent=model.name+' · '+model.group;
+  if(!item||lesson>=item.total){
+   list.replaceChildren();message('Урок недоступен для этой группы. Обновите страницу.','error');return
+  }
+  const allowed=item.available.includes(lesson);
+  const panel=node('rm-confirm',''),desc=node('rm-info',''),actions=node('rm-actions','');
+  desc.append(node('rm-caption',item.title+' · Урок '+n+' из '+item.total),
+    node('rm-course',item.titles?.[lesson]||'Урок '+n),
+    node('rm-state'+(allowed?'':' rm-closed'),allowed?'Открыт для студента':item.strict?'Модуль закрыт':'Закрыт для студента'));
+  if(item.strict){
+   actions.append(button('Открыть модуль',()=>confirmChange(item,0)));
+   message('Сначала откройте модуль. Затем можно будет изменить доступ к выбранному уроку.')
+  }else{
+   const toggle=button(allowed?'Закрыть урок':'Открыть урок',()=>change(item,0,{action:'lesson_toggle',lesson:String(lesson),allowed:allowed?'0':'1'}));
+   toggle.classList.add('rm-toggle');actions.append(toggle);
+   const through=button('Открыть до выбранного',()=>change(item,0,{action:'lesson_access',through_lesson:String(lesson)}),true);
+   through.classList.add('rm-through');actions.append(through);
+   message('«Открыть до выбранного» откроет '+(n===item.total?'весь модуль':n===1?'первый урок':'уроки с 1 по '+n+' включительно')+
+     (n<item.total?' и отменит ручные открытия следующих уроков':'')+'. Работы и прогресс сохранятся.')
+  }
+  if(lesson<item.completed||lesson===item.completed&&item.pending){
+   desc.append(node('rm-state',item.pending&&lesson===item.completed?'✓ Зачтён. Студенту осталось подтвердить завершение модуля.':'✓ Урок пройден'))
+  }else if(lesson===item.completed&&mayCredit(item)){
+   const credit=button('✓ Зачесть урок',()=>confirmCredit(item));
+   credit.classList.add('rm-credit');actions.append(credit);
+   if(requestCredit){requestCredit=false;confirmCredit(item);return}
+  }else if(item.creditBlocked||lesson>item.completed){
+   desc.append(node('rm-state rm-closed',item.creditBlocked||'Сначала нужно пройти или зачесть урок '+(item.completed+1)+'.'))
+  }
+  requestCredit=false;
+  panel.append(desc,actions);list.replaceChildren(panel);list.scrollTop=0
+ }
+ function confirmCredit(item){
+  title.textContent='Зачесть урок студенту?';
+  const panel=node('rm-confirm',''),actions=node('rm-actions','');
+  panel.append(node('rm-caption',item.title+' · Урок '+(lesson+1)+' из '+item.total),
+   node('rm-course',item.titles?.[lesson]||'Урок '+(lesson+1)),
+   node('rm-description','Только этот урок будет засчитан вручную. Ответы и код студента останутся без изменений.'));
+  const yes=button('✓ Подтвердить зачёт',()=>change(item,0,{action:'lesson_credit',lesson:String(lesson),revision:String(item.revision),confirm:'yes'}));
+  yes.classList.add('rm-credit');
+  const no=button('Отмена',showLessonAccess,true);
+  actions.append(yes,no);panel.append(actions);list.replaceChildren(panel);list.scrollTop=0;
+  message(lesson+1===item.total?'Завершение модуля студент подтвердит сам.':'Ручные ограничения доступа к следующим урокам сохранятся.');
+  no.focus()
+ }
+
+ function confirmChange(item,scroll){
+  const panel=node('rm-confirm',''),actions=node('rm-actions','');
+  panel.append(node('rm-course',item.title));
+  const copy=item.personal?(item.group?'Доступ сохранится по правилу группы.':'Доступ снова будет зависеть от предыдущих модулей. Уже выполненная работа сохранится.'):
+   'Студент сможет начать этот модуль сразу.'+(item.lastAllowed?' Ранее выдано разрешение на последний урок. Оно останется в силе.':' Уроки открываются по порядку с учётом отдельных разрешений.');
+  panel.append(node('rm-description',copy));
+  const yes=button(item.personal?'Снять исключение':'Подтвердить открытие',()=>change(item,scroll));
+  const no=button('Отмена',()=>{if(lesson!==null)showLessonAccess();else{message(info);display(item.key,scroll)}},true);
+  actions.append(yes,no);panel.append(actions);list.replaceChildren(panel);message('Изменение коснётся только выбранного студента.');no.focus()
+ }
+ async function refresh(key,scroll,initial=false){
+  const ticket=++sequence;
+  const r=await fetch(endpoint+'?view=review-modules&account='+account+'&course='+encodeURIComponent(current),{cache:'no-store',headers:{Accept:'application/json'}});
+  if(r.redirected||!r.ok)throw Error();
+  const value=await r.json();
+  if(ticket!==sequence)return;
+  model=value;syncLocks();
+  if(!initial&&modal.open){
+   if(lesson!==null)showLessonAccess();
+   else display(key,scroll)
+  }
+ }
+ function fail(){
+  list.replaceChildren(button('Обновить доступ',openList,true));
+  message('Не удалось подтвердить состояние доступа. Обновите список или заново войдите в кабинет.','error')
+ }
+ async function change(item,scroll,rule=null){
+  if(busy)return;busy=true;close.disabled=true;
+  list.querySelectorAll('button').forEach(el=>el.disabled=true);message('Сохраняем…');
+  try{
+   const body=new URLSearchParams({account,course:item.key,expected_group:model.group,
+    ...rule||{action:item.personal?'module_auto':'module_unlock'}});
+   const r=await fetch(endpoint,{method:'POST',headers:{Accept:'application/json'},body});
+   if(!r.ok||r.redirected)throw Error();
+   const saved=await r.json();
+   if(!rule&&saved.studentOpen!==!item.personal)throw Error();
+   if(rule?.action==='lesson_credit')reloadReview=true;
+   await refresh(item.key,scroll);
+   if(rule){
+    const actual=selection(),prefix=rule.action==='lesson_access',n=lesson+1;
+    if(rule.action==='lesson_credit'){
+     if(!actual||actual.completed<n&&!actual.pending)throw Error();
+     message('✓ Урок '+n+' зачтён.'+(actual.pending?' Осталось подтвердить завершение модуля.':''),'success');
+     close.focus({preventScroll:true});return
+    }
+    if(!actual||(prefix?!Array.from({length:n},(_,i)=>i).every(i=>actual.available.includes(i)):
+       actual.available.includes(lesson)!==(rule.allowed==='1')))throw Error();
+    message(prefix?'Доступ открыт по урок '+n+' включительно.':'Урок '+n+(rule.allowed==='1'?' открыт.':' закрыт.'),'success');
+    close.focus({preventScroll:true})
+   }else message(item.personal?'Личное исключение снято.':'Модуль «'+item.title+'» открыт.','success')
+  }catch{fail()}finally{busy=false;close.disabled=false;if(document.activeElement===document.body)close.focus()}
+ }
+ async function openList(){
+  list.replaceChildren();message('Проверяем доступ…');
+  const ticket=sequence+1;
+  try{await refresh();if(sequence===ticket&&lesson===null)message(info)}catch{if(sequence===ticket)fail()}
+ }
+ trigger.addEventListener('click',()=>openAccess(null,trigger));
+ close.onclick=()=>{if(!busy)modal.close()};
+ modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+ modal.addEventListener('close',()=>{sequence++;if(reloadReview)location.reload();else returnTo?.focus({preventScroll:true})});
+ modal.addEventListener('click',e=>{if(e.target===modal&&!busy){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}})
+})();
+</script>

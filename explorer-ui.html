@@ -1,0 +1,68 @@
+<style>
+.explorer{max-width:1450px;margin:0 auto;padding:24px clamp(14px,3vw,40px);min-height:60dvh;box-sizing:border-box}
+.explorer-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}.explorer h1{font-size:clamp(23px,3vw,34px);line-height:1.2;margin:0 0 10px}
+.explorer-crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px}.explorer-crumbs a{text-decoration:none}.explorer-access{font-size:12px;opacity:.65;white-space:nowrap}
+.explorer-toolbar{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:16px;border:1px solid var(--border,#68533b);border-radius:12px;background:var(--surface,transparent)}
+.explorer-toolbar label{margin:0;display:grid;gap:4px;font-size:12px}.explorer-search{flex:1;min-width:170px}.explorer-toolbar input,.explorer-toolbar select{width:100%;margin:0;font:14px/1.3 system-ui;min-height:40px;padding:8px 10px;box-sizing:border-box}
+.explorer-toolbar button,.explorer-upload{min-height:40px!important;margin:0;font-size:14px!important;padding:9px 14px!important;display:inline-flex!important;align-items:center!important;justify-content:center;cursor:pointer}
+.explorer-upload input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+#explorer-status{font-size:13px;min-height:20px;margin:10px 0}
+.explorer-table{border:1px solid var(--border,#68533b);border-radius:12px;overflow:auto;background:var(--surface,transparent)}
+.explorer-table table{width:100%;border-collapse:collapse;background:transparent;font-size:14px;margin:0}
+.explorer-table th,.explorer-table td{padding:12px 14px!important;border:0;border-bottom:1px solid var(--border,#68533b);text-align:left;vertical-align:middle}
+.explorer-table th{font-size:12px;opacity:.65;font-weight:500;white-space:nowrap}
+.explorer-table th:first-child{width:60%}.explorer-table td:nth-child(3){white-space:nowrap}
+.explorer-table tr:last-child td{border-bottom:0}.explorer-table tbody tr:hover{background:#a67a2620}
+.explorer-entry{display:flex;align-items:center;gap:12px;text-decoration:none!important;min-width:160px;color:inherit!important}
+.explorer-entry>span:last-child{overflow-wrap:anywhere;word-break:break-word}
+.explorer-folder{position:relative;display:inline-block;width:28px;height:21px;border-radius:3px;background:#d7a646;flex:0 0 28px}.explorer-folder:before{content:"";position:absolute;top:-4px;left:1px;width:13px;height:5px;border-radius:3px 3px 0 0;background:#d7a646}
+.explorer-file{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;font-size:9px;border:1px solid #aa8751;border-radius:5px;color:#aa8751;flex:0 0 34px}
+.explorer-action{display:inline-flex!important;align-items:center;justify-content:center;padding:5px 8px!important;margin:2px!important;min-height:30px!important;border:1px solid var(--border,#68533b)!important;border-radius:6px!important;background:transparent!important;color:inherit!important;text-decoration:none;font-size:12px!important;font-weight:400!important;white-space:nowrap}
+.explorer-action:hover{background:#a67a2633!important}.explorer-count{font-size:12px;opacity:.65;text-align:right}
+.explorer .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.explorer [hidden]{display:none!important}
+#explorer-empty{padding:24px;margin:0;font-size:14px;opacity:.7}
+#file-preview{width:min(1000px,90vw);max-height:90dvh;border:1px solid #7d613d;border-radius:14px;background:var(--surface,#211c16);color:inherit;padding:16px}
+#file-preview::backdrop{background:#000b}#file-preview header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}#file-preview h2{font-size:16px;margin:0;overflow-wrap:anywhere}
+#preview-content>video,#preview-content>img{display:block;max-width:100%;max-height:72dvh;margin:auto}#preview-content>video{width:100%;background:#000}
+@media(max-width:700px){.explorer-top{align-items:flex-start;flex-direction:column;gap:5px}.explorer-toolbar{gap:10px;padding:12px}.explorer-search{flex-basis:100%}.explorer-toolbar>label:not(.explorer-search){flex:1}.explorer-table .file-date{display:none}.explorer-table th:nth-child(2){display:none}.explorer-table td,.explorer-table th{padding:9px!important}.explorer-table td:last-child{max-width:85px}.explorer-entry{min-width:100px;gap:7px}.explorer-table{font-size:12px}}
+</style>
+<script>
+(()=>{
+ const search=document.getElementById('file-search'),rows=[...document.querySelectorAll('.explorer-table tbody tr')],status=document.getElementById('explorer-status'),empty=document.getElementById('explorer-empty'),params=new URLSearchParams(location.search);
+ search.oninput=()=>{let visible=0;rows.forEach(row=>{row.hidden=!row.dataset.name.includes(search.value.trim().toLocaleLowerCase('ru-RU'));if(!row.hidden)visible++});empty.hidden=visible!==0;empty.textContent=search.value?'Ничего не найдено.':'В папке пока нет файлов.'};
+ const sort=document.getElementById('file-sort');sort.value=params.get('sort')||'name';sort.onchange=()=>{params.set('sort',sort.value);location.search=params.toString()};
+ const upload=document.getElementById('explorer-upload');
+ if(upload)upload.onchange=async()=>{
+  upload.disabled=true;let done=0;
+  try{
+   for(const file of upload.files){
+    if(file.size>1024*1024*1024)throw Error('Максимальный размер файла — 1 ГБ.');
+    status.textContent='Загрузка '+file.name+'…';
+    const r=await fetch('/upload?'+params,{method:'POST',headers:{'X-Filename':encodeURIComponent(file.name)},body:file});
+    if(!r.ok)throw Error(await r.text());done++;
+   }
+   location.reload();
+  }catch(error){status.textContent='Загружено '+done+' файлов. '+error.message}
+  finally{upload.disabled=false;upload.value=''}
+ };
+ const create=document.getElementById('new-folder');
+ if(create)create.onclick=async()=>{
+  const name=prompt('Название новой папки');if(!name?.trim())return;
+  create.disabled=true;try{const r=await fetch('/mkdir?'+params,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name.trim()})});const d=await r.json();if(!r.ok)throw Error(d.error);location.reload()}catch(error){status.textContent=error.message}finally{create.disabled=false}
+ };
+ document.querySelectorAll('.delete-file').forEach(button=>button.onclick=async()=>{
+  if(!confirm('Удалить файл «'+button.dataset.label+'»?'))return;
+  button.disabled=true;
+  try{const r=await fetch('/delete?'+params,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({file:button.dataset.file})});if(!r.ok)throw Error('Не удалось удалить файл.');location.reload()}catch(error){status.textContent=error.message;button.disabled=false}
+ });
+ const dialog=document.getElementById('file-preview'),content=document.getElementById('preview-content');
+ document.querySelectorAll('[data-preview]').forEach(link=>link.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||!dialog.showModal)return;e.preventDefault();
+  content.replaceChildren();document.getElementById('preview-title').textContent=link.textContent.trim();
+  if(link.dataset.preview==='text'){const pre=document.createElement('pre');pre.textContent='Загрузка…';content.append(pre);dialog.showModal();fetch(link.href).then(r=>{if(!r.ok||Number(r.headers.get('Content-Length'))>1048576)throw Error();return r.text()}).then(t=>{pre.textContent=t}).catch(()=>{pre.textContent='Не удалось открыть текстовый файл.'});return;}
+  const media=document.createElement(link.dataset.preview==='video'?'video':'img');media.src=link.href;if(media.tagName==='VIDEO'){media.controls=true;media.playsInline=true;media.preload='metadata'}else media.alt=link.textContent.trim();content.append(media);dialog.showModal();
+ });
+ document.getElementById('preview-close').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{content.querySelectorAll('video').forEach(v=>{v.pause();v.removeAttribute('src');v.load()});content.replaceChildren()});
+})();
+</script>

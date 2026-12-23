@@ -1,0 +1,114 @@
+<style>
+html[data-theme] body .admin-tabs a .chat-nav-count{
+ display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:20px;
+ height:20px;padding:0 5px;border-radius:20px;background:#a53725;color:#fff;
+ font:700 12px/1 system-ui;font-variant-numeric:tabular-nums;box-sizing:border-box
+}
+.chat-nav-count[hidden]{display:none!important}
+@media(max-width:425px){html[data-theme] body header .admin-tabs a[data-chat-unread] .ui-icon{display:none!important}}
+#chat-popups{
+ position:fixed;z-index:60001;right:calc(16px + env(safe-area-inset-right));
+ bottom:calc(20px + env(safe-area-inset-bottom));display:grid;gap:10px;
+ width:min(360px,calc(100vw - 32px));pointer-events:none
+}
+#chat-popups .chat-toast{
+ display:flex;align-items:center;justify-content:space-between;gap:4px;
+ pointer-events:auto;border-radius:16px;border:1px solid #d5bd98;
+ box-shadow:0 8px 36px #0002;background:#fffaf2;color:#27211b;
+ padding:6px;max-width:100%;min-width:0;box-sizing:border-box
+}
+html[data-theme=dark] #chat-popups .chat-toast{background:#242729;color:#fff6e8;border-color:#675339}
+html[data-theme] #chat-popups .chat-toast a{
+ display:grid;flex:1;gap:4px;min-width:0;margin:0;padding:7px 10px;
+ border-radius:10px;color:inherit!important;text-decoration:none;font:600 15px/1.35 system-ui
+}
+#chat-popups .chat-toast a:hover,#chat-popups .chat-toast button:hover{background:#e5a33122!important}
+#chat-popups .chat-toast small{font-size:13px;font-weight:600;color:#963c20}
+html[data-theme=dark] #chat-popups .chat-toast small{color:#ffbf59}
+#chat-popups .chat-toast strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme] #chat-popups .chat-toast button{
+ display:grid;place-items:center;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;
+ margin:0;padding:0;border:0;border-radius:12px;background:transparent;color:inherit!important;
+ cursor:pointer;font:400 25px/1 system-ui;box-shadow:none
+}
+@media(prefers-reduced-motion:no-preference){
+ .chat-toast{animation:chat-pop-in .2s ease-out}
+ @keyframes chat-pop-in{from{opacity:0;transform:translateY(8px)}}
+}
+@media(max-width:767px){
+ #chat-popups{bottom:auto;top:calc(12px + env(safe-area-inset-top));max-height:45dvh}
+}
+</style>
+<script>
+(()=>{
+ if(window.top!==window)return;
+ const nav=document.querySelector('header.unified-header a[data-page="messenger"]');
+ if(!nav)return;
+ const onChat=!!document.getElementById('messenger-rooms');
+ const badge=document.createElement('span');
+ badge.className='chat-nav-count';badge.hidden=true;badge.setAttribute('aria-hidden','true');
+ nav.append(badge);
+ const stack=document.createElement('div');
+ stack.id='chat-popups';stack.setAttribute('role','status');stack.setAttribute('aria-live','polite');
+ document.body.append(stack);
+ const shown=new Map(),initialTitle=document.title;
+ let login=null,busy=false,previous={},total=0;
+ function dismiss(key){
+  const item=shown.get(key);if(!item)return;
+  clearTimeout(item.timer);item.el.remove();shown.delete(key)
+ }
+ function toast(key,notice){if(window.campusDnd)return;
+  dismiss(key);
+  if(shown.size>=3)dismiss(shown.keys().next().value);
+  const el=document.createElement('div'),link=document.createElement('a'),caption=document.createElement('small'),
+        name=document.createElement('strong'),close=document.createElement('button');
+  el.className='chat-toast';link.href='/messenger?room='+encodeURIComponent(key);
+  caption.textContent=key==='general'?'Новое сообщение в общем чате':key==='server'?'Сообщение сервера':'Личное сообщение';
+  name.textContent=notice.name;link.append(caption,name);
+  close.type='button';close.setAttribute('aria-label','Закрыть уведомление');close.textContent='×';close.onclick=()=>dismiss(key);
+  el.append(link,close);stack.append(el);
+  shown.set(key,{el,id:notice.id,timer:setTimeout(()=>dismiss(key),10000)})
+ }
+ function paint(){
+  const short=total>99?'99+':String(total);
+  const label=total?'Непрочитанных сообщений — '+total:'Нет непрочитанных сообщений';
+  badge.hidden=!total;badge.textContent=short;
+  nav.toggleAttribute('data-chat-unread',!!total);nav.setAttribute('aria-label','Мессенджер. '+label);
+  if(onChat)document.title=(total?'('+total+') ':'')+initialTitle
+ }
+ function update({inbox,active,reading}){
+  if(!inbox)return;
+  const initial=login!==inbox.login;
+  if(initial){for(const key of shown.keys())dismiss(key);previous={};login=inbox.login}
+  total=inbox.total;paint();
+  for(const key of shown.keys()){
+   const state=inbox.rooms[key];
+   if(!state?.notice||state.mutedUntil||key===active&&reading)dismiss(key)
+  }
+  for(const [key,state] of Object.entries(inbox.rooms)){
+   const last=previous[key]||0;
+   previous[key]=Math.max(last,state.latest);
+   if(initial||document.hidden||!state.notice||state.notice.id<=last||key===active&&reading)continue;
+   // At most one banner per message across same-origin tabs.
+   const storageKey='chat-banner-v1:'+JSON.stringify([login,key]);
+   try{
+    if(Number(localStorage.getItem(storageKey))>=state.notice.id)continue;
+    localStorage.setItem(storageKey,String(state.notice.id))
+   }catch{}
+   toast(key,state.notice)
+  }
+ }
+ async function refresh(){
+  if(document.hidden||busy||onChat)return;
+  busy=true;
+  try{
+   const r=await fetch('/messenger/api?inbox=1',{cache:'no-store'});
+   if(r.ok)update(await r.json())
+  }catch{}finally{busy=false}
+ }
+ window.addEventListener('chat-inbox',e=>update(e.detail));
+ document.addEventListener('visibilitychange',refresh);
+ window.addEventListener('pageshow',refresh);
+ if(!onChat){refresh();setInterval(refresh,4000)}
+})();
+</script>

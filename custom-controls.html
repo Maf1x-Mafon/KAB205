@@ -1,0 +1,143 @@
+<script>
+(()=>{
+let sequence=0;
+function enhanceSelect(select){
+ if(select.classList.contains('group-native')||select.dataset.customSelect)return;
+ select.dataset.customSelect='1';
+ const wrap=document.createElement('div'),button=document.createElement('button'),list=document.createElement('div'),error=document.createElement('span');
+ wrap.className='portal-select';select.before(wrap);wrap.append(select,button,list,error);
+ select.classList.add('portal-native');select.tabIndex=-1;
+ button.type='button';button.className='portal-select-trigger';button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');
+ list.id='portal-select-'+(++sequence);list.className='portal-select-options';list.setAttribute('role','listbox');list.hidden=true;
+ const label=select.labels?.[0]?.childNodes[0]?.textContent?.trim()||'Выбор значения';
+ list.setAttribute('aria-label',label);button.setAttribute('aria-label',label);button.setAttribute('aria-controls',list.id);
+ const searchable=select.dataset.searchable==='true'||/student|account|course|module/i.test(select.name+' '+select.id)||/ученик|модуль/i.test(label);
+ const choices=searchable?document.createElement('div'):list;
+ let search=null,empty=null;
+ function normalized(value){return value.toLocaleLowerCase('ru-RU').replace(/ё/g,'е').replace(/[‐‑–—-]/g,'').trim()}
+ function filter(){
+  if(!search)return;
+  const terms=normalized(search.value).split(/\s+/).filter(Boolean);
+  let count=0;
+  choices.querySelectorAll('button').forEach(item=>{
+   const matches=terms.every(term=>normalized(item.textContent).includes(term));
+   item.hidden=!matches;if(matches&&!item.disabled)count++;
+  });
+  empty.hidden=count!==0;
+ }
+ if(searchable){
+  list.removeAttribute('role');
+  search=document.createElement('input');search.type='search';search.className='portal-select-search';search.autocomplete='off';
+  search.placeholder=/ученик|student|account/i.test(label+' '+select.id+' '+select.name)?'Имя, фамилия или группа':'Название модуля';
+  search.setAttribute('aria-label','Поиск: '+label);
+  choices.id=list.id+'-results';choices.className='portal-select-results';choices.setAttribute('role','listbox');choices.setAttribute('aria-label',label);
+  search.setAttribute('aria-controls',choices.id);button.setAttribute('aria-controls',choices.id);
+  empty=document.createElement('p');empty.className='portal-select-empty';empty.textContent='Ничего не найдено';empty.setAttribute('role','status');empty.hidden=true;
+  list.append(search,choices,empty);
+  search.addEventListener('input',filter);
+  search.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();event.stopPropagation();choices.querySelector('button:not([hidden]):not(:disabled)')?.click()}});
+ }
+
+ error.className='control-error';error.setAttribute('role','status');
+ function close(){list.hidden=true;button.setAttribute('aria-expanded','false');}
+ function sync(){
+  button.textContent=select.selectedOptions[0]?.textContent||'Выберите';button.disabled=select.disabled;
+  choices.replaceChildren();
+  [...select.options].forEach(option=>{
+   const item=document.createElement('button');item.type='button';item.role='option';item.textContent=option.textContent;item.disabled=option.disabled;item.tabIndex=-1;item.dataset.value=option.value;item.setAttribute('aria-selected',String(option.selected));
+   item.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('input',{bubbles:true}));select.dispatchEvent(new Event('change',{bubbles:true}));error.textContent='';button.removeAttribute('aria-invalid');close();button.focus();};choices.append(item);
+  });
+  filter();
+ }
+ function open(){if(search)search.value='';sync();if(button.disabled)return;list.hidden=false;button.setAttribute('aria-expanded','true');if(search)search.focus();else (choices.querySelector('[aria-selected=true]:not(:disabled)')||choices.querySelector('button:not(:disabled)'))?.focus();}
+ button.onclick=()=>list.hidden?open():close();
+ button.onkeydown=e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();open();}};
+ list.onkeydown=e=>{
+  const items=[...choices.querySelectorAll('button:not([hidden]):not(:disabled)')],index=items.indexOf(document.activeElement);
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();button.focus();}
+  if(e.key==='Tab')close();
+  if(search&&e.target===search&&['Home','End'].includes(e.key))return;
+  if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();if(!items.length)return;if(index<0){items[e.key==='ArrowUp'?items.length-1:0].focus();return;}const next=e.key==='Home'?0:e.key==='End'?items.length-1:(index+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items[next]?.focus();}
+ };
+ select.addEventListener('change',sync);select.form?.addEventListener('reset',()=>setTimeout(sync,0));
+ select.addEventListener('invalid',e=>{e.preventDefault();error.textContent='Выберите значение.';button.setAttribute('aria-invalid','true');button.focus();});
+ document.addEventListener('pointerdown',e=>{if(!wrap.contains(e.target))close();});
+ wrap.addEventListener('focusout',()=>setTimeout(()=>{if(!wrap.contains(document.activeElement))close();},0));
+ sync();
+}
+document.querySelectorAll('select').forEach(enhanceSelect);
+const months=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const pad=v=>String(v).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function dateValue(value){const a=value.split('-').map(Number);if(a.length!==3||!a.every(Number.isFinite))return null;const d=new Date(a[0],a[1]-1,a[2]);return iso(d)===value?d:null;}
+document.querySelectorAll('input[type=date]').forEach(input=>{
+ const today=new Date(),declared=dateValue(input.max),max=declared&&declared<today?declared:today;
+ const wrap=document.createElement('div'),trigger=document.createElement('button'),popup=document.createElement('div');
+ wrap.className='portal-calendar';input.before(wrap);wrap.append(input,trigger,popup);input.classList.add('portal-native');input.tabIndex=-1;
+ trigger.type='button';trigger.className='portal-select-trigger';trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-label','Дата рождения');
+ popup.className='calendar-popup';popup.role='dialog';popup.setAttribute('aria-label','Выбор даты рождения');popup.hidden=true;
+ let cursor=dateValue(input.value)||new Date(max.getFullYear()-18,max.getMonth(),1),mode='days',yearPage=cursor.getFullYear()-cursor.getFullYear()%12;
+ const minYear=1900;
+ function close(){popup.hidden=true;trigger.setAttribute('aria-expanded','false');}
+ function update(){const d=dateValue(input.value);trigger.textContent=d?pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear():'Выберите дату';}
+ function choose(d){input.value=iso(d);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));update();close();trigger.focus();}
+ function button(text,action,cls=''){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=action;return b;}
+ function render(){
+  const restoreFocus=popup.contains(document.activeElement);
+  popup.replaceChildren();
+  const header=document.createElement('div');header.className='calendar-header';
+  const prev=button('‹',()=>{if(mode==='years')yearPage-=12;else if(mode==='months')cursor.setFullYear(cursor.getFullYear()-1);else cursor=new Date(cursor.getFullYear(),cursor.getMonth()-1,1);render();});
+  const next=button('›',()=>{if(mode==='years')yearPage+=12;else if(mode==='months')cursor.setFullYear(cursor.getFullYear()+1);else cursor=new Date(cursor.getFullYear(),cursor.getMonth()+1,1);render();});
+  prev.setAttribute('aria-label','Назад');next.setAttribute('aria-label','Вперёд');
+  if(mode==='years'){prev.disabled=yearPage<=minYear;next.disabled=yearPage+12>max.getFullYear();}
+  else{prev.disabled=cursor.getFullYear()<=minYear&&(mode==='months'||cursor.getMonth()===0);next.disabled=cursor.getFullYear()>=max.getFullYear()&&(mode==='months'||cursor.getMonth()>=max.getMonth());}
+  const title=button(mode==='years'?yearPage+'–'+Math.min(yearPage+11,max.getFullYear()):mode==='months'?String(cursor.getFullYear()):months[cursor.getMonth()]+' '+cursor.getFullYear(),()=>{mode=mode==='days'?'months':'years';yearPage=cursor.getFullYear()-cursor.getFullYear()%12;render();},'calendar-title');
+  header.append(prev,title,next);popup.append(header);
+  const grid=document.createElement('div');grid.className=mode==='days'?'calendar-days':'calendar-choices';
+  if(mode==='years'){
+   for(let year=yearPage;year<yearPage+12;year++){const b=button(String(year),()=>{cursor=new Date(year,cursor.getMonth(),1);mode='months';render();});b.disabled=year<minYear||year>max.getFullYear();grid.append(b);}
+  }else if(mode==='months'){
+   months.forEach((name,index)=>{const b=button(name,()=>{cursor=new Date(cursor.getFullYear(),index,1);mode='days';render();});b.disabled=cursor.getFullYear()===max.getFullYear()&&index>max.getMonth();grid.append(b);});
+  }else{
+   ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(day=>{const el=document.createElement('span');el.className='calendar-weekday';el.textContent=day;grid.append(el);});
+   const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),offset=(first.getDay()+6)%7,days=new Date(cursor.getFullYear(),cursor.getMonth()+1,0).getDate();
+   for(let i=0;i<offset;i++)grid.append(document.createElement('span'));
+   for(let day=1;day<=days;day++){
+    const d=new Date(cursor.getFullYear(),cursor.getMonth(),day),b=button(String(day),()=>choose(d),'calendar-day');b.disabled=d>max;b.setAttribute('aria-label',day+' '+months[d.getMonth()]+' '+d.getFullYear());
+    if(iso(d)===input.value)b.setAttribute('aria-pressed','true');if(iso(d)===iso(today))b.classList.add('is-today');
+    b.onkeydown=e=>{const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7}[e.key];if(step){e.preventDefault();const target=grid.querySelector('[data-day="'+(day+step)+'"]:not(:disabled)');target?.focus();}};b.dataset.day=day;grid.append(b);
+   }
+  }
+  popup.append(grid);
+  const footer=document.createElement('div');footer.className='calendar-footer';footer.append(button('Очистить',()=>{input.value='';input.dispatchEvent(new Event('change',{bubbles:true}));update();close();trigger.focus();}),button('Готово',()=>{close();trigger.focus();}));popup.append(footer);
+  if(restoreFocus)title.focus();
+ }
+ trigger.onclick=()=>{if(!popup.hidden){close();return;}cursor=dateValue(input.value)||cursor;mode='days';render();popup.hidden=false;trigger.setAttribute('aria-expanded','true');popup.querySelector('[aria-pressed=true]')?.focus();};
+ input.addEventListener('change',update);input.form?.addEventListener('reset',()=>setTimeout(update,0));
+ popup.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close();trigger.focus();}};
+ document.addEventListener('pointerdown',e=>{if(!wrap.contains(e.target))close();});
+ wrap.addEventListener('focusout',()=>setTimeout(()=>{if(!wrap.contains(document.activeElement))close();},0));update();
+});
+})();
+</script>
+<script>
+(()=>{
+document.querySelectorAll('form').forEach(form=>{
+ const title=form.querySelector('[name=title]'),description=form.querySelector('textarea[name=description]');
+ if(!title||!description||form.id==='course-create')return;
+ const button=document.createElement('button'),status=document.createElement('span');button.type='button';button.className='secondary description-suggest';button.textContent='Подобрать описание';status.setAttribute('role','status');status.className='hint';
+ description.closest('label').after(button,status);
+ button.onclick=async()=>{button.disabled=true;try{
+ const r=await fetch('/admin/courses/describe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:title.value})});
+ if(!r.ok)throw Error('Введите название модуля.');const data=await r.json();description.value=data.description;status.textContent='Описание подготовлено. Нажмите «Сохранить», чтобы применить.';
+ }catch(e){status.textContent=e.message;}finally{button.disabled=false;}};
+});
+})();
+</script><style>
+.portal-select-options:has(.portal-select-search){padding:8px;max-height:min(350px,50dvh);overscroll-behavior:contain}
+html[data-theme] .portal-select-options .portal-select-search{position:sticky;top:0;z-index:2;display:block;width:100%;box-sizing:border-box;min-height:40px;margin:0 0 7px!important;padding:9px 11px!important;font:14px/1.4 system-ui;border:1px solid #9c7c45!important;border-radius:8px!important;background:var(--surface,#211c16)!important;color:inherit!important}
+.portal-select-options .portal-select-results{display:grid;gap:3px}
+.portal-select-options [hidden]{display:none!important}
+.portal-select-empty{margin:0;padding:14px 10px;font-size:13px;opacity:.7}
+.portal-select-search:focus{outline:2px solid #d59b3e;outline-offset:1px}
+</style>

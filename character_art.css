@@ -1,0 +1,97 @@
+/* Articulated pieces use SVG viewport coordinates, even on tiny avatars. */
+svg.qc-art {
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  overflow:visible;
+  pointer-events:none;
+}
+.qc-art .qc-body {transform-origin:64px 143px}
+.qc-art .qc-shadow {transform-origin:64px 143px}
+.qc-art .qc-arm {transform-origin:44px 90px}
+.qc-art .qc-leg {transform-origin:52px 116px}
+.qc-art .qc-head {transform-origin:64px 84px}
+.qc-art .qc-blink {transform-origin:47px 60px}
+.qc-art .qc-spark {transform-origin:64px 48px}
+.qc-art.qc-happy .qc-arm {transform:rotate(66deg)}
+.qc-art.qc-cheer .qc-arm {transform:rotate(95deg)}
+.qc-art.qc-jump .qc-arm {transform:rotate(75deg)}
+.qc-art.qc-dance .qc-left.qc-arm {transform:rotate(65deg)}
+.qc-art.qc-wave .qc-right.qc-arm {transform:rotate(100deg)}
+.qc-art.qc-sad .qc-body {transform:scaleY(.96)}
+.qc-art.qc-sad .qc-head {transform:translateY(2px) rotate(-4deg)}
+@media (prefers-reduced-motion:no-preference) {
+  .qc-art .qc-blink {animation:qc-blink 4.9s infinite}
+  .qc-idle .qc-body {animation:qc-breathe 3.6s ease-in-out infinite}
+  .qc-happy .qc-body {animation:qc-bounce .82s ease-in-out infinite}
+  .qc-happy .qc-arm {animation:qc-raise .41s ease-in-out infinite}
+  .qc-art .qc-spark {animation:qc-twinkle .8s ease-in-out infinite}
+  .qc-sad .qc-head {animation:qc-sigh 1.8s ease-in-out infinite}
+  .qc-sad .qc-tear {animation:qc-drop 1.8s ease-in-out infinite}
+  .qc-dance .qc-body {animation:qc-groove 1.25s ease-in-out infinite}
+  .qc-dance .qc-arm {animation:qc-swing 1.25s ease-in-out infinite}
+  .qc-dance .qc-leg {animation:qc-step 1.25s ease-in-out infinite}
+  .qc-dance .qc-right {animation-delay:-.625s}
+  .qc-wave .qc-right.qc-arm {animation:qc-wave .76s ease-in-out infinite}
+  .qc-wave .qc-head {animation:qc-tilt 2.28s ease-in-out infinite}
+  .qc-jump .qc-body {animation:qc-jump 1.35s ease-in-out infinite}
+  .qc-jump .qc-shadow {animation:qc-shadow 1.35s ease-in-out infinite}
+  .qc-jump .qc-leg {animation:qc-kick 1.35s ease-in-out infinite}
+  .qc-jump .qc-arm {animation:qc-lift 1.35s ease-in-out infinite}
+  .qc-cheer .qc-arm {animation:qc-cheer .7s ease-in-out infinite}
+  .qc-cheer .qc-body {animation:qc-bounce .7s ease-in-out infinite}
+}
+@keyframes qc-blink {0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.06)}}
+@keyframes qc-breathe {50%{transform:scaleY(.987)}}
+@keyframes qc-bounce {25%{transform:scaleY(.97)}60%{transform:translateY(-3px)}}
+@keyframes qc-raise {50%{transform:rotate(103deg)}}
+@keyframes qc-twinkle {50%{transform:scale(.94);opacity:.42}}
+@keyframes qc-sigh {40%{transform:translateY(5px) rotate(3deg)}}
+@keyframes qc-drop {10%{opacity:1}80%,95%{transform:translateY(10px);opacity:0}}
+@keyframes qc-groove {0%,100%{transform:rotate(-4deg)}25%,75%{transform:scaleY(.955)}50%{transform:rotate(4deg)}}
+@keyframes qc-swing {0%,100%{transform:rotate(90deg)}50%{transform:rotate(-13deg)}}
+@keyframes qc-step {0%,100%{transform:rotate(15deg) translateY(-3px)}45%,75%{transform:none}}
+@keyframes qc-wave {0%,100%{transform:rotate(74deg)}50%{transform:rotate(120deg)}}
+@keyframes qc-tilt {45%{transform:rotate(5deg)}}
+@keyframes qc-jump {0%,90%,100%{transform:none}18%,72%{transform:scaleY(.94)}42%{transform:translateY(-8px)}}
+@keyframes qc-shadow {43%{transform:scaleX(.71);opacity:.55}}
+@keyframes qc-kick {0%,20%,70%,100%{transform:none}43%{transform:rotate(22deg)}}
+@keyframes qc-lift {0%,15%,76%,100%{transform:rotate(5deg)}42%{transform:rotate(103deg)}}
+@keyframes qc-cheer {50%{transform:rotate(45deg)}}
+@media(prefers-reduced-motion:no-preference){
+.qc-sway .qc-body{animation:qs-shift 2.4s ease-in-out infinite}
+.qc-sway .qc-arm{animation:qs-sweep 2.4s ease-in-out -.14s infinite}
+.qc-sway .qc-head{animation:qs-nod 2.4s ease-in-out -.12s infinite}
+.qc-sway .qc-leg{animation:qs-tap 2.4s ease-in-out infinite}
+.qc-sway .qc-arm.qc-right{animation-delay:-1.34s}
+.qc-sway .qc-leg.qc-right{animation-delay:-1.2s}
+.qc-float .qc-body{animation:qs-rise 3.6s ease-in-out infinite}
+.qc-float .qc-shadow{animation:qs-ground 3.6s ease-in-out infinite}
+.qc-float .qc-arm{animation:qs-wings 3.6s ease-in-out infinite}
+.qc-float .qc-leg{animation:qs-trail 3.6s ease-in-out infinite}
+.qc-float .qc-leg.qc-right{animation-delay:-.42s}
+.qc-float .qc-head{animation:qs-nod 3.6s ease-in-out -.32s infinite}
+}
+@keyframes qs-shift{0%,100%{transform:translateY(2px)}25%{transform:translateX(-4px) rotate(-3deg)}75%{transform:translateX(4px) rotate(3deg)}}
+@keyframes qs-nod{25%{transform:rotate(7deg)}75%{transform:rotate(-7deg)}}
+@keyframes qs-sweep{0%,100%{transform:rotate(24deg)}25%{transform:rotate(61deg)}75%{transform:rotate(-9deg)}}
+@keyframes qs-tap{0%,50%,100%{transform:none}25%{transform:translateY(-5px) rotate(16deg)}}
+@keyframes qs-rise{0%,100%{transform:translateY(2px)}32%{transform:translate(-3px,-6px) rotate(-3deg)}55%{transform:translateY(-9px)}75%{transform:translate(3px,-4px) rotate(3deg)}}
+@keyframes qs-ground{50%{transform:scale(.58);opacity:.38}}
+@keyframes qs-wings{0%,100%{transform:rotate(10deg)}36%{transform:rotate(80deg)}57%{transform:rotate(59deg)}74%{transform:rotate(69deg)}}
+@keyframes qs-trail{0%,100%{transform:none}42%{transform:rotate(20deg) translateY(-3px)}66%{transform:rotate(5deg)}}
+.qc-view {display:block;position:relative;width:100%;height:100%;pointer-events:none}
+.qc-view>.qc-model {pointer-events:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.qc-view>.qc-model+svg {visibility:hidden}
+.qc-view>.qc-model+svg * {animation:none!important}
+@media (prefers-reduced-motion:no-preference) {
+ #pq :is(.qs-guest,.qp-portrait) .qc-model {animation:qc-lobby-breathe 3.7s ease-in-out infinite}
+ #pq .qs-guest:nth-child(2n) .qc-model {animation-delay:-1.35s}
+ #pq .qs-guest:nth-child(3n) .qc-model {animation-delay:-2.6s}
+ #pq .qp-answer-status[data-grade=true] .qc-model {animation:qc-result-bob 1.9s ease-in-out infinite}
+ #pq .qp-answer-status[data-grade=false] .qc-model {animation:qc-result-sigh 2.8s ease-in-out infinite;transform-origin:50% 94%}
+}
+@keyframes qc-lobby-breathe {50%{translate:0 -2px}}
+@keyframes qc-result-bob {0%,40%,100%{translate:0 0}20%{translate:0 -3px}}
+@keyframes qc-result-sigh {50%{rotate:-3deg}}

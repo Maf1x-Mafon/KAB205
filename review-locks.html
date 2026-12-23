@@ -1,0 +1,159 @@
+<style>
+body :is(#module-lessons,#lessons) .rl-row{display:block;position:relative;min-width:0}
+html body :is(#module-lessons,#lessons) .rl-row:has(>[hidden]){display:none!important}
+html body :is(#module-lessons,#lessons) .rl-row>:first-child{
+ box-sizing:border-box!important;width:100%!important;min-height:46px!important;
+ padding-right:49px!important;opacity:1!important;overflow-wrap:anywhere
+}
+body :is(#module-lessons,#lessons) .rl-row .portal-lesson-title{min-width:0}
+html[data-theme] body #module-lessons .rl-row .portal-marked-entry:has(.is-complete){padding-right:68px!important}
+html[data-theme] body #module-lessons .rl-row .portal-lesson-marker.is-complete>.lesson-state{right:46px!important}
+body :is(#module-lessons,#lessons) .rl-row>[data-review-index] [data-closed-for-student]{display:none}
+body :is(#module-lessons,#lessons) .rl-row [data-lesson-hash]::after{content:none!important}
+html body :is(#module-lessons,#lessons) .rl-row>.lesson-lock-toggle{
+ position:absolute!important;inset:50% 3px auto auto!important;transform:translateY(-50%)!important;
+ width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;
+ box-sizing:border-box!important;margin:0!important;padding:0!important;border:0!important;
+ display:grid!important;place-items:center!important;justify-content:center!important;
+ background:transparent!important;box-shadow:none!important;border-radius:10px!important;
+ color:#a75a06!important;opacity:1!important;cursor:pointer;touch-action:manipulation;
+}
+html body :is(#module-lessons,#lessons) .rl-row>.lesson-lock-toggle[data-closed=true]{color:#b43e27!important}
+html[data-theme=dark] body :is(#module-lessons,#lessons) .rl-row>.lesson-lock-toggle{color:#ffc15a!important}
+html[data-theme=dark] body :is(#module-lessons,#lessons) .rl-row>.lesson-lock-toggle[data-closed=true]{color:#ff8e77!important}
+html body :is(#module-lessons,#lessons) .rl-row>.lesson-lock-toggle:is(:focus-visible,:hover){
+ background:color-mix(in srgb,currentColor 13%,transparent)!important
+}
+body .rl-row .lesson-lock-toggle:focus-visible{outline:2px solid currentColor!important;outline-offset:-2px}
+html body :is(#module-lessons,#lessons) .lesson-lock-toggle svg{position:static!important;width:20px!important;height:20px!important;display:block!important;margin:0!important}
+body .rl-row .lesson-lock-toggle[data-closed=true] .rl-open,body .rl-row .lesson-lock-toggle[data-closed=false] .rl-closed{display:none}
+html[data-theme] body :is(#module-lessons,#lessons) .rl-row:has(>.rl-credit)>:first-child,
+html body :is(#module-lessons,#lessons) .rl-row:has(>.rl-credit)>:first-child{padding-right:92px!important}
+html body :is(#module-lessons,#lessons) .rl-row>.lesson-lock-toggle.rl-credit{
+ inset:50% 46px auto auto!important;color:#11684f!important;background:#d3f6e9!important;
+ border:1px solid #67c69c!important
+}
+html[data-theme=dark] body :is(#module-lessons,#lessons) .rl-row>.lesson-lock-toggle.rl-credit{
+ color:#99f0d2!important;background:#133f34!important;border-color:#347662!important
+}
+html body :is(#module-lessons,#lessons) .rl-row>.lesson-lock-toggle.personal-check::before{
+ content:"";box-sizing:border-box;width:21px;height:21px;border-radius:7px;
+ border:2px solid currentColor;opacity:.8
+}
+html body :is(#module-lessons,#lessons) .rl-row>.lesson-lock-toggle.personal-check[aria-checked=true]::before{
+ background:#11684f;border-color:#11684f;opacity:1
+}
+html body :is(#module-lessons,#lessons) .rl-row>.lesson-lock-toggle.personal-check svg{
+ position:absolute!important;color:white;stroke-width:2.6;visibility:hidden
+}
+html body :is(#module-lessons,#lessons) .rl-row>.lesson-lock-toggle.personal-check[aria-checked=true] svg{visibility:visible}
+</style>
+<script>
+(()=>{
+ const inside=window.parent!==window;
+ let root,policy,scheduled=false;
+ function select(e){
+  e.preventDefault();e.stopPropagation();
+  const index=Number(e.currentTarget.dataset.lockIndex);
+  if(policy.personal){
+   if(inside)parent.postMessage({type:'personal-mark',index},'*');
+   else e.currentTarget.dispatchEvent(new CustomEvent('personal-mark',{bubbles:true,detail:index}));
+   return
+  }
+  const credit=e.currentTarget.classList.contains('rl-credit');
+  if(inside)parent.postMessage({type:'review-lock-pick',index,credit},'*');
+  else e.currentTarget.dispatchEvent(new CustomEvent(credit?'review-credit-pick':'review-lock-pick',{bubbles:true,detail:index}))
+ }
+ function paint(){
+  scheduled=false;
+  if(!root||!policy)return;
+  if(policy.personal){
+   const count=policy.marked.length,caption='Отмечено '+count+' из '+policy.total;
+   const summary=document.querySelector('#os #progress');
+   if(summary){
+    const bar=summary.querySelector('progress');
+    if(bar&&summary.firstChild?.nodeType===3){
+     summary.firstChild.nodeValue=caption;
+     bar.max=policy.total;bar.value=count;bar.setAttribute('aria-label',caption)
+    }
+   }else{
+    const container=document.querySelector('.module-learning-tools')||root;
+    let counter=container.querySelector('.staff-mark-count');
+    if(!counter){
+     counter=document.createElement('output');counter.className='staff-mark-count';
+     counter.setAttribute('aria-live','polite');counter.style.cssText='display:block;margin:8px 0;font:600 14px/1.4 system-ui;color:inherit';
+     container.prepend(counter)
+    }
+    if(counter.textContent!==caption)counter.textContent=caption
+   }
+  }
+  if(policy.personal&&root.id==='lessons'){
+   root.querySelectorAll('button:not(.lesson-lock-toggle)').forEach((el,i)=>{
+    if(el.dataset.reviewIndex!==String(i))el.dataset.reviewIndex=String(i)
+   })
+  }
+  for(const row of root.querySelectorAll('a[data-lesson-hash],#toc button[data-index],button[data-review-index]')){
+   const id=row.dataset.lessonHash?.match(/^#lesson-(\d+)$/)?.[1]??row.dataset.index??row.dataset.reviewIndex;
+   const i=Number(id);
+   let wrap=row.parentElement,control=wrap.classList.contains('rl-row')?wrap.querySelector('.lesson-lock-toggle'):null;
+   if(!Number.isInteger(i)||i<0||i>=policy.total){
+    if(control)wrap.replaceWith(row);
+    continue
+   }
+   if(!control){
+    wrap=document.createElement('span');wrap.className='rl-row';
+    control=document.createElement('button');control.type='button';control.className='lesson-lock-toggle';
+    control.setAttribute('aria-haspopup','dialog');
+    control.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path class="rl-open" d="M8 10V7a4 4 0 0 1 7.8-1.25"/><path class="rl-closed" d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg>';
+    control.addEventListener('click',select);
+    row.replaceWith(wrap);wrap.append(row,control)
+   }
+   if(policy.personal){
+    const checked=policy.marked.includes(i);
+    if(!control.classList.contains('personal-check')){
+     control.classList.add('personal-check');control.setAttribute('role','checkbox');
+     control.removeAttribute('aria-haspopup');
+     control.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L19 7"/></svg>'
+    }
+    control.dataset.lockIndex=id;control.setAttribute('aria-checked',String(checked));
+    control.title=checked?'Снять личную отметку с урока '+(i+1):'Отметить урок '+(i+1)+' пройденным для себя';
+    control.setAttribute('aria-label',control.title);control.disabled=policy.busy;
+    continue
+   }
+   const closed=!policy.available.includes(i);
+   let credit=wrap.querySelector('.rl-credit');
+   if(policy.credit===i){
+    if(!credit){
+     credit=document.createElement('button');credit.type='button';credit.className='lesson-lock-toggle rl-credit';
+     credit.setAttribute('aria-haspopup','dialog');
+     credit.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>';
+     credit.addEventListener('click',select);wrap.append(credit)
+    }
+    credit.dataset.lockIndex=id;credit.title='Зачесть урок '+(i+1)+' студенту';
+    credit.setAttribute('aria-label',credit.title)
+   }else credit?.remove();
+   if(control.dataset.closed===String(closed)&&control.dataset.lockIndex===id)continue;
+   control.dataset.closed=String(closed);control.dataset.lockIndex=id;
+   control.title='Урок '+(i+1)+(closed?' закрыт':' открыт')+' для студента. Изменить доступ';
+   control.setAttribute('aria-label',control.title)
+  }
+ }
+ function redraw(){
+  if(!scheduled){scheduled=true;requestAnimationFrame(paint)}
+ }
+ function start(){
+  root=document.querySelector('#module-lessons,#lessons,body>nav[aria-label="Оглавление"],#layout>nav');
+  if(!root)return;
+  new MutationObserver(redraw).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['data-lesson-hash','data-index','data-review-index']});
+  if(inside)parent.postMessage({type:'review-lock-ready'},'*');
+  if(policy)paint();else redraw()
+ }
+ if(inside)window.addEventListener('message',event=>{
+  if(event.source===parent&&event.data?.type==='review-lock-state'){policy=event.data;redraw()}
+ });
+ else document.addEventListener('review-module-access',event=>{policy=event.detail;redraw()});
+ if(document.body.hasAttribute('data-early-sidebar'))document.addEventListener('portal-sidebar-ready',start,{once:true});
+ else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);
+ else start()
+})();
+</script>

@@ -1,0 +1,487 @@
+<style>
+#os{--paper:#fff;--ink:#222427;--quiet:#675f55;--edge:#e2dacf;--tint:#fff3d9;--ok:#096343;--soft:#dbf5e8;--ground:#faf7f1;color:var(--ink);background:var(--ground);min-height:100dvh;padding:32px max(12px,3vw) 94px;font:16px/1.55 system-ui;overflow-wrap:anywhere}
+[data-theme=dark] #os{--paper:#1f2428;--ink:#f3eee6;--quiet:#c4bdb3;--edge:#393e43;--ground:#131618;--tint:#493620;--ok:#99f2c6;--soft:#193c32}
+#os *{box-sizing:border-box;min-width:0}
+#os [hidden]{display:none!important}
+#os h1,#os h2,#os p{color:inherit;margin:0 0 16px;line-height:1.5;letter-spacing:normal}
+#os h1{font-size:clamp(24px,3vw,42px);line-height:1.12;letter-spacing:-.035em}
+#os h2{font-size:20px;line-height:1.3}
+#os small,#os .dim{font-size:14px;color:var(--quiet)}
+#os .topline,#os .flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#os .topline{max-width:1460px;margin:0 auto 20px;justify-content:space-between;border-bottom:1px solid var(--edge);padding:14px 0}
+#os .topline strong{font-size:18px;flex:1 1 200px}
+#os .grid{display:grid;grid-template-columns:minmax(240px,305px) minmax(0,1fr);gap:clamp(14px,2vw,36px);max-width:1460px;margin:auto;align-items:start}
+#os .box,#os details{border:1px solid var(--edge);border-radius:20px;background:var(--paper);padding:clamp(18px,3vw,40px)}
+#os #rail{display:flex;flex-direction:column;position:sticky;top:12px;max-height:calc(100dvh - 24px);background:var(--paper);border:1px solid var(--edge);border-radius:20px;overflow:auto}
+#os #identity{display:flex;gap:12px;align-items:center;margin:0 16px;padding:17px 4px;border-bottom:1px solid var(--edge);flex:none}
+#os #identity img{width:42px;height:42px;object-fit:cover;border-radius:50%;flex:none;display:block;margin:0}
+#os #identity strong{display:block;color:var(--ink);font:700 16px/1.35 system-ui}
+#os #identity small{display:block;font:600 14px/1.4 system-ui;margin-top:3px;color:var(--quiet)}
+#os #identity a{padding:8px 12px;min-height:44px;background:var(--tint);font-size:14px}
+#os #identity.preview{justify-content:space-between;flex-wrap:wrap}
+#os #menu{flex:1 1 auto;min-height:68px;overflow:auto;border:0;border-radius:0;padding:0 12px;margin:0}
+#os #menu{scroll-padding-top:68px}
+#os #rail #progress{position:sticky;top:0;z-index:1;background:var(--paper);padding:13px 8px;margin:0}
+#os #progress progress{margin:10px 0 0}
+#os #menu:not([open]) #progress progress{display:none}
+#os #menu:not([open]){min-height:0}
+#os #lessons{padding-bottom:8px}
+#os nav .finish-row{display:grid;grid-template-columns:18px minmax(0,1fr);gap:4px 8px;margin-top:14px;padding:15px 10px 10px;border-top:1px solid var(--edge);font:650 14px/1.4 system-ui;color:var(--ink);text-transform:none;letter-spacing:normal}
+#os .finish-row b{color:#e6a131}
+#os .finish-row small{grid-column:2;color:var(--quiet);font-size:12px;font-weight:500}
+#os summary{padding:8px;cursor:pointer;font-weight:700}
+#os progress{display:block;width:100%;height:7px;accent-color:#efa322;margin:12px 0}
+#os button,#os a{display:inline-flex;justify-content:center;align-items:center;gap:10px;max-width:100%;width:auto;height:auto;min-height:44px;font:600 15px/1.35 system-ui;border:1px solid var(--edge);border-radius:12px;padding:10px 16px;background:var(--paper);color:var(--ink);text-decoration:none;cursor:pointer;white-space:normal;box-shadow:none;margin:0}
+#os button:hover:enabled,#os a:hover,#os button.current{border-color:#eda623;background:var(--tint)}
+#os button.primary:enabled{background:#f5ad2b;color:#20190f;border-color:#efa322}
+#os button.primary:enabled:hover{background:#ffc75a}
+#os button:disabled{opacity:.57;cursor:default}
+#os nav button,#os .choices button{display:flex;text-align:left;width:100%;justify-content:flex-start;margin:6px 0}
+#os nav button{font-size:14px;border-color:transparent;padding:9px}
+#os nav button b{flex:none;font-size:13px;color:var(--quiet)}
+#os nav button svg{flex:none;margin-left:auto}
+#os nav div{margin:16px 8px 6px;font-size:13px;color:var(--quiet);font-weight:700}
+#os .tag{font-size:13px;font-weight:750;text-transform:uppercase;letter-spacing:.09em;margin-bottom:14px;color:var(--quiet)}
+#os .tip,#os .yes,#os button.good,#os #clock{padding:13px 16px;background:var(--tint);border-radius:12px;margin:14px 0}
+#os #clock{margin:0;font:bold 18px monospace}
+#os .yes,#os button.good{background:var(--soft);color:var(--ok);opacity:1}
+#os video{display:block;width:100%;aspect-ratio:16/9;background:#101d32;border-radius:15px;margin:20px 0}
+#os .work{border-top:1px solid var(--edge);margin-top:24px;padding-top:24px}
+#os #term{background:#101720;color:#e1eaf2;border:1px solid #384654;border-radius:16px;overflow:hidden;margin:20px 0;box-shadow:0 8px 22px #0001}
+#os #term.float{position:fixed;z-index:20000;box-shadow:0 18px 60px #0006;margin:0;max-height:90dvh;overflow:auto}
+#os #grip{background:#243044;color:#ecf3ff;padding:9px 14px;justify-content:space-between;cursor:move;touch-action:none}
+#os #term button{background:#30425a;border:1px solid #51627a;color:#eef6ff;min-height:36px;padding:6px 10px;font-size:14px}
+#os #term button:hover{background:#43587a}
+#os #log{max-height:min(32dvh,320px);overflow:auto;min-height:95px;white-space:pre-wrap;padding:16px 16px 0;font:15px/1.6 Consolas,monospace;color:#bbccdf}
+#os #log b,#os #prompt{color:#74e2bf}
+#os #log code{color:#ffdb92;background:none;padding:0;font:inherit}
+#os #line{display:flex;align-items:center;gap:7px;padding:12px 15px;flex-wrap:wrap;font:15px/1.5 monospace}
+#os #cmd{background:#182639;color:#ffdf98;-webkit-text-fill-color:#ffdf98;caret-color:white;border:1px solid #556785;font:16px/1.4 monospace;flex:1 1 170px;border-radius:8px;padding:9px;min-height:42px;height:auto}
+#os #ac{display:flex;gap:6px;overflow:auto;padding:0 14px 10px}
+#os #ac button{white-space:nowrap;flex:none}
+#os #gate{max-width:740px;margin:6vh auto}
+#os #gate p{margin-bottom:22px}
+#os #note{position:fixed;z-index:40000;bottom:12px;left:50%;transform:translateX(-50%);width:min(90vw,580px);padding:14px 22px;background:#873322;color:white;border-radius:15px}
+html.testing,html.testing *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
+html.testing #os :is(code,pre,input,#log,#log *){-webkit-user-select:text!important;user-select:text!important}
+html.testing body>:not(#os):not(script):not(style){display:none!important}
+html.testing #os .topline{position:sticky;top:0;z-index:100;background:var(--ground)}
+@media(max-width:840px){#os .grid{grid-template-columns:100%}#os details{position:static;max-height:none;padding:9px}#os .topline strong{font-size:16px}#os .topline{gap:8px;margin-bottom:12px}#os .box{padding:16px}#os #term{margin-inline:-9px}#os #line{padding:9px}#os #log{padding:10px;font-size:14px}#os .topline a{padding:8px;font-size:14px}#os #clock{font-size:16px;padding:8px}#os #grip{cursor:auto;touch-action:auto}#os #dock{display:none}}
+@media print{html.testing body{display:none!important}}
+
+#os summary#progress{color:var(--ink)!important}
+#os #prompt{flex-basis:100%;white-space:pre-wrap}
+#os #cmd{flex-basis:94px}
+#os #who{margin-bottom:10px}
+#os #tag{margin-top:10px}
+html.winter-module:has(#os) .holiday-strip{position:absolute!important}
+#os #sheet{scroll-margin-top:68px}
+#os #review button{margin-bottom:10px}
+#os #resume-exam{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--tint);border:1px solid var(--edge);border-radius:18px;padding:16px;margin:14px 0}
+#os #resume-exam button{margin:0;white-space:normal;min-height:44px}
+#os #resume-exam details{flex:1 1 290px;min-width:0;padding:0;border:none;background:none}
+#os #resume-exam summary{padding:12px 6px;cursor:pointer;font-weight:700;color:var(--ink)!important}
+#os:has(#resume-exam) #lessons .rl-credit{display:none!important}
+#os:has(#resume-exam) #lessons .rl-row:has(.rl-credit)>:first-child{padding-right:49px!important}
+#os #resume-exam select{max-width:100%;width:100%;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:12px;min-height:46px;padding:8px;font:inherit;margin:6px 0 12px}
+#os #resume-exam label{display:block;min-width:0}
+@media(max-width:680px){#os #resume-exam button{width:100%}}
+#os #review p{margin-bottom:12px}
+#os .choices button:disabled:not(.good){opacity:.8}
+#os .grid details[open] summary{margin-bottom:12px}
+@media(max-width:840px){html.testing #os .topline{flex-wrap:nowrap;padding:7px 0}html.testing #os .topline strong{font-size:14px}#os #line{display:grid;grid-template-columns:minmax(0,1fr) auto}#os #prompt{grid-column:1/-1}#os #cmd{width:100%}#os #send{min-height:42px}}
+@media(max-height:500px){html.testing #os{padding-top:0}html.testing #os .topline{padding:4px 0}#os #log{max-height:24dvh;min-height:45px}}
+#os nav .game-marker{display:block;color:var(--quiet);font:500 12px/1.5 system-ui}
+#os .cap-hat{display:none}
+html.winter-module #os .cap-hat{display:block;flex:0 0 46px;width:46px;height:49px;align-self:center}
+html.winter-module #os #caption{display:flex;gap:12px;align-items:center}
+@media(max-width:600px){html.winter-module #os .cap-hat{flex-basis:33px;width:33px;height:39px}html.winter-module #os #caption{gap:7px;flex-basis:150px}}
+html.testing #os{padding-bottom:12px}
+html.testing #os #rail{top:var(--menu-top,86px);max-height:calc(100dvh - var(--menu-top,86px) - 12px)}
+html.testing #os :is(button,input){scroll-margin-top:var(--menu-top,86px)}
+html.testing #os #clock{flex:none}
+#os #cmd:focus{outline:2px solid #78bcff!important;outline-offset:1px}
+#os #term #send,#os #ac button{min-height:42px}
+#os #ac button{max-width:none}
+#os #ac:empty{display:none}
+#os #history{display:none}
+#os #term.float #grip{position:sticky;top:0;z-index:1}
+#os #term.float{overscroll-behavior:contain}
+#os #tools{gap:8px}
+#os #next-wait:empty{display:none}
+#os #next-wait{font-variant-numeric:tabular-nums}
+#os .choices button,#os #next{touch-action:manipulation}
+@media(max-width:840px),(pointer:coarse){
+ #os #history{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+ #os #history button{min-width:44px;padding:8px;font-size:19px}
+ #os #tools small{flex-basis:100%}
+ #os .keyboard-help{display:none}
+}
+@media(max-width:840px){
+ #os #rail,html.testing #os #rail{position:static;max-height:none;overflow:hidden}
+ #os #identity{margin-inline:13px;padding:12px 4px;gap:10px}
+ #os #identity img{width:38px;height:38px}
+ #os #menu{min-height:0;padding:0 9px}
+ #os #rail #progress{position:static}
+ #os #tools{margin-inline:-6px}
+ #os #term #send{min-height:44px}
+ #os #term #cmd{min-height:44px}
+}
+</style>
+<div id="os">
+<div class="topline"><strong id="caption"></strong><span id="clock" hidden></span><a id="home" href="/modules">К модулям</a></div>
+<div id="gate" class="box">Подготовка занятия…</div>
+<div id="layout" class="grid" hidden>
+<div id="rail"><div id="identity"><div><strong id="person-name"></strong><small id="person-group"></small></div></div>
+<details id="menu"><summary id="progress"></summary><nav id="lessons"></nav></details></div>
+<div class="box" id="sheet">
+<div id="who" class="dim"></div><div id="review"></div>
+<div class="tag" id="tag"></div><h1 id="heading"></h1>
+<div id="theory"></div>
+<section id="labtask" class="work"><h2>Практическая работа</h2><p id="task"></p>
+<div class="flex"><b id="steps"></b><span id="minimum" class="dim"></span></div>
+<div id="term"><div id="grip" class="flex"><b id="shell"></b><button id="dock">Открепить ↗</button></div>
+<div id="log" role="log"></div><div id="line"><span id="prompt"></span><input id="cmd" placeholder="Команда" aria-label="Команда" maxlength="260" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button id="send">Ввод ↵</button></div><div id="ac"></div></div>
+<div class="flex" id="tools"><button id="reset">Заново</button><span id="history"><small>История</small><button id="older" aria-label="Предыдущая команда">↑</button><button id="newer" aria-label="Следующая команда">↓</button></span><small>help · справка<span class="keyboard-help"> &nbsp; ↑ ↓ · история &nbsp; Tab · дополнение</span></small></div>
+</section>
+<section class="work"><h2 id="question"></h2><div class="choices" id="choices"></div><div id="result" aria-live="polite"></div><div class="flex"><button class="primary" id="next">Далее →</button><small id="next-wait"></small></div></section>
+</div></div>
+<div id="note" role="alert" hidden></div>
+</div>
+<script>
+(()=>{
+const C=__LAB__, $=id=>document.getElementById(id),N=C.titles.length,exam=C.exam&&!C.staff,root=document.documentElement,small=()=>innerWidth<=840;
+let state,busy=false,active=false,paused=false,until=0,minimum=0,cursor=0,needFull=false,notice,serial=0,reporting=false;
+const base='/modules/custom/'+C.key,endpoint=base+'/lab'+location.search;
+$('caption').textContent=C.title;
+if(!C.exam)$('caption').insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 54 56" class="cap-hat"><rect x="11" y="12" width="40" height="40" rx="10" fill="'+(C.key.endsWith('3')?'#3173be':'#167973')+'"/><path fill="#fff" d="M19 23h10v10H19zm13 0h10v10H32zM19 36h10v10H19zm13 0h10v10H32z"/><g transform="rotate(-13 23 17)"><path fill="#c93731" d="M5 10Q18-6 28 3T38 18H11L15 9Z"/><path fill="#ed5040" d="M7 10Q24-6 29 16H11l4-7z"/><g fill="#fff7e6" stroke="#dacdc4" stroke-width=".7"><rect x="8" y="14" width="33" height="7" rx="3.5"/><circle cx="6" cy="10" r="4.3"/></g></g></svg>');
+if(C.review)$('home').href='/admin/courses/'+C.key;
+if(C.review)$('home').textContent='К аналитике';
+const hasStudent=!C.staff||C.review;
+if(hasStudent){
+ $('person-name').textContent=C.person.name;
+ $('person-group').textContent=C.person.group;
+ const photo=elem('img','');
+ photo.alt='';photo.onerror=()=>photo.remove();
+ photo.src='/account-ui/avatar/'+C.uid+'?theme='+(root.dataset.theme==='dark'?'dark':'light');
+ $('identity').prepend(photo)
+}else{
+ $('identity').classList.add('preview');
+ $('person-name').textContent='Предпросмотр';
+ $('person-group').textContent='Студент не выбран';
+ const choose=elem('a','Выбрать студента');
+ choose.href='/admin/courses/'+C.key;
+ $('identity').append(choose)
+}
+$('menu').open=!small();
+if(exam)new ResizeObserver(([entry])=>{
+ $('os').style.setProperty('--menu-top',Math.ceil(entry.target.offsetHeight+12)+'px')
+}).observe($('os').querySelector('.topline'));
+function lessonFormat(j){
+ const kind=C.exam?'exam':C.practice[j]?'practice':'book';
+ const label=elem('span',kind==='exam'?'Экзамен · практика':kind==='practice'?'Практический урок':'Методический урок','lesson-format');
+ label.dataset.format=kind;
+ return label;
+}
+function elem(tag,text,cls){let b=document.createElement(tag);b.textContent=text;if(cls)b.className=cls;return b}
+function btn(label,fn,cls){let b=elem('button',label,cls);b.onclick=fn;return b}
+function warn(t){$('note').textContent=t;$('note').hidden=false;clearTimeout(notice);notice=setTimeout(()=>$('note').hidden=true,5500)}
+async function api(action,i,data={}){
+ let r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uid:C.uid,rev:C.rev,action,i,...data}),keepalive:action==='interrupt'});
+ if(r.status===429)throw Error('Много запросов. Повторите через 10 секунд.');if(!r.headers.get('content-type')?.includes('application/json'))throw Error('Проверьте соединение и вход в кабинет.');
+ let a=await r.json();
+ if(a.pendingFinal||a.reload){++serial;stop();location.replace(base);return a}
+ if(a.error)throw Object.assign(Error(a.error),{closed:a.closed});return a
+}
+function gate(title,desc,action){
+ $('layout').hidden=true;$('gate').hidden=false;$('gate').replaceChildren(elem('h1',title),elem('p',desc));if(action)$('gate').append(action)
+ if(hasStudent)$('gate').prepend(elem('p',C.person.name+' · '+C.person.group,'dim'))
+}
+function stop(){active=false;paused=false;reporting=false;root.classList.remove('testing');$('home').hidden=false;$('clock').hidden=true;until=0;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+function pause(){
+ if(C.guard===false||!active||paused)return;
+ paused=true;const ticket=++serial;busy=false;reporting=true;
+ gate('Проверяем состояние попытки','Зафиксирован уход из окна. Дождитесь ответа сервера.');
+ async function report(){
+  if(!active||!paused||ticket!==serial)return;
+  try{
+   const a=await api('interrupt',-1);
+   if(!active||ticket!==serial)return;
+   if(a.wait){setTimeout(report,2000);return}
+   reporting=false;
+   if(a.expired)expired(a);
+   else if(a.n===N){stop();load(-1)}
+   else if(a.locked)sync(a)
+  }catch{warn('Нет связи. Повторяем отправку.');setTimeout(report,2000)}
+ }
+ report()
+}
+function expired(a){stop();gate('Время истекло','Завершено заданий — '+a.n+' из 15. Ответы сохранены. Для повторной попытки обратитесь к преподавателю.')}
+function sync(a){
+ if(a.expired){expired(a);return false}
+ if(!exam||a.left==null)return true;
+ if(a.locked){
+  until=0;paused=true;active=true;root.classList.add('testing');$('home').hidden=true;
+  $('clock').hidden=false;$('clock').textContent=Math.floor(a.left/60)+':'+String(a.left%60).padStart(2,'0');
+  gate('Попытка заблокирована','Таймер на паузе. Обратитесь к преподавателю. После разблокировки здесь появится кнопка продолжения.');return false
+ }
+ until=Date.now()+1000*a.left;$('clock').hidden=false;tick();
+ return true
+}
+function recovery(a){
+ const card=elem('div',''),options=elem('details',''),label=elem('label','Начать заново с задания'),select=elem('select','');
+ card.id='resume-exam';select.id='rollback-to';select.dataset.customSelect='native';
+ for(let j=0;j<=a.n;j++){
+  const option=elem('option',(j+1)+' · '+C.titles[j]);option.value=j+1;
+  option.disabled=!a.studentAvailable.includes(j);select.append(option)
+ }
+ select.value=String(a.n+1);label.append(select);
+ let sending=false;
+ async function restore(target){
+  if(sending)return;
+  const name=C.person.name+' · '+C.person.group;
+  const msg=target===null?'Открыть доступ без изменения ответов и команд?':'Вернуть к заданию № '+target+'? Ответы и команды с этого задания до конца будут сняты с зачёта.';
+  if(!confirm(name+'\n'+msg+'\nТаймер продолжит отсчёт с оставшегося времени.'))return;
+  sending=true;
+  try{await api('resume',a.i,{lockedAt:a.lockedAt,rollbackTo:target});location.reload()}
+  catch(e){warn(e.message);sending=false}
+ }
+ options.append(elem('summary','Вернуть с откатом'),label,elem('p','Предыдущие задания останутся зачтёнными. Выбранное задание и все следующие придётся выполнить заново.','dim'),btn('Открыть с откатом',()=>restore(Number(select.value))));
+ card.append(btn('Продолжить без отката',()=>restore(null),'primary'),options);
+ return card
+}
+function updateExamStatus(a){
+ const status=$('attempt-info');
+ if(!status)return;
+ status.textContent='Уходов из окна — '+a.incidents+(a.left!=null?' · Осталось '+Math.ceil(a.left/60)+' мин':'')+(a.locked?' · Заблокировано':'');
+ let card=$('resume-exam');
+ if(!a.canResume){card?.remove();return}
+ if(!card||card.dataset.lock!==String(a.lockedAt)){
+  card?.remove();card=recovery(a);card.dataset.lock=a.lockedAt;status.after(card)
+ }
+ for(const option of $('rollback-to').options)option.disabled=!a.studentAvailable.includes(Number(option.value)-1)
+}
+if(C.exam&&C.review&&!new URLSearchParams(location.search).has('event')){
+ let checking=false;
+ setInterval(async()=>{
+  if(document.hidden||!state||busy||checking)return;
+  const ticket=serial;checking=true;
+  try{const a=await api('ping',state.i);if(ticket===serial)updateExamStatus(a)}
+  catch(e){if(e.message==='Обновите страницу'&&$('attempt-info')){$('resume-exam')?.remove();$('attempt-info').textContent='Работа изменилась. Обновите страницу.'}}
+  finally{checking=false}
+ },10000)
+}
+function intro(resume){
+ gate(resume?'Продолжить тестирование':'Итоговая работа · 90 минут',(C.guard===false?'15 заданий по трём системам. Проверка на списывание отключена преподавателем. Время работы — 90 минут.':'15 заданий по трём системам. Таймер останавливается только при блокировке попытки. Не переключайте окна или вкладки, не сворачивайте приложение и не выходите из полноэкранного режима. Потеря фокуса блокирует работу до разрешения преподавателя. Скриншоты запрещены. Выделять можно только код. Отключите уведомления заранее.'),btn(resume?'Продолжить':'Начать тестирование',async()=>{
+  if(busy)return;
+  if(C.guard!==false&&document.fullscreenEnabled&&!document.fullscreenElement){try{await root.requestFullscreen()}catch{warn('Откройте страницу в полноэкранном режиме и повторите.');return}}
+  needFull=!!document.fullscreenElement;
+  active=true;paused=false;if(C.guard!==false)root.classList.add('testing');$('home').hidden=true;await load(-1,'begin')
+ },'primary'))
+}
+function tick(){
+ let sec=Math.max(0,Math.ceil((until-Date.now())/1000));
+ if(until){$('clock').textContent=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');if(!sec){until=0;api('ping',-1).then(a=>{if(a.expired)expired(a);else if(a.left)sync(a)}).catch(()=>warn('Проверьте соединение'))}}
+ if(state){
+  let r=Math.max(0,Math.ceil((minimum-Date.now())/1000));
+  $('minimum').textContent=r?'До перехода ещё '+r+' с':'';
+  $('next-wait').textContent=state.selected!=null&&state.i===state.n?$('minimum').textContent:'';
+  $('next').disabled=!!(busy||(!C.staff&&state.i===state.n&&(r||state.selected==null)))
+ }
+}
+setInterval(tick,500);
+setInterval(async()=>{
+ if(!active||reporting)return;
+ const ticket=serial;
+ try{
+  const a=await api('ping',-1);
+  if(!active||ticket!==serial||reporting)return;
+  if(!sync(a))return;
+  if(paused&&!a.locked){paused=false;active=false;intro(true)}
+ }catch{warn('Проверьте соединение')}
+},6000);
+addEventListener('blur',pause);addEventListener('pagehide',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+document.addEventListener('fullscreenchange',()=>{if(needFull&&!document.fullscreenElement)pause()});
+addEventListener('keydown',e=>{if(C.guard!==false&&active&&(e.key==='PrintScreen'||e.altKey&&e.key==='Tab'||(e.ctrlKey||e.metaKey)&&['p','s','a'].includes(e.key.toLowerCase())&&!e.target.closest('#cmd,#log'))){e.preventDefault();if(e.key==='PrintScreen')warn('Снимки экрана запрещены')}});
+document.addEventListener('contextmenu',e=>{if(C.guard!==false&&active&&!e.target.closest('#cmd,#log,code'))e.preventDefault()});
+async function load(i,action='view',extra={}){
+ if(busy)return;busy=true;let ticket=++serial;
+ try{
+ let a=await api(action,i,{...extra,...(C.staff&&action!=='view'?{sandbox:state.history}:{})});
+ if(ticket!==serial)return;
+ if(a.wait)return intro(false);if(action==='begin'&&(document.hidden||!document.hasFocus())){pause();return}
+ if(!sync(a))return;
+ if(a.advance){
+  busy=false;
+  if(a.n===N){stop();gate('Модуль завершён','Все '+N+' уроков пройдены. Работа сохранена и доступна для просмотра.',btn('К модулям',()=>location.assign('/modules'),'primary'));return}
+  if(a.closed){warn('Урок пройден. Следующий урок закрыт преподавателем.');return load(i)}
+  return load(-1)
+ }
+ if(exam&&a.left!=null&&!active)return intro(true);
+ state=a;minimum=Date.now()+a.remaining*1000;
+ $('gate').hidden=true;$('layout').hidden=false;
+ if(action==='view'||action==='begin')page(a);
+ render(a);
+ if(action==='answer')$('result').scrollIntoView({block:'nearest'});
+ }catch(e){
+  if(ticket!==serial)return;
+  warn(e.message);
+  if(action==='view'&&i>=0&&e.closed&&!state){busy=false;return load(-1)}
+  if(action==='command'&&!$('cmd').value){$('cmd').value=extra.line;input.oninput()}
+  if(!state)gate('Не удалось загрузить урок',e.message,btn('Повторить',()=>load(-1)))
+ }
+ finally{if(ticket===serial){busy=false;tick()}}
+}
+function fitRail(){
+ const rail=$('rail');
+ if(small()||$('layout').hidden){rail.style.removeProperty('max-height');return}
+ const floor=active?$('clock').parentElement.offsetHeight+12:12;
+ const top=Math.max(floor,$('layout').getBoundingClientRect().top);
+ const height=Math.max(225,Math.floor(innerHeight-top-12))+'px';
+ if(rail.style.maxHeight!==height){
+  rail.style.maxHeight=height;
+  if(scrollY<2)showLesson()
+ }
+}
+function showLesson(){
+ const menu=$('menu'),current=$('lessons').querySelector('.current');
+ if(small()||!menu.open||!current)return;
+ const y=current.getBoundingClientRect().top-menu.getBoundingClientRect().top;
+ const head=$('progress').offsetHeight;
+ menu.scrollTop+=y-head-Math.max(0,(menu.clientHeight-head-current.offsetHeight)/2)
+}
+addEventListener('scroll',fitRail,{passive:true});
+addEventListener('resize',fitRail);
+new ResizeObserver(()=>requestAnimationFrame(fitRail)).observe(document.body);
+$('menu').addEventListener('toggle',showLesson);
+// Refresh only access indicators. A teacher may have unsaved terminal input.
+if(C.review)document.addEventListener('review-module-access',({detail})=>{
+ if(!state||detail.key!==C.key)return;
+ state.studentAvailable=detail.available;
+ if($('rollback-to'))for(const option of $('rollback-to').options)option.disabled=!detail.available.includes(Number(option.value)-1);
+ const summary=$('progress').querySelector('small');
+ if(summary)summary.textContent='Доступ студента · '+detail.available.length+' из '+N;
+ $('lessons').querySelectorAll('button[data-review-index]').forEach((b,j)=>{
+  const mark=b.querySelector('[data-closed-for-student]');
+  if(detail.available.includes(j)){
+   if(mark){mark.remove();b.removeAttribute('title')}
+  }else if(!mark)reviewLock(b)
+ })
+});
+function reviewLock(b){
+ b.title='Закрыто для студента';
+ const mark=elem('small',b.title,'game-marker');
+ mark.dataset.closedForStudent='';b.querySelector('span').append(mark)
+}
+function page(a){
+ $('reset').textContent='Заново';
+ let i=a.i;
+ if(!active)history.replaceState(null,'','#lesson-'+i);
+ $('lessons').replaceChildren();$('progress').textContent='Пройдено '+a.n+' из '+N;
+ let bar=elem('progress','');bar.max=N;bar.value=a.n;$('progress').append(bar);
+ if(C.review&&a.studentAvailable)$('progress').append(elem('small','Доступ студента · '+a.studentAvailable.length+' из '+N));
+ C.titles.forEach((title,j)=>{
+  if(C.exam&&j%5===0)$('lessons').append(elem('div',C.systems[j]));
+  let b=btn('',()=>load(j),j===i?'current':'');
+  b.disabled=!a.available.includes(j);b.append(elem('b',j<a.n?'✓':String(j+1).padStart(2,'0')),elem('span',title));
+  if(b.disabled)b.insertAdjacentHTML('beforeend','<svg width="16" height="18" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg>');
+  b.querySelector('span').append(lessonFormat(j));
+  if(C.games.includes(j)){
+   const marker=elem('small','Мини-игра','game-marker');
+   b.querySelector('span').append(marker)
+  }
+  if(C.review)b.dataset.reviewIndex=j;
+  if(C.review&&a.studentAvailable&&!a.studentAvailable.includes(j))reviewLock(b);
+  $('lessons').append(b)
+ });
+ if(!C.staff){
+  const end=elem('div','Завершение модуля','finish-row');
+  end.prepend(elem('b',a.n===N?'✓':'⚑'));
+  end.append(elem('small',a.n===N?'Завершён':'Методический материал · Без таймера'));
+  $('lessons').append(end)
+ }
+ scrollTo(0,0);fitRail();
+ if(small())$('menu').open=false;
+ else showLesson();
+ $('who').textContent=C.staff?(C.review?'Работа студента · ':'')+'Черновик преподавателя, изменения не сохраняются':!a.editable?'Только просмотр':'';
+ $('who').hidden=!$('who').textContent;
+ $('review').replaceChildren();
+ if(C.review){
+  if(a.edited)$('review').append(elem('p','Последнее изменение · '+new Date(a.edited).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК','dim'));
+  if(C.exam){const status=elem('p','','tip');status.id='attempt-info';status.setAttribute('aria-live','polite');$('review').append(status);updateExamStatus(a)}
+ }
+ $('tag').textContent=(C.exam?C.systems[i]:'ОП.01')+'   /   '+(i+1)+'   /   '+lessonFormat(i).textContent;
+ $('heading').textContent=C.titles[i];$('theory').replaceChildren();
+ if(a.body.length){let v=elem('video','');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=base+'/film/'+i;v.setAttribute('aria-label',C.titles[i]);$('theory').append(v,...a.body.map(x=>elem('p',x)))}
+ $('labtask').hidden=!a.task;$('task').textContent=a.task;
+ $('question').textContent=a.quiz;dock();$('cmd').value='';scrollTo(0,0)
+}
+function render(a){
+ let s=a.sim,closed=!a.editable||(!C.staff&&a.selected!=null);
+ $('steps').textContent='Действия · '+s.steps.filter(Boolean).length+' из '+s.steps.length;
+ $('shell').textContent='›_  '+({cmd:'CMD',ps:'PowerShell',bash:'Bash'})[s.shell]+' · тренажёр';
+ $('log').replaceChildren();
+ for(let [pre,line,result] of s.log){let div=elem('div','');div.append(elem('b',pre+' '),elem('code',line));if(result)div.append(document.createTextNode('\n'+result));$('log').append(div)}
+ if(!s.log.length)$('log').textContent=C.systems[a.i]+'\n'+(closed?'Журнал команд':'Введите команду или help');
+ $('log').scrollTop=$('log').scrollHeight;$('prompt').textContent=s.prompt;
+ $('line').hidden=$('tools').hidden=closed;$('ac').replaceChildren();cursor=a.history.length;
+ if(closed)dock();
+ updateHistory();
+ if(input.value&&!closed)input.oninput();
+ $('choices').replaceChildren();a.options.forEach((x,j)=>{let b=btn(x,()=>load(a.i,'answer',{pick:j}),a.selected===j?'good':'');b.disabled=!a.editable||a.selected!=null;$('choices').append(b)});
+ $('result').replaceChildren();if(a.selected!=null)$('result').append(elem('p','✓  Всё верно. Ответ принят.','yes'));else if(a.message)$('result').append(elem('p',a.message,'tip'));
+ window.winArcade?.mount(a.game,C.staff?null:C.uid+'-'+C.rev);
+ let last=a.i===N-1,browse=C.staff||a.i<a.n,ahead=!C.staff&&a.i>a.n;
+ $('next').textContent=ahead?'К текущему уроку':last?(browse?$('home').textContent:'Далее · Завершение модуля →'):'Далее →';
+ $('next').onclick=()=>{
+  if(ahead)return a.available.includes(a.n)?load(a.n):warn('Текущий урок закрыт преподавателем');
+  if(!browse)return load(a.i,'next');
+  if(last)return location.assign($('home').href);
+  if(!a.available.includes(a.i+1))return warn('Следующий урок закрыт преподавателем');
+  load(a.i+1)
+ }
+}
+const input=$('cmd');
+function fitInput(){
+ if(!small()||document.activeElement!==input)return;
+ const view=window.visualViewport,box=input.getBoundingClientRect();
+ const top=view?.offsetTop||0,bottom=top+(view?.height||innerHeight);
+ if(box.bottom>bottom-6)scrollBy(0,box.bottom-bottom+10);
+ else if(box.top<top+(active?$('clock').parentElement.offsetHeight:0))input.scrollIntoView({block:'center'})
+}
+window.visualViewport?.addEventListener('resize',fitInput);
+input.addEventListener('focus',fitInput);
+function send(){let line=input.value.trim();if(!line||busy)return;input.value='';input.focus({preventScroll:true});load(state.i,'command',{line})}
+$('send').onclick=send;$('reset').onclick=()=>{if($('reset').textContent==='Подтвердить сброс'){$('reset').textContent='Заново';load(state.i,'restart')}else{$('reset').textContent='Подтвердить сброс';setTimeout(()=>$('reset').textContent='Заново',3500)}};
+input.oninput=()=>{$('ac').replaceChildren();if(!input.value)return;for(let x of state.sim.commands.filter(x=>x.toLowerCase().startsWith(input.value.toLowerCase())).slice(0,4))$('ac').append(btn(x,()=>{input.value=x+' ';input.focus();$('ac').replaceChildren()}))};
+let draft='';
+function updateHistory(){
+ $('older').disabled=cursor<=0;
+ $('newer').disabled=cursor>=state.history.length
+}
+function recall(direction){
+ if(busy||!state)return;
+ const size=state.history.length;
+ if(cursor===size)draft=input.value;
+ cursor=Math.min(size,Math.max(0,cursor+direction));
+ input.value=state.history[cursor]??draft;
+ input.oninput();updateHistory();input.focus();
+ input.setSelectionRange(input.value.length,input.value.length)
+}
+$('older').onclick=()=>recall(-1);$('newer').onclick=()=>recall(1);
+input.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Enter'){e.preventDefault();send()}else if(e.key==='Tab'&&$('ac').firstChild){e.preventDefault();$('ac').firstChild.click()}else if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();recall(e.key==='ArrowUp'?-1:1)}};
+let drag=null;const term=$('term');
+function dock(){term.classList.remove('float');term.removeAttribute('style');$('dock').textContent='Открепить ↗';drag=null}
+function move(x,y){term.style.left=Math.max(0,Math.min(innerWidth-term.offsetWidth,x))+'px';term.style.top=Math.max(0,Math.min(innerHeight-term.offsetHeight,y))+'px'}
+function float(){let r=term.getBoundingClientRect();term.style.width=Math.min(r.width,770)+'px';term.classList.add('float');$('dock').textContent='Закрепить';move(r.x,r.y)}
+$('dock').onclick=()=>term.classList.contains('float')?dock():float();
+$('grip').onpointerdown=e=>{if(small()||e.target.closest('button'))return;float();drag=[e.clientX-term.offsetLeft,e.clientY-term.offsetTop];$('grip').setPointerCapture(e.pointerId)};
+$('grip').onpointermove=e=>{if(drag)move(e.clientX-drag[0],e.clientY-drag[1])};
+$('grip').onpointerup=$('grip').onpointercancel=()=>drag=null;
+matchMedia('(max-width:840px)').addEventListener('change',()=>{$('menu').open=!small()});
+addEventListener('resize',()=>{if(small())dock();else if(term.classList.contains('float'))move(term.offsetLeft,term.offsetTop)});
+let ix=Number(location.hash.match(/^#lesson-(\d+)$/)?.[1]??-1);
+load(ix<N?ix:-1)
+})();
+</script>

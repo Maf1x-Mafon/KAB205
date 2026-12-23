@@ -1,0 +1,156 @@
+<style>
+/* One cable fills the actual width. The last socket is the light switch. */
+.holiday-strip{
+ --wire:#648976;--metal:#a7ab90;--shade:#1f463e;
+ position:relative;display:block;isolation:isolate;width:100%;height:64px;
+ flex:0 0 64px;box-sizing:border-box;pointer-events:none;line-height:0;
+}
+html[data-theme=light] .holiday-strip{--wire:#47725d;--metal:#668371;--shade:#1d4434}
+@media print{.holiday-strip,.kab-snow{display:none!important}}
+html[data-theme] .unified-header .admin-brand{position:relative;overflow:visible}
+html[data-theme] .admin-brand svg.winter-cap{
+ display:block!important;position:absolute!important;z-index:2;pointer-events:none;
+ width:32px!important;height:24px!important;top:-10px;left:-5px;
+ transform:rotate(-9deg);overflow:visible;filter:drop-shadow(0 1px 1px #12140e33)
+}
+html[data-theme] .holiday-strip~main.catalog:not(.season-settings){padding-top:clamp(16px,2.4vw,36px)!important}
+html[data-theme] main.catalog:has(.admin-module-grid) .module-section-header h1{font-size:clamp(30px,3vw,48px)}
+@media(max-width:767px){
+ .holiday-strip{height:56px;flex-basis:56px}
+ html[data-theme] .admin-brand svg.winter-cap{top:-8px;width:29px!important;height:22px!important}
+}
+@media(min-width:768px){
+ html[data-theme] .holiday-strip~main.messenger-page{height:calc(100dvh - var(--winter-chat-offset,210px))!important}
+}
+html.winter-module .holiday-strip{
+ position:fixed;inset:0 0 auto;z-index:9000;height:26px;width:100%;margin:0
+}
+html.winter-module{scroll-padding-top:42px!important;--frost-top:var(--surface,transparent)}
+
+html.winter-module .holiday-strip{background:var(--frost-strip,var(--frost-top))}
+@media(max-width:767px){
+ html.winter-module{scroll-padding-top:81px!important}
+
+ html.winter-module .holiday-strip:before{content:'';position:absolute;inset:100% 0 auto;height:49px;background:var(--frost-top);box-shadow:0 3px 8px #0001}
+ html.winter-module body .holiday-strip{box-shadow:none}
+ html.winter-module body.has-lesson-drawer :is(main,#layout>main){padding-top:84px!important}
+}
+html.winter-module body .module-home-link{top:26px!important}
+html.winter-module body.admin-work-review>.breadcrumbs{padding-top:25px!important}
+html.winter-module[data-theme] body:is(.student-lesson,.staff-lesson).has-lesson-drawer:before{
+ background:var(--lesson-ribbon-paper,var(--lesson-paper))!important;left:var(--lesson-ribbon-edge,0px)!important
+}
+</style>
+<style>
+html[data-theme] .holiday-strip[data-festival],html[data-theme] .custom-module-cover[data-festival]{
+ --f-sky:__NIGHT__;--f-ink:#fff9eb;--f-tint:__ACCENT__;--f-paper:__PAPER__
+}
+html[data-theme=light] .holiday-strip[data-festival],html[data-theme=light] .custom-module-cover[data-festival]{--f-sky:__PAPER__;--f-ink:__NIGHT__}
+html[data-theme] .holiday-strip[data-festival] {display:flex;align-items:center;justify-content:center;gap:12px}
+html[data-theme] .holiday-strip[data-festival] .f-label{flex:none;display:flex;align-items:center;justify-content:center;gap:9px;max-width:80%;line-height:1.1;font-size:clamp(13px,1.4vw,18px);text-wrap:balance;text-align:center;letter-spacing:.01em}
+html[data-theme] .holiday-strip[data-festival] .f-label svg{width:34px;height:34px;flex:none}
+.f-rail{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;gap:clamp(8px,1.6vw,34px);overflow:hidden}
+.f-rail:before,.f-rail:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--f-tint))}
+.f-rail:after{transform:rotate(180deg)}
+.f-rail svg{width:19px;height:19px;transform:rotate(-12deg);flex:none}
+.f-rail svg:nth-child(even){transform:scale(.65) rotate(16deg)}
+.f-rail i{width:4px;height:4px;border-radius:50%;background:var(--f-tint);flex:none}
+html.winter-module .holiday-strip[data-festival] .f-rail svg{width:16px;height:16px}
+@media(max-width:620px){.f-rail :nth-child(n+3){display:none}.holiday-strip[data-festival] .f-label svg:nth-of-type(2){display:none}}
+@keyframes fest-glint{0%,100%{opacity:.35}45%{opacity:1}}
+@media(prefers-reduced-motion:no-preference){.holiday-strip[data-animate="true"] .f-rail svg{animation:fest-glint 4s ease-in-out infinite}.holiday-strip[data-animate=true] .f-rail svg:nth-of-type(2n){animation-delay:-2s}}
+html[data-theme] :is(.admin-module-grid,.student-dashboard .cards) .custom-module-cover[data-festival]{
+ position:relative;isolation:isolate;display:block!important;overflow:hidden;container-type:inline-size;
+ background:radial-gradient(ellipse at var(--f-x,78%) 96%,color-mix(in srgb,var(--f-tint) 55%,transparent),transparent 76%),var(--f-sky)!important;
+ height:clamp(150px,12vw,188px)!important
+}
+html[data-theme] .custom-module-cover[data-festival] :is(.card-cover-image,.card-cover-shade,.cover-title,.cover-number),html[data-theme] .custom-module-cover[data-festival]:before,html[data-theme] .custom-module-cover[data-festival]:after{display:none!important}
+html[data-theme] .custom-module-cover[data-festival] .f-picture{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:3%;color:var(--f-ink);padding:0 12% 0 9%;pointer-events:none}
+html[data-theme] .f-picture>svg{width:56%!important;height:97%!important;overflow:visible}
+html[data-theme] .f-picture .f-index{display:grid;text-align:center;gap:6px;color:var(--f-ink)!important}
+html[data-theme] .f-picture .f-index small{font:700 clamp(10px,3cqw,14px)/1.1 system-ui,sans-serif;letter-spacing:.19em;color:inherit}
+html[data-theme] .f-picture .f-index b{display:block;font:600 clamp(35px,14cqw,72px)/1 Georgia,serif;letter-spacing:-.025em;color:inherit}
+html[data-theme] .custom-module-cover[data-festival] .f-picture{background:linear-gradient(120deg,color-mix(in srgb,var(--card-wash) 20%,transparent),transparent 64%)}
+html[data-theme] .custom-module-cover[data-festival] .f-picture svg{max-width:100%}
+html[data-theme] .admin-module-grid [data-festival] .module-card-gear{position:absolute!important;display:grid;place-items:center;top:10px!important;right:10px!important;width:36px!important;height:36px!important;min-height:36px!important;background:#10162bbc!important;border:1px solid #fffc;border-radius:12px!important;color:#fff!important;padding:7px!important;z-index:4!important}
+</style>
+<template id="fest-illustration"><svg aria-hidden="true" viewBox="0 0 100 100">__ICON__</svg></template>
+<script>
+(()=>{
+ const cfg=__FEST_CONFIG__, root=document.documentElement;
+ const inline=cfg.module;
+ const pict=document.getElementById('fest-illustration').content.firstElementChild.outerHTML;
+ const strip=document.createElement('div');
+ strip.className='holiday-strip';
+ strip.dataset.festival='__FEST__';strip.dataset.animate=String(cfg.animation);
+ strip.setAttribute('aria-hidden','true');
+ const rail='<span class="f-rail">'+('<i></i>'+pict+pict).repeat(inline?4:3)+'</span>';
+ strip.innerHTML=rail+(inline?'':'<strong class="f-label">'+pict+'<span>__NAME__</span>'+pict+'</strong>')+rail;
+ const header=document.querySelector('.unified-header,header.admin-header');
+ const anchor=document.querySelector('body>.breadcrumbs')||header;
+ const messenger=document.querySelector('main.messenger-page');
+  if(inline){
+   root.classList.add('winter-module');
+   document.body.append(strip);
+   // Continue each surface up to the top edge, including the resizable sidebar.
+   let panel,content,frame=0;
+   const updateSurfaces=()=>{
+     frame=0;
+     const main=document.querySelector('#layout > main,body > main,main');
+     const side=document.querySelector('.lesson-drawer-panel,body > nav,#layout > nav,aside.ai-module-nav');
+     if(!main)return;
+     if(watch && (main!==content || panel!==side)){
+       watch.disconnect();watch.observe(main);if(side)watch.observe(side);
+       panel=side;content=main;
+     }
+     function surface(node){
+       for(;node;node=node.parentElement){
+         const shade=getComputedStyle(node).backgroundColor;
+         if(shade!=='transparent' && shade!=='rgba(0, 0, 0, 0)')return shade;
+       }
+       return 'Canvas';
+     }
+     const width=strip.clientWidth,paper=surface(main);
+     const edge=side && width>=768 ? Math.max(0,Math.min(side.getBoundingClientRect().right,width)) : 0;
+     // Match the fixed lesson toolbar, including the gutters outside the article.
+     strip.style.setProperty('--frost-top',paper);
+     strip.style.setProperty('--frost-strip',edge ? 'linear-gradient(90deg,'+surface(side)+' 0 '+edge+'px,'+paper+' '+edge+'px)' : paper);
+     document.body.style.setProperty('--lesson-ribbon-paper',paper);
+     document.body.style.setProperty('--lesson-ribbon-edge',edge+'px');
+   };
+   const queueSurface=()=>{if(!frame)frame=requestAnimationFrame(updateSurfaces)};
+   const watch=window.ResizeObserver?new ResizeObserver(queueSurface):null;
+   const themeWatch=new MutationObserver(queueSurface);
+   for(const node of [root,document.body])themeWatch.observe(node,{attributes:true,attributeFilter:['data-theme','class']});
+   window.addEventListener('resize',queueSurface,{passive:true});
+   window.addEventListener('load',queueSurface);
+   window.addEventListener('pageshow',queueSurface);
+   document.addEventListener('transitionend',e=>{if(e.propertyName==='background-color')queueSurface()});
+   updateSurfaces();
+ }else{
+   if(anchor)anchor.after(strip);else document.body.prepend(strip);
+ }
+ if(messenger){
+   const resize=()=>messenger.style.setProperty('--winter-chat-offset',(strip.offsetTop+strip.offsetHeight+55)+'px');
+   resize();if(window.ResizeObserver){const obs=new ResizeObserver(resize);obs.observe(strip);if(header)obs.observe(header)}
+ }
+ if(!cfg.cards)return;
+ const shapes=[
+  '<circle cx="86" cy="75" r="58" fill="white" opacity=".24"/><circle cx="86" cy="75" r="67" fill="none" stroke="currentColor" stroke-dasharray="1 6" opacity=".44"/><ellipse cx="86" cy="75" rx="89" ry="45" fill="none" stroke="currentColor" transform="rotate(-27 86 75)" opacity=".33"/>',
+  '<g transform="rotate(-9 86 75)"><path d="M44 20h84q18 0 18 18v56q0 18-18 18H85l-35 23v-23h-6q-18 0-18-18V38q0-18 18-18Z" fill="white" fill-opacity=".25" stroke="currentColor" stroke-opacity=".5" stroke-width="2"/><path d="M110 116h30l14 15v-16q12-3 12-16V72" stroke="currentColor" stroke-linecap="round" opacity=".48" stroke-width="2" fill="none"/></g>',
+  '<g transform="rotate(9 86 75)"><rect x="36" y="15" width="96" height="118" rx="12" fill="white" opacity=".19" transform="rotate(-19 85 74)"/><rect x="36" y="15" width="96" height="118" rx="12" fill="white" fill-opacity=".32" stroke="currentColor" stroke-opacity=".42" stroke-width="2"/><rect x="63" y="11" width="43" height="12" rx="6" fill="var(--f-tint)"/><path d="M54 115h38m8 0h10" stroke="currentColor" opacity=".5" stroke-linecap="round" stroke-width="3"/></g>',
+  '<g transform="rotate(-6 86 75)"><rect x="19" y="24" width="134" height="104" rx="14" fill="white" fill-opacity=".23" stroke="currentColor" stroke-opacity=".48" stroke-width="2"/><path d="M20 42h132" stroke="currentColor" opacity=".4"/><circle cx="32" cy="34" r="3" fill="currentColor"/><circle cx="42" cy="34" r="3" fill="var(--f-tint)"/><circle cx="52" cy="34" r="3" fill="currentColor"/></g>'
+ ];
+ for(const c of document.querySelectorAll(':is(.admin-module-grid,.student-dashboard .cards) .custom-module-cover[data-generated="true"]')){
+  const n=c.querySelector('.cover-number')?.textContent.trim();
+  if(!/^\d{1,4}$/.test(n))continue;
+  c.dataset.festival='__FEST__';c.style.setProperty('--f-x',String(55+Number(n)%4*12)+'%');
+  const holder=document.createElement('div');holder.className='f-picture';holder.setAttribute('aria-hidden','true');
+  const variant=c.dataset.subjectArt==='linux'?3:(Number(n)+3)%4;
+  holder.style.setProperty('--card-wash',['#8c77ea','#ff798e','#fcaa38','#51cfb8'][variant]);
+  const symbol='<svg viewBox="0 0 172 150" fill="none" aria-hidden="true">'+shapes[variant]+'<path d="M22 18l3 10 9 2-9 2-3 11-2-11-10-2 10-2zM149 98l3 10 9 2-9 2-3 11-2-11-10-2 10-2z" fill="var(--f-tint)"/><g transform="'+['translate(33 22) scale(1.06)','translate(42 19) scale(.88)','translate(45 29) scale(.8)','translate(46 44) scale(.8)'][variant]+'" style="filter:drop-shadow(1px 5px 5px #27163926)">'+pict.replace('<svg ','<svg width="100" height="100" ')+'</g></svg>';
+  holder.innerHTML='<span class="f-index"><small>МОДУЛЬ</small><b>'+n+'</b></span>'+symbol;
+  c.append(holder);
+ }
+})();
+</script>

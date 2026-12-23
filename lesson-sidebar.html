@@ -1,0 +1,315 @@
+<style>
+@media(min-width:768px){
+html[data-theme] body.has-resizable-lessons:not(.portal-native-llm){grid-template-columns:var(--lesson-sidebar-width) minmax(0,1fr)!important}
+html[data-theme] body.has-resizable-lessons.portal-native-llm #layout{grid-template-columns:var(--lesson-sidebar-width) minmax(0,1fr)!important}
+html[data-theme] body.has-resizable-lessons>nav:not(.breadcrumbs),html[data-theme] body.has-resizable-lessons #layout>nav{width:var(--lesson-sidebar-width)!important;max-width:none!important;min-width:0!important;box-sizing:border-box}
+.lesson-resize-handle{position:fixed;z-index:20950;display:block;width:12px;cursor:col-resize;touch-action:none;border:0;background:transparent;outline:none}
+.lesson-resize-handle:after{content:'';position:absolute;inset:0 4px;background:#a47b3033;border-radius:4px;transition:background .15s}.lesson-resize-handle:hover:after,.lesson-resize-handle:focus-visible:after,.lesson-resize-handle.is-dragging:after{background:#e8a72c}
+body.lesson-resizing,body.lesson-resizing *{cursor:col-resize!important;user-select:none!important}
+}
+@media(max-width:767px){.lesson-resize-handle{display:none!important}}
+</style>
+<script>
+function initLessonResize(){
+ const sidebar=document.querySelector('#layout>nav,body>nav:not(.breadcrumbs)');if(!sidebar)return;
+ const desktop=matchMedia('(min-width:768px)'),handle=document.createElement('div');handle.className='lesson-resize-handle';handle.tabIndex=0;handle.setAttribute('role','separator');handle.setAttribute('aria-orientation','vertical');handle.setAttribute('aria-label','Изменить ширину списка уроков');handle.title='Перетащите для изменения ширины. Двойное нажатие — исходная ширина.';document.body.append(handle);
+ let minimum=0,width=0,saved=null,dragging=false,scheduled=false;
+ const limit=()=>Math.max(minimum,Math.min(720,innerWidth*.45,innerWidth-360));
+ function position(){scheduled=false;if(!desktop.matches)return;const rect=sidebar.getBoundingClientRect();handle.style.left=(rect.right-6)+'px';handle.style.top=Math.max(0,rect.top)+'px';handle.style.height=Math.max(0,Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top))+'px'}
+ function schedule(){if(!scheduled){scheduled=true;requestAnimationFrame(position)}}
+ function apply(value,persist=false){if(!desktop.matches)return;width=Math.round(Math.max(minimum,Math.min(limit(),Number(value)||minimum)));document.documentElement.style.setProperty('--lesson-sidebar-width',width+'px');document.body.classList.add('has-resizable-lessons');handle.setAttribute('aria-valuemin',String(minimum));handle.setAttribute('aria-valuemax',String(Math.round(limit())));handle.setAttribute('aria-valuenow',String(width));schedule();if(persist){saved=width;try{localStorage.setItem('college-lesson-width',String(width))}catch{}if(parent!==window)parent.postMessage({type:'sidebar-width-save',width},'*')}}
+ function layout(){if(!desktop.matches){document.body.classList.remove('has-resizable-lessons');return}if(!minimum)minimum=Math.max(230,Math.round(sidebar.getBoundingClientRect().width));apply(saved||Math.max(minimum,Math.min(500,innerWidth*.22)))}
+ try{const value=Number(localStorage.getItem('college-lesson-width'));if(value>=230&&value<=720)saved=value}catch{}
+ handle.addEventListener('pointerdown',e=>{if(!desktop.matches||e.button!==0)return;e.preventDefault();dragging=true;handle.setPointerCapture(e.pointerId);handle.classList.add('is-dragging');document.body.classList.add('lesson-resizing')});
+ handle.addEventListener('pointermove',e=>{if(dragging)apply(e.clientX-sidebar.getBoundingClientRect().left)});
+ function stop(){if(!dragging)return;dragging=false;handle.classList.remove('is-dragging');document.body.classList.remove('lesson-resizing');apply(width,true)}
+ handle.addEventListener('pointerup',stop);handle.addEventListener('pointercancel',stop);handle.addEventListener('lostpointercapture',stop);handle.addEventListener('dblclick',()=>apply(minimum,true));
+ handle.addEventListener('keydown',e=>{const delta=e.shiftKey?40:16;if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();apply(e.key==='Home'?minimum:e.key==='End'?limit():width+(e.key==='ArrowRight'?delta:-delta),true)}});
+ addEventListener('resize',layout);addEventListener('scroll',schedule,{passive:true,capture:true});if(window.ResizeObserver)new ResizeObserver(schedule).observe(sidebar);desktop.addEventListener('change',layout);
+ addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='sidebar-width-restore')return;const value=Number(e.data.width);if(value>=230&&value<=720){saved=value;layout()}});
+ layout();if(parent!==window)parent.postMessage({type:'sidebar-width-request'},'*');
+}
+if(document.body.hasAttribute('data-early-sidebar'))document.addEventListener('portal-sidebar-ready',initLessonResize,{once:true});
+else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initLessonResize);else initLessonResize();
+</script>
+
+<!-- Keep the original editor in the lesson DOM so listeners, draft keys and the terminal session survive docking. -->
+<style>
+html body .tool-rail,html body .tool-anchor{
+ --rail-ink:#583912;--rail-base:#fff9ed;--rail-line:#d8b87f;--rail-hit:#f6e5c4;
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ gap:4px;padding:3px 5px!important;box-sizing:border-box!important;min-width:0!important;
+ color:var(--rail-ink)!important;background:var(--rail-base)!important;border:1px solid var(--rail-line)!important;
+ border-radius:11px!important;line-height:1.3!important;margin:0 0 10px!important;
+}
+html[data-theme=dark] body :is(.tool-rail,.tool-anchor),html body .shell .tool-rail{
+ --rail-ink:#ffdaa0;--rail-base:#29241f;--rail-line:#604e39;--rail-hit:#443528;
+}
+html body .shell .tool-rail{--rail-base:#302037;--rail-line:#63496e;--rail-hit:#503758;border:0!important;border-radius:0!important;margin:0!important}
+html body :is(.tool-rail,.tool-anchor) button.tool-button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px;
+ color:var(--rail-ink)!important;background:none!important;box-shadow:none!important;
+ font:600 14px/1.3 system-ui,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;
+ padding:6px 9px!important;box-sizing:border-box!important;min-width:0!important;min-height:36px!important;
+ width:auto!important;height:auto!important;margin:0!important;position:static!important;
+ border:0!important;border-radius:8px!important;white-space:normal!important;cursor:pointer;transform:none!important;
+}
+html body .tool-rail button.tool-move{touch-action:none!important;user-select:none;-webkit-user-select:none;cursor:grab!important;flex:1 1 auto!important;justify-content:flex-start!important}
+html body .tool-rail button.tool-toggle{flex:0 0 auto!important}
+html body :is(.tool-rail,.tool-anchor) button.tool-button svg{width:18px!important;height:18px!important;flex:none!important;pointer-events:none;position:static!important}
+html body :is(.tool-rail,.tool-anchor) button.tool-button:hover{background:var(--rail-hit)!important}
+html body :is(.tool-rail,.tool-anchor) button.tool-button:focus-visible{outline:2px solid #e7a12d!important;outline-offset:-2px!important}
+html body .tool-anchor{margin:12px 0!important;justify-content:center!important;border-style:dashed!important}
+html body .tool-anchor button{flex:1 1 auto!important}
+html body main [data-tool-window].tool-floating,html[data-theme] body [data-tool-window].tool-floating{
+ position:fixed!important;z-index:21010!important;isolation:isolate;inset:auto!important;
+ top:var(--tool-y)!important;left:var(--tool-x)!important;width:var(--tool-width)!important;max-width:var(--tool-width)!important;
+ min-width:0!important;min-height:0!important;height:auto!important;max-height:var(--tool-height)!important;
+ overflow:auto!important;overscroll-behavior:contain;touch-action:auto;scroll-padding-top:62px;
+ background:#fffdf9!important;color:#251e18;border:1px solid #c49447!important;border-radius:14px!important;
+ box-shadow:0 14px 44px #150f083f,0 1px 5px #150f0826!important;box-sizing:border-box!important;
+ padding:0 12px 12px!important;margin:0!important;transform:none!important;transition:none!important;
+}
+html[data-theme=dark] body [data-tool-window].tool-floating{background:#1b1e22!important;color:#eee8df}
+html[data-theme] body.lab .shell[data-tool-window].tool-floating{background:#221328!important;color:#fff4fb;border-color:#96759c!important;padding:0!important}
+html body [data-tool-window].tool-floating>.tool-rail{
+ position:sticky!important;top:0!important;z-index:48!important;margin-inline:-12px!important;
+ border:0!important;border-bottom:1px solid var(--rail-line)!important;border-radius:0!important
+}
+html body .shell[data-tool-window].tool-floating>.tool-rail{margin-inline:0!important}
+html body .pandas-lab[data-tool-window].tool-floating>.tool-rail{width:calc(100% + 24px)!important;max-width:none!important}
+html body.tool-moving,html body.tool-moving *,html body.tool-moving .tool-rail button.tool-move{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+@media (max-width:767px),(pointer:coarse){
+ html body :is(.tool-rail,.tool-anchor) button.tool-button{min-height:44px!important;font-size:13px!important;padding:6px!important;gap:5px!important}
+}
+@media (max-width:390px){html body .tool-rail button.tool-toggle span{display:none!important}html body .tool-rail button.tool-toggle{min-width:44px!important}}
+@media print{html body :is(.tool-rail,.tool-anchor){display:none!important}}
+</style>
+<script>
+(()=>{
+ 'use strict';
+ const selector='.practice-editor,.pandas-lab,body.lab .shell,body.lab #trial,[data-movable-editor]';
+ const windows=new Set(),view=window.visualViewport;
+ let drag=null,scheduled=false,latest=null;
+ const icons={
+  grip:'<path d="M5 8v.01M5 12v.01M5 16v.01M10 8v.01M10 12v.01M10 16v.01" stroke-width="3"/><path d="M17 3v18m-3-15 3-3 3 3m-6 12 3 3 3-3"/>',
+  pop:'<path d="M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5m2-2h8v8m0-8L10 14"/>',
+  dock:'<path d="M4 5h16v15H4zM4 9h16m-8 2v6m-3-3 3 3 3-3"/>'
+ };
+ function button(kind,icon,label){
+  const el=document.createElement('button');el.type='button';el.className='tool-button '+kind;
+  caption(el,icon,label);return el;
+ }
+ function caption(el,icon,label){
+  el.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">'+icons[icon]+'</svg><span></span>';
+  el.lastElementChild.textContent=label;el.title=label;el.setAttribute('aria-label',label);
+ }
+ function bounds(){
+  // The parent tab keeps its theme and navigation buttons above the sandbox.
+  const gap=8,offset=view?.offsetTop||0,top=Math.max(offset+gap,84);
+  return {x:(view?.offsetLeft||0)+gap,y:top,
+   w:Math.max(1,Math.min(document.documentElement.clientWidth,view?.width||innerWidth)-gap*2),
+   h:Math.max(1,offset+(view?.height||innerHeight)-top-gap)};
+ }
+ function visible(t){return t.box.isConnected&&t.box.getClientRects().length&&!t.box.closest('[hidden]')}
+ function raise(t){if(latest===t)return;latest=t;for(const w of windows)w.box.style.setProperty('z-index',w===t?'21012':'21011','important')}
+ function place(t,x,y,size=false){
+  const b=bounds(),css=t.box.style;
+  const set=(name,v)=>css.setProperty('--tool-'+name,Math.round(v)+'px');
+  if(size){
+   set('width',Math.min(b.w,t.width));
+   set('height',Math.min(b.h,Math.max(260,Math.round(b.h*.78))));
+   const rect=t.box.getBoundingClientRect();
+   t.height=rect.height;t.actualWidth=rect.width;
+  }
+  t.x=Math.max(b.x,Math.min(x,b.x+b.w-t.actualWidth));
+  t.y=Math.max(b.y,Math.min(y,b.y+b.h-t.height));
+  set('x',t.x);set('y',t.y);
+ }
+ function update(){
+  scheduled=false;
+  for(const t of windows){
+   if(!visible(t)||!t.box.contains(t.rail)){dock(t,false);continue}
+   place(t,t.x,t.y,true);
+  }
+ }
+ function schedule(){if(windows.size&&!scheduled){scheduled=true;requestAnimationFrame(update)}}
+ // Keep the Linux prompt next to the latest output when the keyboard changes
+ // the viewport. Preserve the reading position in help and in older output.
+ const terminalLog=document.querySelector('body.lab .shell #log');
+ if(terminalLog){
+  const log=terminalLog;
+  let width=log.clientWidth,height=log.clientHeight,follow=true;
+  function rememberPosition(){
+   if(log.clientHeight)follow=log.scrollHeight-log.scrollTop-log.clientHeight<=2;
+  }
+  log.addEventListener('scroll',()=>{
+   if(height===log.clientHeight&&width===log.clientWidth)rememberPosition();
+  },{passive:true});
+  // The terminal sets its own scroll position when writing help or replaying commands.
+  new MutationObserver(rememberPosition).observe(log,{childList:true,characterData:true,subtree:true});
+  new ResizeObserver(()=>{
+   width=log.clientWidth;height=log.clientHeight;
+   if(height&&follow)log.scrollTop=log.scrollHeight;
+  }).observe(log);
+ }
+ const observer=new ResizeObserver(schedule);
+ function detach(t){
+  if(windows.has(t))return;
+  const rect=t.box.getBoundingClientRect();
+  t.width=Math.min(850,Math.max(420,rect.width));
+  t.z=[t.box.style.getPropertyValue('z-index'),t.box.style.getPropertyPriority('z-index')];
+  t.box.before(t.anchor);t.box.classList.add('tool-floating');
+  caption(t.toggle,'dock','Вернуть');t.toggle.setAttribute('aria-label','Вернуть в урок');
+  t.toggle.title='Вернуть в урок (Esc)';
+  windows.add(t);raise(t);place(t,rect.left,rect.top,true);observer.observe(t.box);
+  t.box.scrollTop=0;window.dispatchEvent(new Event('resize'));
+ }
+ function dock(t,focus){
+  if(!windows.has(t))return;
+  if(drag?.t===t)end();
+  windows.delete(t);observer.unobserve(t.box);
+  t.anchor.remove();t.box.classList.remove('tool-floating');t.box.scrollTop=0;
+  t.box.style.setProperty('z-index',...t.z);
+  for(const key of ['x','y','width','height'])t.box.style.removeProperty('--tool-'+key);
+  caption(t.toggle,'pop','В окно');t.toggle.setAttribute('aria-label','Открыть в плавающем окне');
+  t.toggle.title='Открыть в плавающем окне';
+  if(latest===t)latest=null;
+  if(focus&&visible(t)){t.move.focus({preventScroll:true});t.box.scrollIntoView({block:'nearest',behavior:'instant'})}
+  window.dispatchEvent(new Event('resize'));
+ }
+ function end(){
+  if(!drag)return;
+  const {t,id}=drag;drag=null;document.body.classList.remove('tool-moving');
+  if(t.move.hasPointerCapture(id))t.move.releasePointerCapture(id);
+ }
+ function attach(box){
+  if(box.hasAttribute('data-tool-window')||box.parentElement?.closest(selector))return;
+  box.dataset.toolWindow='';
+  const label=box.matches('.shell')?'Терминал':box.id==='trial'?'Команды':box.matches('.pandas-lab')?'Редактор':'Python';
+  const t={box,rail:document.createElement('div'),anchor:document.createElement('div'),
+    move:button('tool-move','grip',label),toggle:button('tool-toggle','pop','В окно')};
+  t.move.title='Перетащите за эту полоску или используйте стрелки. Esc вернёт окно в урок.';
+  t.move.setAttribute('aria-label','Переместить окно · '+label);
+  t.toggle.title='Открыть в плавающем окне';t.toggle.setAttribute('aria-label',t.toggle.title);
+  t.rail.className='tool-rail';t.anchor.className='tool-anchor';
+  const restore=button('tool-return','dock','Вернуть в урок · '+label);
+  t.anchor.append(restore);t.rail.append(t.move,t.toggle);box.prepend(t.rail);
+  restore.onclick=()=>dock(t,true);
+  t.toggle.onclick=()=>windows.has(t)?dock(t,true):detach(t);
+  box.addEventListener('pointerdown',()=>{if(windows.has(t))raise(t)},true);
+  t.move.addEventListener('pointerdown',e=>{
+   if(e.button!==0||!e.isPrimary||drag)return;
+   const r=t.rail.getBoundingClientRect();
+   drag={t,id:e.pointerId,x:e.clientX,y:e.clientY,dx:(e.clientX-r.left)/r.width,dy:e.clientY-r.top,moved:false};
+   t.move.setPointerCapture(e.pointerId);
+  });
+  t.move.addEventListener('pointermove',e=>{
+   if(!drag||drag.id!==e.pointerId||drag.t!==t)return;
+   if(!drag.moved){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4)return;
+    drag.moved=true;detach(t);document.body.classList.add('tool-moving');
+   }
+   place(t,e.clientX-drag.dx*t.actualWidth,e.clientY-drag.dy);
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])t.move.addEventListener(type,e=>{
+   if(drag?.id===e.pointerId&&drag.t===t)end();
+  });
+  t.move.addEventListener('click',e=>{if(e.detail===0)t.toggle.click()});
+  t.move.addEventListener('keydown',e=>{
+   const vector={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!vector)return;
+   e.preventDefault();e.stopPropagation();detach(t);raise(t);
+   const step=e.shiftKey?64:16;place(t,t.x+vector[0]*step,t.y+vector[1]*step);
+  });
+ }
+ function scan(node){
+  if(node.nodeType!==1)return;
+  if(node.matches(selector))attach(node);
+  node.querySelectorAll(selector).forEach(attach);
+ }
+ function reset(){end();for(const t of [...windows])dock(t,false)}
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.defaultPrevented||!windows.size||document.querySelector('dialog[open],[aria-modal=true]:not([hidden])'))return;
+  const focused=[...windows].find(t=>t.box.contains(e.target));
+  dock(focused||latest||[...windows].at(-1),true);
+ });
+ const start=()=>{
+  scan(document.body);
+  let lesson=document.querySelector('nav [aria-current=page]');
+  new MutationObserver(list=>{
+   for(const item of list)for(const el of item.addedNodes)scan(el);
+   if(windows.size)schedule();
+  }).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('module-ui-update',()=>{
+   const next=document.querySelector('nav [aria-current=page]');
+   if(next&&next!==lesson)reset();lesson=next;schedule();
+  });
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ for(const event of ['pagehide','beforeprint','hashchange'])window.addEventListener(event,reset);
+ window.addEventListener('blur',end);
+ window.addEventListener('resize',schedule);
+ view?.addEventListener('resize',schedule);view?.addEventListener('scroll',schedule);
+})();
+</script>
+
+<style>
+html{scroll-behavior:auto!important}
+html body img.course-raster{max-width:100%!important;height:auto!important;object-fit:contain}
+html body .syntax-sample{padding:1rem;white-space:pre;overflow:auto;max-width:100%;border:1px solid #8886;border-radius:10px;line-height:1.6}
+[data-enlarge]{cursor:zoom-in}
+[data-enlarge]:focus-visible{outline:3px solid #d69019;outline-offset:2px}
+html body dialog.diagram-view[open]{position:fixed;inset:0;margin:auto;padding:0;background:#14171c;color:#fff;border:1px solid #ffffff30;border-radius:14px;display:flex;flex-direction:column;width:min(96vw,1500px);height:94vh;height:94dvh;max-width:100vw;max-height:100dvh;overflow:hidden;box-shadow:0 8px 56px #0007}
+html body dialog.diagram-view::backdrop{background:#080e19ce}
+html body .diagram-view .diagram-actions{display:flex;gap:6px;align-items:center;justify-content:center;padding:8px;flex-wrap:wrap}
+html body .diagram-view button[type=button]{font:600 15px/1 system-ui;display:grid;place-items:center;height:44px;width:auto;min-width:44px;padding:0 12px;border-radius:9px;background:#343940;color:#fff;border:1px solid #ffffff25;cursor:pointer;box-shadow:none;margin:0}
+html body .diagram-view button[type=button]:last-child{background:#ffb321;color:#211708}
+html body .diagram-view button:disabled{opacity:.55}
+html body .diagram-view .diagram-pane{min-height:0;flex:1;display:flex;overflow:auto;overscroll-behavior:contain;align-items:flex-start}
+html body .diagram-view .diagram-pane>*{display:block;flex:none;margin:auto!important;max-width:none!important;max-height:none!important;object-fit:contain;background:white;border-radius:0;cursor:auto}
+html:has(dialog.diagram-view[open]){overflow:hidden}
+@media(max-width:650px),(max-height:480px){html body dialog.diagram-view[open]{width:100vw;height:100dvh;border:0;border-radius:0}html body .diagram-view .diagram-actions{padding:4px max(5px,env(safe-area-inset-right)) 4px 5px;gap:4px}}
+</style>
+<script>
+(()=>{
+ const selector='img.course-raster,figure>svg[role="img"]';
+ function label(el){return el.getAttribute('aria-label')||el.alt||'Схема'}
+ function enable(el){
+  if(el.hasAttribute('data-enlarge')||el.closest('a,button,dialog,label,[role=button]'))return;
+  el.dataset.enlarge='';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-haspopup','dialog');
+  el.setAttribute('aria-label','Увеличить · '+label(el));el.setAttribute('title','Увеличить изображение');
+ }
+ function prepare(node){if(node.nodeType!==1||node.closest('dialog'))return;if(node.matches(selector))enable(node);node.querySelectorAll(selector).forEach(enable)}
+ prepare(document.body);
+ new MutationObserver(list=>{for(const change of list)change.addedNodes.forEach(prepare)}).observe(document.body,{subtree:true,childList:true});
+ function view(el){
+  if(!window.HTMLDialogElement||document.querySelector('dialog.diagram-view'))return;
+  const d=document.createElement('dialog');d.className='diagram-view';d.setAttribute('aria-label',label(el));
+  d.innerHTML='<div class="diagram-actions"><button type="button" aria-label="Уменьшить">−</button><button type="button">Вписать</button><button type="button" aria-label="Увеличить">+</button><button type="button" autofocus>Закрыть</button></div><div class="diagram-pane"></div>';
+  const area=d.lastElementChild,copy=el.cloneNode(true),[less,reset,more,close]=d.querySelectorAll('button');
+  for(const attr of ['tabindex','role','data-enlarge','aria-haspopup','title','class','style','id','loading'])copy.removeAttribute(attr);
+  copy.setAttribute('aria-label',label(el).replace(/^Увеличить · /,''));copy.setAttribute('role','img');
+  const notify=open=>{if(parent!==window)parent.postMessage({type:'diagram-view',open},'*')};
+  area.append(copy);document.body.append(d);d.showModal();notify(true);
+  let factor=1;
+  function size(next){
+   const ratio=el.naturalWidth?el.naturalWidth/el.naturalHeight:el.viewBox?.baseVal.width/el.viewBox?.baseVal.height;
+   if(!ratio||!Number.isFinite(ratio))return;
+   const cx=(area.scrollLeft+area.clientWidth/2)/area.scrollWidth,cy=(area.scrollTop+area.clientHeight/2)/area.scrollHeight;
+   factor=Math.min(5,Math.max(1,next));const w=Math.min(area.clientWidth,area.clientHeight*ratio)*factor;
+   copy.style.setProperty('width',w+'px','important');copy.style.setProperty('height',w/ratio+'px','important');
+   area.scrollLeft=area.scrollWidth*cx-area.clientWidth/2;area.scrollTop=area.scrollHeight*cy-area.clientHeight/2;
+   less.disabled=factor===1;more.disabled=factor===5;
+  }
+  const fit=()=>size(1);
+  less.onclick=()=>size(factor/1.5);more.onclick=()=>size(factor*1.5);reset.onclick=fit;close.onclick=()=>d.close();
+  d.onclick=e=>{if(e.target===d||e.target===area)d.close()};
+  d.onclose=()=>{notify(false);window.removeEventListener('resize',fit);d.remove();if(el.isConnected)el.focus({preventScroll:true})};
+  window.addEventListener('resize',fit);copy.onload=fit;fit()
+ }
+ function trigger(e){const el=e.target.closest?.('[data-enlarge]');if(!el)return;e.preventDefault();view(el)}
+ document.addEventListener('click',trigger);
+ window.addEventListener('hashchange',()=>document.querySelector('dialog.diagram-view[open]')?.close());
+ document.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' '))trigger(e)})
+})();
+</script>

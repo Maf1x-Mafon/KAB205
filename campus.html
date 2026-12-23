@@ -1,0 +1,106 @@
+<style>
+.cdot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#91969e;box-shadow:0 0 0 2px #8884;margin-inline:5px;vertical-align:middle}
+.cdot[data-mode=online]{background:#23bd8a}.cdot[data-mode=dnd]{background:#e45147}.cdot[data-mode=away]{background:#efa91e}
+.c-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.c-tools>*{min-width:0;max-width:100%;width:auto!important;border-radius:12px!important}
+.c-history{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr))!important;gap:12px!important}
+.c-history>*{margin:0!important;padding:18px!important;border:1px solid #b5895044!important;border-radius:18px!important;background:linear-gradient(120deg,#df9b2410,transparent)!important;overflow-wrap:anywhere;min-width:0}
+.c-history>*:hover{border-color:#de9625!important}
+.c-history>[hidden]{display:none!important}
+.c-history .completed-lesson-info{display:grid;gap:7px}
+.c-history .lesson-view-button{justify-self:start}
+.c-award{font-size:13px!important;padding:6px 10px!important;margin:4px!important}
+#status-anchor{position:relative;display:inline-flex;flex:none;align-items:center;overflow:visible}
+#status-anchor #presence-toggle{display:grid!important;place-items:center;position:absolute;right:-7px;bottom:-7px;width:26px!important;height:26px!important;min-height:0!important;min-width:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:50%;padding:0!important;margin:0!important;z-index:3;cursor:pointer}
+#presence-toggle .cdot,#presence-list .cdot{position:relative;display:block;width:13px;height:13px;margin:0;flex:none;box-shadow:0 0 0 2.5px var(--rim,#fff)}
+html[data-theme=dark] :is(#presence-toggle,#presence-list){--rim:#1d2024}
+:is(#presence-toggle,#presence-list) .cdot:after{content:'';position:absolute;background:var(--rim,#fff);border-radius:12px}
+.cdot[data-mode=dnd]:after{inset:5px 2px}
+.cdot[data-mode=away]:after{inset:-1px 4px 4px -1px}
+.cdot[data-mode=invisible]:after{inset:3px}
+#presence-list{position:fixed;inset:auto;margin:0;padding:6px;width:min(226px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;border:1px solid #94806755;border-radius:16px;box-shadow:0 12px 40px #0003;background:var(--rim,#fff);color:#30271f;z-index:999999}
+html[data-theme=dark] #presence-list{color:#fff6e6}
+#presence-list button{display:flex!important;align-items:center;gap:13px;padding:10px 12px!important;margin:0!important;min-height:44px!important;width:100%!important;background:transparent!important;border:none!important;box-shadow:none!important;border-radius:10px!important;color:inherit!important;font:500 15px system-ui!important}
+#presence-list button:is(:hover,:focus-visible,[aria-pressed=true]){background:#f6ad2222!important}
+#presence-list button[aria-pressed=true]:after{content:'✓';margin-left:auto;color:#e59913}
+.c-exclusive[hidden]{display:none!important}</style>
+<script>
+(()=>{
+if(window.campus)return;
+const api=window.campus=async d=>{let r=await fetch('/account-ui/campus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw Error('Не удалось сохранить');return r.json()};
+const labels={online:'В сети',away:'Отошёл',dnd:'Не беспокоить',invisible:'Невидимый'};
+const link=document.querySelector('.admin-account .avatar-profile-link'),target=link?.querySelector('.account-avatar');
+const bar=document.createElement('button'), menu=document.createElement('div');
+bar.type='button';bar.id='presence-toggle';bar.innerHTML='<i class="cdot"></i>';
+menu.id='presence-list';menu.setAttribute('popover','auto');menu.setAttribute('role','group');menu.setAttribute('aria-label','Статус');
+bar.setAttribute('aria-controls',menu.id);bar.setAttribute('aria-expanded','false');
+if(link){
+ const wrap=document.createElement('span');wrap.id='status-anchor';link.before(wrap);wrap.append(link,bar);document.body.append(menu);
+ const position=()=>{const r=bar.getBoundingClientRect(),h=menu.offsetHeight;
+ menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,r.right-menu.offsetWidth+12))+'px';
+ menu.style.top=Math.max(8,Math.min(innerHeight-h-8,r.bottom+8))+'px'};
+ bar.onclick=()=>{menu.togglePopover();position()};
+ menu.ontoggle=()=>bar.setAttribute('aria-expanded',String(menu.matches(':popover-open')));
+ window.addEventListener('resize',position);
+ window.addEventListener('scroll',()=>{if(menu.matches(':popover-open'))position()},{passive:true});
+ for(const [mode,label] of Object.entries(labels)){
+  const option=document.createElement('button');option.type='button';option.dataset.mode=mode;
+  option.innerHTML='<i class="cdot" data-mode="'+mode+'"></i>'+label;
+  option.onclick=async()=>{menu.hidePopover();bar.focus();try{await refresh({mode})}catch{alert('Статус не сохранён')}};
+  menu.append(option)
+ }
+}
+let latest=0;
+async function refresh(d={}){
+ const id=++latest,s=await api(d);if(id!==latest)return;
+ bar.title=labels[s.mode]+' · Изменить статус';bar.setAttribute('aria-label',bar.title);
+ for(const opt of menu.children)opt.setAttribute('aria-pressed',String(opt.dataset.mode===s.mode));
+ document.querySelectorAll('.c-exclusive').forEach(el=>el.hidden=!s.teacher);bar.firstChild.dataset.mode=s.mode;window.campusDnd=s.mode==='dnd';
+ document.querySelectorAll('img[src^="/account-ui/avatar/"]').forEach(img=>{
+ let a=img.closest('.student-face,.student-avatar');if(!a||a===target)return;
+ let dot=a.nextElementSibling;if(!dot?.classList.contains('cdot')){dot=document.createElement('i');dot.className='cdot';a.after(dot)}
+ dot.dataset.mode=s.others[img.src.split('/').pop().split('?')[0]]||'offline';dot.title=labels[dot.dataset.mode]||'Не в сети'
+ })
+}
+const pulse=()=>{if(!document.hidden)refresh().catch(()=>{})};window.campusReady=Promise.race([refresh().catch(()=>{}),new Promise(done=>setTimeout(done,3500))]);setInterval(pulse,50000);document.addEventListener('visibilitychange',pulse);
+const head=[...document.querySelectorAll('h2')].find(h=>h.textContent.trim()==='Завершённые уроки');
+if(!head)return;
+const grid=head.parentElement.querySelector('.completed-lessons-grid,.timeline');if(!grid)return;
+grid.classList.add('c-history');
+const items=[...grid.children].filter(e=>e.matches('a,article'));
+const tools=document.createElement('div');tools.className='c-tools';tools.innerHTML='<input type="search" placeholder="Урок или студент" aria-label="Поиск по истории"><select aria-label="Дата"><option value="">Все даты</option></select><button type="button">Сначала новые</button><strong aria-live="polite"></strong><button type="button">Ещё 12</button>';
+grid.before(tools);
+const chart=document.createElement('div');
+chart.style.cssText='display:flex;align-items:end;gap:8px;overflow:auto;padding:10px 0';
+chart.setAttribute('aria-label','Количество завершений по датам в истории');
+tools.before(chart);
+const [query,day,order,count,more]=tools.children;
+const date=e=>e.textContent.match(/\d\d\.\d\d\.\d{2,4}/)?.[0]||'';
+for(let k of new Set(items.map(date).filter(Boolean)))day.add(new Option(k,k));
+const totals=new Map();
+for(const e of items){let k=date(e);if(k)totals.set(k,(totals.get(k)||0)+1)}
+const peak=Math.max(1,...totals.values());
+for(const [k,n] of [...totals].reverse()){
+ const btn=document.createElement('button');btn.type='button';
+ btn.style.cssText='display:grid;justify-items:center;gap:4px;background:transparent;color:inherit;padding:5px;min-width:72px;font-size:13px;border:1px solid #bd974842;border-radius:12px';
+ btn.title=k+' · завершений '+n;
+ const col=document.createElement('i');col.style.cssText='display:block;border-radius:5px;width:32px;background:linear-gradient(#ffc456,#e58b19);height:'+Math.max(5,64*n/peak)+'px';
+ btn.append(String(n),col,k.slice(0,5));chart.append(btn);
+ btn.onclick=()=>{day.value=day.value===k?'':k;day.onchange()};
+}
+let limit=12,asc=false;
+function paint(){for(const btn of chart.children){let on=!!day.value&&btn.title.startsWith(day.value);btn.style.borderColor=on?'#eb9516':'#bd974842';btn.setAttribute('aria-pressed',String(on))}let found=0;for(let e of items){let ok=(!day.value||date(e)===day.value)&&e.textContent.toLowerCase().includes(query.value.trim().toLowerCase());e.hidden=!ok||++found>limit;grid.append(e)}
+count.textContent='Показано '+Math.min(found,limit)+' из '+found;more.hidden=found<=limit;more.style.display=more.hidden?'none':''}
+order.onclick=()=>{items.reverse();asc=!asc;order.textContent=asc?'Сначала ранние':'Сначала новые';paint()};
+query.oninput=day.onchange=()=>{limit=12;paint()};more.onclick=()=>{limit+=12;paint()};paint();
+for(let img of head.parentElement.querySelectorAll('tr img.face-light')){
+ let cell=img.closest('td');if(!cell||cell.querySelector('.c-award'))continue;
+ let uid=img.src.split('/').pop().split('?')[0];if(!Number(uid))continue;
+ let panel=document.createElement('details');panel.innerHTML='<summary style="cursor:pointer">🏅 Наградить</summary>';cell.append(panel);
+ for(let [item,label] of [[8, "Бирюзовое худи"], [15, "Кроссовки «Лёд»"], [10, "Карго «Тайга»"], [9, "Золотая молния"], [16, "Кеды «Закат»"], [11, "Джоггеры «Неон»"], [17, "Кроссовки «Золото»"], [12, "Брюки «Северное сияние»"],[18,"Кроссовки «Золотая монограмма»"]]){
+ let b=document.createElement('button');b.type='button';b.className='c-award';b.textContent=label;if(item===18){b.classList.add('c-exclusive');b.hidden=true}panel.append(b);
+ b.onclick=async()=>{if(!confirm('Выдать «'+label+'» студенту '+cell.querySelector('.student-person')?.innerText+'?'))return;try{await api({award:uid,item});b.textContent='✓ '+label;b.disabled=true}catch{alert('Не удалось выдать награду')}}
+ }
+}
+})();
+</script>

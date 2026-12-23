@@ -1,0 +1,1290 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Основы Linux и настройка служб</title>
+<style>
+*{box-sizing:border-box}
+body.lab{display:grid;grid-template-columns:290px minmax(0,1fr);margin:0;line-height:1.55;--sheet:#fff;--line-lab:#ddcfbf;--tone:#963b22}
+html[data-theme=dark] body.lab{--sheet:#1c2022;--line-lab:#3e4444;--tone:#ffc45a;color:#eee8df!important;background:#121516!important}
+.lab>nav{position:sticky;top:0;height:100dvh;overflow:auto;min-width:0}
+.lab nav>a{display:block;text-decoration:none;padding:11px 9px;margin:3px 0;font-size:15px}
+.lab main{min-width:0;margin-inline:auto;max-width:1080px;overflow-wrap:anywhere}
+.lab main h1,.lab main h2{color:inherit;margin:0 0 .4em;line-height:1.18}
+.lab .lesson-page{padding:clamp(16px,3vw,32px);border:1px solid var(--line-lab);border-radius:18px;background:var(--sheet);color:inherit}
+.lab .lab-label{font-size:.77rem;letter-spacing:.075em;font-weight:700;color:var(--tone);margin:0 0 16px}
+.lab .intro{padding-right:112px}
+.lab #lab-goals[hidden]{display:none!important}
+.lab #lab-goals{margin:14px 0 18px;font-size:15px;line-height:1.55}
+.lab #lab-goals ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.lab #lab-goals li{display:flex;align-items:baseline;gap:10px;overflow-wrap:anywhere}
+.lab #lab-goals li>span{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:50%;border:1px solid var(--line-lab);font-size:12px;font-weight:650}
+.lab #lab-goals li[data-done=true]>span{background:#18784e;color:white;border-color:#18784e}
+.lab #lab-goals p{margin:10px 0 0;font-size:14px}
+.lab #lab-goals p:empty{display:none}
+.lab #result-check{margin:18px 0;padding:clamp(14px,2.4vw,24px);background:var(--sheet);border:1px solid var(--line-lab);border-radius:16px;scroll-margin-block:96px 28px}
+.lab #result-check h2{margin:0 0 8px;font-size:clamp(20px,2vw,24px)}
+.lab #result-check label{display:block;line-height:1.55;overflow-wrap:anywhere}
+.lab .response-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+html[data-theme] body.lab #result-answer{min-width:0;width:100%;flex:1 1 200px;color:inherit!important;background:#8888880c!important;border:1px solid var(--line-lab);border-radius:10px;min-height:44px;font:16px/1.5 Consolas,monospace;padding:10px 12px}
+html[data-theme] body.lab #result-check button{margin:0;min-height:44px;max-width:100%;padding:10px 18px;font:600 16px/1.4 system-ui;background:#f4ae29!important;color:#221703!important;border:0;border-radius:10px;cursor:pointer}
+.lab #result-feedback:not(:empty){display:block;font-weight:600;line-height:1.45;margin-top:10px}
+.lab #result-check[data-correct=true]{border-color:#309669}
+.lab #result-answer[aria-invalid=true]{border-color:#cf734a!important}
+@media(max-width:540px){.lab .response-row button{width:100%}}
+.lab .shell{background:#221328;color:#fff4fb;border:1px solid #62506a;border-radius:16px;overflow:hidden;font:15px/1.55 Consolas,monospace;margin:18px 0;box-shadow:0 10px 24px #10071b10}
+.lab .shell-head{padding:12px 16px;background:#372340;display:flex;align-items:center;gap:12px;font:600 14px/1.5 system-ui;color:#faf3ff}
+.lab .led{width:9px;height:9px;border-radius:100%;background:#ff935c;box-shadow:0 0 10px #ff935c66}
+.lab .online{background:#6ee5ad;box-shadow:0 0 10px #6ee5ad66}
+.lab .shell-head button{margin-left:auto;background:transparent;color:inherit;font-size:13px;border:1px solid #765981;padding:6px 12px}
+.lab .shell #log{height:clamp(150px,23dvh,280px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:inherit;background:none;padding:16px;border:0;margin:0;scrollbar-color:#776182 transparent}
+.lab #command{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #543958;padding:10px 14px}
+/* Use the terminal's own glyph run for the insertion point. */
+html[data-theme] body.lab #command input#entry,
+html[data-theme] body.lab #command .code-mirror{
+ font:400 16px/1.55 Consolas, "Liberation Mono", monospace!important;
+ font-variant-ligatures:none!important;letter-spacing:normal!important;text-indent:0!important;
+}
+@media screen and (forced-colors:none){
+ html[data-theme] body.lab #command input#entry.syntax-active:focus:not(.at-end){
+  -webkit-text-fill-color:currentColor!important;caret-color:currentColor!important
+ }
+ html[data-theme] body.lab #command input#entry.syntax-active:focus:not(.at-end)+.code-mirror{visibility:hidden!important}
+ html[data-theme] body.lab #command input#entry.syntax-active.at-end:focus:has(+.code-mirror:not([hidden])){caret-color:transparent!important}
+ html[data-theme] body.lab #command input#entry.syntax-active.at-end:focus+.code-mirror:not([hidden]):after{
+  content:"";display:inline-block;width:2px;height:1.04em;margin-left:2px;
+  background:#fff;vertical-align:-.16em
+ }
+}
+@media screen and (forced-colors:none) and (prefers-reduced-motion:no-preference){
+ html[data-theme] body.lab #command input#entry.syntax-active.at-end:focus+.code-mirror:not([hidden]):after{animation:lab-insert 1.1s steps(2,jump-none) infinite}
+}
+@keyframes lab-insert{from{opacity:1}to{opacity:0}}
+.lab #command label{color:#7eeec4;display:block;font:inherit}
+.lab #command input{flex:1;min-width:min(100%,110px);font:inherit;font-size:16px;padding:8px 4px;color:#fff!important;background:transparent!important;border:none!important;outline-offset:2px;box-shadow:none}
+.lab #command button{padding:9px 16px;background:#ffbc53;color:#271729}
+.lab .toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.lab .toolbar button{font-weight:bold;max-width:100%;white-space:normal}
+.lab details{margin-top:16px}.lab summary{font-weight:bold;cursor:pointer}
+.lab .fine{font-size:.88rem;opacity:.85}
+.lab #report{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace}
+@media(max-width:767px){body.lab{display:block!important}.lab main{padding:78px 12px 104px!important}.lab .intro{padding:0}.lab .shell-head{font-size:12px}}
+
+.lab main{width:100%;min-width:0}
+.lab article[hidden],.lab [hidden]{display:none!important}
+.lab .lesson-page p{line-height:1.65;margin:.75em 0;max-width:76ch}
+.lab .goal{padding:10px 15px;border-left:3px solid #e6a333;background:#ebad3012;border-radius:0 10px 10px 0}
+.lab .briefing{margin:24px auto 10px;overflow:hidden;border:1px solid var(--line-lab);border-radius:16px;background:#101824;max-width:820px}
+.lab .briefing video{width:100%!important;max-height:none!important;margin:0!important;display:block;aspect-ratio:16/9;height:auto;border:0!important;border-radius:0!important}
+html[data-theme] body.lab .briefing figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#f4f4ed!important;font-size:15px;line-height:1.35;padding:12px 16px}
+html[data-theme] body.lab .briefing figcaption *{color:inherit!important}
+.lab .briefing figcaption span{font-variant-numeric:tabular-nums}
+.lab .transcript{max-width:820px;margin:6px auto 22px}
+.lab .transcript summary{cursor:pointer;color:var(--tone);font-weight:600;min-height:44px;padding:8px 0}
+.lab .concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:12px}
+.lab .concepts section,.lab .worked,.lab .selftest{padding:clamp(14px,2vw,22px);border:1px solid var(--line-lab);border-radius:14px;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.lab .lesson-page .concepts p{margin:6px 0 0;font-size:16px}
+.lab .concepts h3{margin:0;color:var(--tone);font-size:19px}
+.lab .lesson-page .worked,.lab .lesson-page .selftest{margin:20px 0 12px}
+.lab .lesson-page .worked h2,.lab .mission h2{font-size:clamp(21px,2vw,27px);margin-bottom:14px}
+html[data-theme] body.lab .worked code{white-space:pre-wrap;display:block;background:#101824!important;color:#aff2ce!important;padding:14px;border-radius:10px;font:16px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+.lab :is(.op-quiz,.selftest) button:disabled,.lab #verify-result:disabled{cursor:default!important;opacity:.73}
+html[data-theme] body.lab :is(.op-quiz,.selftest) button[aria-pressed=true]:disabled{border-color:#309669!important;background:#26986517!important;opacity:1}
+.lab .selftest legend{padding-inline:6px;font-weight:700;color:var(--tone)}
+.lab .selftest button{width:100%;margin:4px 0;min-height:44px;padding:10px 14px;text-align:left;white-space:normal;overflow-wrap:anywhere;color:inherit!important;background:transparent!important;border:1px solid var(--line-lab)!important;box-shadow:none!important;border-radius:10px;font:500 16px/1.45 system-ui}
+.lab .selftest button:hover,.lab .selftest button[aria-pressed=true]{border-color:#eaa12a!important;background:#ffb33a20!important}
+.lab .selftest output{display:block;margin-top:12px;line-height:1.55}
+
+.lab .selftest output[data-ok=false]:before{content:'Попробуйте ещё раз. ';font-weight:bold}
+.lab .reading{display:block;font-size:14px;line-height:1.5}
+.lab .reading a{color:var(--tone);overflow-wrap:anywhere}
+.lab .mission{padding-top:22px;border-top:1px solid var(--line-lab);margin-top:24px}
+.lab .shell .shell-head{flex-wrap:wrap}
+.lab .shell .shell-head button{font:600 14px/1.3 system-ui;min-height:38px;white-space:normal;max-width:100%;margin:0}
+.lab .shell #log{color:#f5e9f9!important;line-height:1.55;font:15px/1.55 Consolas,monospace!important;white-space:pre-wrap!important}
+.lab .shell #log.has-help{height:clamp(220px,40dvh,410px)}
+.lab .toolbar{flex-wrap:wrap}
+@media(max-width:600px){
+ html[data-theme] body.lab main .lesson-page{padding:14px!important}
+ .lab .lesson-page .concepts p,.lab .lesson-page p{font-size:16px}
+ .lab .briefing{margin-inline:0;border-radius:12px}
+ .lab .shell .shell-head{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;padding:10px}
+ .lab .shell .shell-head .led{display:none}
+ .lab .shell .shell-head button{min-height:44px;padding:6px}
+ .lab .shell .shell-head #help{grid-column:1}
+ .lab .shell #command{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:9px}
+ .lab .shell #command input{width:100%;min-width:0;border:1px solid #88738e!important;border-radius:6px;padding-inline:8px;min-height:44px}
+ .lab .shell #command label{grid-column:1/-1;overflow-wrap:anywhere}
+ .lab .shell #command button{min-height:44px}
+ .lab .toolbar button{min-height:46px;width:100%}
+}
+
+</style><style>
+.lab .voice-info{display:block;color:inherit;opacity:.78;font-size:.81rem;line-height:1.55;padding:8px 0;overflow-wrap:anywhere}
+.lab :is(.lesson-page, .briefing, #result-check, .selftest, .shell, input#entry){scroll-margin-block:94px 26px}
+.lab .briefing video::cue{background-color:rgba(10,16,24,.92);color:white}
+/* OP.01 uses the shared lesson rail, progress markers and mobile drawer. */
+.lab .subject-line{margin:0 0 10px;padding:12px 16px;border:1px solid #d59a4044;border-radius:12px;background:#ffb9301c;line-height:1.55;font-size:15px}
+.lab .subject-line strong{color:var(--tone)}
+html[data-theme] body.lab nav .work-profile #lab-download{display:block;width:100%;margin-top:12px;padding:10px 12px;min-height:44px;border-radius:10px;border:0;background:#c55137!important;color:white!important;font:600 14px/1.35 system-ui;cursor:pointer}
+html[data-theme] body.lab nav .work-profile #lab-download:disabled{opacity:.55;cursor:default}
+.lab nav .work-profile{font-size:15px;line-height:1.48;overflow-wrap:anywhere}
+.lab .work-profile small{display:block;font-size:.88em;margin-top:6px;opacity:.85}
+html[data-theme] body.lab main .lesson-page{padding:clamp(22px,3.8vw,48px)}
+html[data-theme] body.lab .lesson-page p{max-width:none;line-height:1.6}
+html[data-theme] body.lab .lesson-page h1{font-size:clamp(29px,3.2vw,40px);margin:0 0 20px;line-height:1.18}
+html[data-theme] body.lab .lesson-page .lab-label{font-size:15px;letter-spacing:normal;font-weight:500;line-height:1.5;margin:0 0 12px;color:var(--tone)}
+.lab .lesson-page .goal{padding:0;background:none;border:0;font-weight:600;margin:0 0 1em}
+.lab nav .portal-marked-entry[data-saved] .portal-lesson-title:after{content:attr(data-saved);display:block;font-size:12px;font-weight:400;margin:2px 0 0;opacity:.82}
+.lab .recap{border-top:1px solid var(--line-lab);padding-top:18px;margin:24px 0}
+.lab .recap h2{font-size:23px}
+.lab .recap p{margin:6px 0}
+.lab .copy-source{position:relative}
+.lab .copy-source .suggest-bar{margin:0 0 6px}
+.lab #trial{border-radius:18px;border:1px solid var(--line-lab);background:var(--sheet);margin:0 0 18px;padding:clamp(16px,2.1vw,28px);min-width:0}
+.lab #trial h2{font-size:clamp(22px,2vw,30px);margin:0 0 8px}
+.lab #trial p{margin:0 0 14px;font-size:15px;line-height:1.5}
+.lab #trial label[for=trial-source]{display:block;font-size:15px;font-weight:bold;margin-bottom:8px}
+html[data-theme] body.lab #trial textarea#trial-source{
+ display:block;width:100%;max-width:100%;min-height:84px;max-height:44dvh;margin:0 0 12px;border:1px solid var(--line-lab);border-radius:10px;
+ background:#131e30!important;color:#ccf2e7!important;padding:12px 15px;line-height:1.5!important;
+ resize:vertical;font:16px/1.5 Consolas,monospace!important;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+.lab .trial-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lab .trial-actions button{min-height:44px;padding:10px 16px;border-radius:10px;white-space:normal;flex-shrink:0;font-weight:650;font-size:15px}
+html[data-theme] body.lab #trial .trial-actions #run-copy{background:#f4ae29!important;color:#211809!important;border:1px solid #e3a32f!important}
+html[data-theme] body.lab #trial .trial-actions #reset{background:transparent!important;color:var(--tone)!important;border:1px solid var(--line-lab)!important}
+.lab #trial #run-copy:disabled{opacity:.52}
+.lab #trial .shell{margin-bottom:0}
+.lab #trial .shell-head{display:flex;align-items:center;flex-wrap:wrap}
+.lab #trial .shell-head button{margin-left:auto}
+.lab #trial output{font-size:14px;min-width:0;line-height:1.4;color:var(--tone)}
+.lab #trial output[data-error=true]{color:#ce4d33}
+html[data-theme=dark] .lab #trial output[data-error=true]{color:#ff9977}
+.lab .trial-actions,#trial .shell{scroll-margin-block:94px 24px}
+@media(min-width:768px){html[data-theme] body.lab main{max-width:1080px;padding-inline:clamp(24px,4vw,48px)!important}}
+@media(max-width:600px){
+ .lab .subject-line{font-size:13px;padding:10px 12px}
+ .lab #trial{padding:12px}
+ .lab #trial .trial-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .lab #trial .trial-actions button{padding:8px 5px;line-height:1.3;min-width:0;height:100%}
+ .lab #trial output{grid-column:1/-1}
+ .lab #trial .shell-head{gap:4px;padding:9px}
+ .lab #trial .shell-head button{padding:6px 9px}
+}
+
+/* Short optional lessons are independent of the graded terminal steps. */
+body.lab[data-supplement] main>:not(.subject-line,#op-supplement){display:none!important}
+html[data-theme] body.lab nav a.op-extra-link{display:grid!important;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px!important;margin:4px 0!important;line-height:1.35;font-size:14px;border:1px solid transparent;border-radius:12px;min-height:44px}
+html[data-theme] body.lab nav a.op-extra-link[hidden]{display:none!important}
+.lab .op-extra-link svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.lab .op-extra-link small{display:block;color:inherit;font-weight:400;font-size:12px;opacity:.8;margin-top:3px}
+html[data-theme] body.lab nav a.op-extra-link[aria-current=page]{color:#ffcb78!important;background:#3d2c20!important;border-color:#ffc56561}
+.lab .op-extra-link[aria-disabled=true]{opacity:.64;cursor:not-allowed}
+.lab .op-extra-link[aria-disabled=false]:hover{border-color:#e4ac54!important}
+.lab #op-supplement{background:var(--sheet);border:1px solid var(--line-lab);padding:clamp(16px,3vw,44px);border-radius:18px;line-height:1.6;overflow-wrap:anywhere;min-width:0}
+.lab #op-supplement h1{font-size:clamp(27px,3.2vw,40px);margin:8px 0 16px}
+.lab #op-supplement h2{font-size:clamp(20px,2vw,25px);line-height:1.25;margin:0 0 16px}
+.lab #op-supplement p{margin:0 0 15px}
+.lab .op-kicker{font-size:14px;color:var(--tone)}
+.lab .op-demo{margin:24px 0;padding:clamp(12px,2.2vw,24px);border-radius:14px;background:#8698ae0e;border:1px solid var(--line-lab)}
+.lab .op-tabs,.lab .op-actions{display:flex;flex-wrap:wrap;gap:8px}
+html[data-theme] body.lab #op-supplement button{display:block;max-width:100%;min-width:0;min-height:44px;padding:10px 16px;cursor:pointer;border-radius:10px;white-space:normal!important;overflow-wrap:anywhere;font:600 16px/1.35 system-ui;color:inherit!important;background:var(--sheet)!important;border:1px solid var(--line-lab);margin:0}
+html[data-theme] body.lab #op-supplement button:hover{border-color:#d99422}
+html[data-theme] body.lab #op-supplement .op-tabs button{font-size:15px;flex:1 1 auto;padding:10px 12px}
+html[data-theme] body.lab #op-supplement :is(.op-tabs [aria-pressed=true],.op-forward){background:#f4ae29!important;color:#221703!important;border-color:#d99422}
+html[data-theme] body.lab #op-supplement pre{display:block;font:16px/1.6 Consolas,monospace!important;background:#101b2c!important;color:#aff2ce!important;padding:16px;border:0;border-radius:12px;white-space:pre-wrap!important;overflow-wrap:anywhere;max-width:100%;margin:16px 0}
+.lab #op-supplement .op-demo p{margin:0}
+.lab #op-supplement .op-tip{padding:10px 16px;border-left:3px solid #e6a333;background:#ebad3012;margin:16px 0 28px}
+.lab .op-quiz{border-top:1px solid var(--line-lab);padding:20px 0 8px;display:grid;gap:10px;min-width:0}
+.lab #op-supplement .op-quiz p{margin:0 0 4px;font-weight:600}
+.lab #op-supplement .op-quiz button{width:100%;text-align:left}
+html[data-theme] body.lab #op-supplement button[data-result=right]{background:#26986517!important;border-color:#309669}
+html[data-theme] body.lab #op-supplement button[data-result=wrong]{background:#d96e4a12!important;border-color:#ca6244}
+.lab .op-quiz output{display:block;font-size:16px;line-height:1.45}
+.lab .op-quiz output:empty{display:none}
+.lab .op-actions{justify-content:space-between;margin-top:16px;padding-top:20px;border-top:1px solid var(--line-lab)}
+.lab .op-actions button{flex:1 1 200px}
+@media(max-width:600px){
+ html[data-theme] body.lab #op-supplement pre{font-size:14px!important;padding:12px}
+ .lab #op-supplement{padding:15px}
+ .lab #op-supplement .op-tabs{display:grid;grid-template-columns:1fr}
+ .lab .op-actions{flex-direction:column-reverse}
+ .lab .op-actions button{flex:0 1 auto}
+}
+
+@media(max-width:767px){
+ html[data-theme=light] body.lab.has-lesson-drawer nav.lesson-drawer-panel a.op-extra-link:not([aria-current]){color:#362a1b!important;opacity:1!important}
+ html[data-theme=light] body.lab.has-lesson-drawer nav.lesson-drawer-panel a.op-extra-link:not([aria-current]):hover{background:#ffedc9!important}
+ html[data-theme=light] body.lab.has-lesson-drawer nav.lesson-drawer-panel a.op-extra-link[aria-disabled=true]{color:#695a48!important}
+ html[data-theme=light] body.lab.has-lesson-drawer nav.lesson-drawer-panel a.op-extra-link small{opacity:1}
+}
+
+.lab main .op-reading{margin:clamp(24px,3vw,34px) 0;max-width:76ch;line-height:1.65;overflow-wrap:anywhere;min-width:0}
+.lab main .op-reading h2,.lab main .op-faq h2{color:inherit;font-size:clamp(20px,2.1vw,26px);line-height:1.26;margin:0 0 .65em}
+.lab main .op-reading h3{margin:1.28em 0 .45em;font-size:clamp(18px,1.65vw,21px);line-height:1.3;color:var(--tone)}
+.lab main .op-reading :is(ul,ol){padding-inline-start:1.45em;margin:.7em 0 1.1em}
+.lab main .op-reading li+li{margin-top:.65em}
+.lab main .op-reading li::marker{font-weight:bold;color:var(--tone)}
+html[data-theme] body.lab main :is(.op-reading,.op-faq,.op-checkpoint) code{display:inline!important;background:#9098a618!important;color:inherit!important;font:.94em/1.53 Consolas,monospace!important;padding:.08em .22em!important;white-space:normal!important;overflow-wrap:anywhere;border-radius:.28em}
+html[data-theme] body.lab main .op-reading pre{min-width:0;max-width:100%;margin:1em 0;padding:clamp(11px,2vw,18px);border:0;border-radius:12px;background:#101b2c!important;color:#aff2ce!important;font:clamp(14px,1.23vw,16px)/1.6 Consolas,monospace!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;box-sizing:border-box}
+.lab main .op-faq{margin:24px 0}
+.lab main .op-faq details{border-top:1px solid var(--line-lab);margin:0;padding:0}
+.lab main .op-faq details:last-child{border-bottom:1px solid var(--line-lab)}
+.lab main .op-faq summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;line-height:1.44;padding:11px 0;list-style:none;font-size:1rem;font-weight:600;cursor:pointer}
+.lab main .op-faq summary::-webkit-details-marker{display:none}
+.lab main .op-faq summary::after{content:"+";flex:none;color:var(--tone);font-size:1.42rem;line-height:1}
+.lab main .op-faq details[open] summary::after{content:"−"}
+.lab main .op-faq details[open] summary{color:var(--tone)}
+.lab main .op-faq summary:focus-visible{outline:2px solid var(--tone);outline-offset:3px}
+.lab main .op-faq details p{line-height:1.65;margin:0 0 16px;max-width:74ch}
+.lab main .mission .op-checkpoint{border-top:1px solid var(--line-lab);margin:14px 0 0;padding:12px 0 0;line-height:1.58}
+.lab main .op-checkpoint p{margin:0}
+@media(max-width:540px){.lab main .op-reading{font-size:16px}.lab main .op-faq summary{font-size:16px;gap:10px}.lab main .op-reading :is(ol,ul){padding-inline-start:1.15em}}
+</style></head>
+<body class="lab"><nav aria-label="Оглавление"><strong>Основы Linux</strong><div class="work-profile"><strong id="lab-person"></strong><small>Ubuntu 26.04 · 60 мин практики<br>15 мин теории</small><button type="button" id="lab-download" disabled>Скачать работу</button></div><h2>Знакомство с Linux</h2></nav>
+<main>
+<div class="subject-line"><strong>ОП.01</strong> · Операционные системы, среды и архитектура операционных средств</div>
+<template id="op-notes-0"><section class="op-reading"><h2>Как прочитать команду до запуска</h2>
+<p>Представьте, что одногруппник попросил проверить, есть ли в его папке <code>drafts</code> скрытый план. Он прислал вам одну строку из обычного терминала Linux.</p>
+<pre>$ ls -a /home/ira/drafts
+.  ..  .plan  text.txt</pre>
+<ol><li><strong>Что сделать?</strong> <code>ls</code> выводит имена. Знак <code>$</code> уже напечатала оболочка. Он показывает, что она готова принять команду.</li>
+<li><strong>Как показать?</strong> Ключ <code>-a</code> просит включить в список имена, которые начинаются с точки. В примере это важно для файла <code>.plan</code>.</li>
+<li><strong>Где искать?</strong> Путь <code>/home/ira/drafts</code> указывает каталог. Без пути команда заглянула бы туда, где вы сейчас находитесь.</li></ol>
+<h3>Что изменится, если убрать часть команды</h3>
+<p>Уберите мысленно <code>-a</code>. В списке останется <code>text.txt</code>. План по-прежнему лежит в той же папке. Теперь верните ключ и уберите путь. Если оболочка открыта в <code>/home/ira</code>, вы увидите имя самой папки <code>drafts</code>. Её содержимое автоматически в список не попадёт.</p>
+<p>Сравните три вкладки выше. Найдите ту, где меняется только набор видимых имён, и ту, где меняется каталог для просмотра. В тренажёре можно повторить сравнение двух путей с помощью <code>ls</code> и <code>ls /tmp</code>. Ключ <code>-a</code> разбираем только в примере.</p></section>
+<section class="op-faq"><h2>Частые вопросы</h2><details><summary>Точка в .plan означает текущий каталог?</summary><p>Самостоятельная точка <code>.</code> указывает на текущий каталог. В имени <code>.plan</code> точка входит в название файла. Имена <code>plan</code> и <code>.plan</code> разные.</p></details>
+<details><summary>Почему ls/tmp и ls /tmp дают разный результат?</summary><p>Пробел отделяет команду от аргумента. Слитную запись оболочка воспринимает как одно имя. Перед путём поставьте обычный пробел, а внутри пути оставьте косые черты.</p></details>
+</section>
+</template>
+<template id="op-notes-1"><section class="op-reading"><h2>Как выбрать нужную тройку прав</h2>
+<p>Пусть преподаватель открыл студентам папку с образцами и поручил группе <code>editors</code> править список тем. Рассмотрим обычные права Linux, без дополнительных правил доступа. В папку все трое могут зайти.</p>
+<pre>-rw-rw-r-- 1 olga editors 240 дек 12 10:30 topics.txt</pre>
+<p>Слева записаны тип файла и права. Следующее число — количество жёстких ссылок на файл, его можно пропустить. Дальше идут владелец <code>olga</code> и группа файла <code>editors</code>. Чтобы определить доступ конкретного человека, последовательно проверьте три условия.</p>
+<ol><li>Пользователь владеет файлом? Для Ольги подходят первые три символа после дефиса. Она может читать файл и писать в него.</li>
+<li>Владелец другой, но пользователь входит в группу файла? Никита входит в <code>editors</code>. Во второй тройке у него есть <code>rw-</code>, поэтому он тоже может вносить изменения.</li>
+<li>Оба условия не подошли? Для Лены остаётся последняя тройка <code>r--</code>. Лену можно попросить прочитать список, сохранить в нём свои правки она не сможет.</li></ol>
+<h3>Если права изменились</h3><p>Представьте, что у группы убрали <code>w</code>. Что изменилось для каждого? Никита потерял возможность записывать текст в файл. Для Ольги и Лены всё осталось как раньше. При такой проверке система использует первую подходящую тройку. Права из разных троек не складываются.</p></section>
+<section class="op-faq"><h2>Частые вопросы</h2><details><summary>Почему папка открывается, а документ в ней нельзя изменить?</summary><p>У каталога и у каждого файла свои права. Для каталога <code>x</code> позволяет проходить по пути, <code>r</code> позволяет получить список имён. Право записывать новые данные в уже существующий файл ищут у самого файла.</p></details>
+<details><summary>Как связать группу файла с выводом id?</summary><p>В примере <code>ls -l</code> группа указана после владельца. Сравните её имя со списком <code>groups</code> нужного пользователя. Длинный формат <code>ls -l</code> изучаем по образцу, в тренажёре доступна проверка пользователя через <code>id</code>.</p></details>
+</section>
+</template>
+<template id="op-notes-2"><section class="op-reading"><h2>Чьи права получит программа</h2>
+<p>Студент может создавать конспекты у себя в домашней папке. Когда он устанавливает программу для всей аудитории, установщик меняет общие каталоги и сведения о пакетах. Эти изменения затронут и тех, кто войдёт на компьютер позже. Поэтому система проверяет, разрешено ли пользователю выполнить такое действие.</p>
+<h3>Как прочитать пример с whoami</h3>
+<ol><li>Сначала посмотрите на имя слева от <code>@</code>. В примере обычная оболочка запущена для <code>student</code>.</li>
+<li>В строке <code>sudo whoami</code> слово после <code>sudo</code> обозначает программу, для которой запрошены другие права. Если правило разрешает запуск от имени <code>root</code>, эта программа напечатает <code>root</code>.</li>
+<li>После её завершения вы вернётесь в исходную оболочку. Следующая обычная команда выполняется от имени студента. Убедитесь в этом на третьей вкладке.</li></ol>
+<p>Похожая ситуация встречается с файлами. Если программа с правами администратора создаёт новый файл, владельцем обычно становится администратор. Даже в своей папке студенту может не хватить прав для редактирования этого файла. Поэтому для просмотра содержимого собственной папки повышать права незачем.</p>
+<h3>Когда появляется сообщение об отказе</h3><p>Сначала определите, с каким объектом вы работаете. Опечатка в пути может привести к чужой папке. Посмотрите, кто запустил программу и кому принадлежит объект. Если доступ нужен для занятия, уточните у преподавателя, какая учебная запись для этого предусмотрена.</p></section>
+<section class="op-faq"><h2>Частые вопросы</h2><details><summary>Зачем sudo может запросить пароль, если сеанс уже открыт?</summary><p>На обычной Ubuntu при вызове <code>sudo</code> система может отдельно попросить подтвердить личность. Как правило, нужен пароль текущего пользователя. Само разрешение выполнить команду задаётся правилами администратора.</p></details>
+<details><summary>Почему после sudo следующая команда опять выводит student?</summary><p>Повышенные права получила одна запущенная программа. Некоторое время система может помнить подтверждение личности. Даже в этом случае для нового административного действия из обычной оболочки потребуется отдельный запрос прав.</p></details>
+</section>
+</template>
+<template id="op-notes-3"><section class="op-reading"><h2>Что случилось с сайтом после перезагрузки</h2>
+<p>Вчера лаборант установил веб-сервер и запустил его вручную. Страница открылась. Утром компьютер перезагрузили, и страница пропала. Установка оставила файлы программы на диске. Процесс вчерашнего сеанса завершился при выключении. Чтобы обслуживать запросы сегодня, нужен новый процесс.</p>
+<h3>Какие два вопроса задать системе</h3>
+<p>Верхние вкладки показывают три возможных сочетания. Есть и четвёртое. В настоящем Linux для этого примера вывод мог бы выглядеть так.</p>
+<pre>$ systemctl is-active nginx
+active
+$ systemctl is-enabled nginx
+enabled</pre>
+<ul><li><code>active</code> говорит о текущем состоянии службы. В примере веб-сервер сейчас запущен. При каждом новом запуске процесс может получить другой числовой идентификатор, PID.</li>
+<li><code>enabled</code> говорит о том, что для этой службы настроен запуск при загрузке. Даже при такой настройке запуск может завершиться ошибкой, например из-за неверной записи в конфигурации.</li></ul>
+<h3>Как проверить предположение</h3><p>Откройте вкладку «Работает». Какой ответ объясняет, почему вчера сайт открывался, а после перезагрузки мог пропасть? Сопоставьте его с вкладкой «Автозапуск». В этом состоянии имеет смысл выяснить, почему служба сейчас остановлена. Повторная установка без проверки состояния может оставить причину без изменений.</p>
+<p>Здесь <code>nginx</code> служит примером. В тренажёре для SSH вы увидите оба признака в одном отчёте. Настройку запуска ищите в скобках рядом с <code>Loaded</code>, текущее состояние — в строке <code>Active</code>.</p></section>
+<section class="op-faq"><h2>Частые вопросы</h2><details><summary>Почему у одной службы бывает несколько процессов?</summary><p>Служба может запускать несколько рабочих процессов. Например, один принимает запросы, а другие обрабатывают их. Команда управления обращается к службе по имени, даже когда номера её процессов меняются.</p></details>
+<details><summary>Если служба активна, почему страница всё равно может не открыться?</summary><p>Статус относится к самой службе на сервере. Запросу ещё нужно дойти до нужной машины и порта. Дальше вы научитесь различать адрес компьютера, маршрут и службу, которая ждёт соединения.</p></details>
+</section>
+</template>
+<template id="op-notes-4"><section class="op-reading"><h2>Где остановилось подключение</h2>
+<p>Вы открыли сайт учебного сервера, но войти на этот же сервер через SSH не получилось. Разберите попытку по этапам. На каждом этапе полезно знать, что уже удалось проверить и какой вопрос пока остаётся открытым.</p>
+<ol><li><strong>Имя.</strong> Клиент запросил адрес для <code>lab.example</code>. Если он получил ответ DNS, у него есть адрес назначения. Работает ли на этой машине SSH, пока неизвестно.</li>
+<li><strong>Путь.</strong> По адресу назначения компьютер ищет подходящую строку в таблице маршрутов. Соседу по своей подсети можно отправить пакет напрямую. Для другой сети может понадобиться шлюз.</li>
+<li><strong>Служба.</strong> Клиент обращается по адресу и номеру порта. Для нашего примера веб-страницу обслуживает HTTPS на порту 443, а удалённый терминал — SSH на порту 22. Одна из служб может работать, пока вторая остановлена.</li>
+<li><strong>Учётная запись.</strong> Даже если сервер ответил, он ещё должен проверить, кто запрашивает доступ и разрешён ли этому пользователю вход.</li></ol>
+<h3>Как понимать сообщения клиента</h3>
+<p>Сообщение <code>Could not resolve hostname</code> указывает на трудность с получением адреса по имени. Проверьте написание имени. Если при проверке учётной записи клиент SSH уже получил <code>Permission denied</code>, он дошёл до этапа входа. На этом этапе стоит сверить имя пользователя и разрешённый способ входа.</p>
+<p>Все сообщения здесь приведены для чтения. Тренажёр воспроизводит настройку службы внутри учебной машины. Для практики не требуется подключаться к внешнему серверу.</p></section>
+<section class="op-faq"><h2>Частые вопросы</h2><details><summary>Что значит запись 22/TCP?</summary><p>Число обозначает порт, а TCP — протокол передачи данных. Клиенту и серверу нужно использовать один и тот же протокол и согласованный порт. На другом компьютере тот же номер порта можно использовать независимо.</p></details>
+<details><summary>Чем адрес шлюза отличается от адреса сервера?</summary><p>Шлюз принимает пакет для дальнейшей пересылки. Адрес сервера указывает, кому пакет предназначен в итоге. Поэтому в таблице маршрутов можно увидеть адрес шлюза, даже если имя нужного сервера там ни разу не встречается.</p></details>
+</section>
+</template>
+<section id="op-supplement" hidden></section>
+<section id="trial" hidden aria-labelledby="trial-name">
+<h2 id="trial-name"></h2>
+<p>Можно менять команды и запускать их в тренажёре. Работа студента останется без изменений.</p>
+<label for="trial-source">Копия команд студента</label>
+<div class="copy-source"><textarea data-code-language="shell" autocomplete="off" autocapitalize="off" spellcheck="false" id="trial-source" rows="3" maxlength="16100" placeholder="По одной команде в строке"></textarea></div>
+<div class="trial-actions"><button type="button" id="run-copy">▶ Запустить копию</button><output id="trial-note" aria-live="polite"></output></div>
+</section>
+<p class="lab-label" id="step"></p>
+<article class="lesson-page" id="lesson-0" hidden><h1>Linux и дистрибутивы</h1>
+<p class="goal">Выберите систему для учебного компьютера и узнайте, что показывает терминал.</p><p>На компьютере в аудитории вы открываете браузер и файловый менеджер. На сервере те же задачи часто решают из терминала. В обоих случаях <b>ядро</b> распределяет процессорное время и память, работает с драйверами. <b>Дистрибутив</b> объединяет ядро, программы и инструменты обновления. <b>Оболочка</b> разбирает ваши команды. Терминал показывает приглашение и вывод оболочки.</p>
+<figure class="briefing"><video playsinline controls preload="none" aria-label="Как выбрать дистрибутив" poster="__LAB_POSTER_1__" src="__LAB_MOVIE_1__"></video>
+<figcaption><b>Как выбрать дистрибутив</b><span>__DURATION_1__</span></figcaption></figure>
+<details class="transcript"><summary>Текст ролика</summary><p><b>Ядро и система</b><br>Представьте, что вы включили компьютер. Экран загорелся, но вместо рабочего стола вы видите только терминал. Как понять, какая система перед вами? Начнём с ядра. В Linux именно ядро распределяет память и управляет устройствами. Добавьте к нему программы и средства обновления. Получится дистрибутив.</p><p><b>Общее происхождение</b><br>Сравним два дистрибутива. Ubuntu основана на Debian. Здесь программы обычно устанавливают с помощью APT из пакетов формата DEB. А в Fedora используют пакеты RPM и менеджер DNF. Вот почему перед установкой стоит уточнить, для какой системы написана инструкция.</p><p><b>Сервер или рабочий стол</b><br>Какую версию выбрать для аудитории? Если нужны браузер, редактор и привычные окна, удобно работать с Ubuntu Desktop. Для файлового сервера хватит и командной строки. В таком случае подойдёт Ubuntu Server. Многие команды в обеих версиях совпадают.</p><p><b>Как проверить догадку</b><br>Вернёмся к нашему терминалу. Команда в первой строке покажет сведения о системе. Найдите поле ID. Видите слово ubuntu? Теперь мы знаем, какие инструкции искать. А в тренажёре выясним ещё две вещи. Кто вошёл в систему и в какой папке мы находимся?</p><small class="voice-info">Синтез речи · Silero Models v5_6_ru, Eugene (CC BY-NC). Обработка тембра · OpenVoice. Текст и монтаж · ОП.01.</small></details>
+<div class="concepts"><section><h3>Ubuntu</h3><p>Основана на Debian. Пакеты DEB, управление через APT. Для аудитории удобна Desktop, для сервера без графической среды подходит Server.</p></section><section><h3>Fedora</h3><p>Семейство RPM. Для установки из репозиториев обычно используют DNF. Команду установки из инструкции для Fedora нельзя механически переносить в Ubuntu.</p></section><section><h3>Выбор версии</h3><p>Учитывайте срок поддержки и программы, нужные для занятия. LTS обозначает длительную поддержку выпуска.</p></section></div>
+<section class="worked"><h2>Как прочитать приглашение</h2><code>root@lab:~#</code><p>До знака @ стоит имя пользователя, после него — имя учебной машины. Тильда в приглашении означает домашний каталог. В командах тренажёра указывайте путь без этого сокращения. В нашей оболочке решётка указывает на администратора. Саму строку приглашения копировать не нужно.</p></section>
+<section class="op-reading"><h2>Как разобраться на незнакомом компьютере</h2><p>Вам поручили подготовить компьютер к занятию. В методичке есть две инструкции по установке одной программы. Одна для Fedora, другая для Ubuntu. По виду рабочего стола выбрать трудно. В разных системах можно установить одинаковую графическую среду. Надёжнее прочитать сведения, которые оставил разработчик дистрибутива.</p><h3>Что записано в файле os-release</h3><p>Команда <code>cat</code> выводит текст файла на экран. В строке <code>cat /etc/os-release</code> после пробела указан путь к файлу. В учебной среде вы увидите три строки.</p><pre>NAME=&#34;Ubuntu&#34;
+VERSION_ID=&#34;26.04&#34;
+ID=ubuntu</pre><ul><li><code>NAME</code> — привычное название системы.</li><li><code>VERSION_ID</code> — номер выпуска дистрибутива. Он пригодится, если инструкция написана для конкретной версии Ubuntu.</li><li><code>ID</code> — короткое имя дистрибутива. Его удобно сравнить с названием в инструкции. Узнать по этому полю, установлена ли графическая среда, нельзя.</li></ul><h3>Как отличить ввод от ответа</h3><p>В окне терминала найдите строку с решёткой. Справа от решётки стоит то, что вы ввели. Ниже идёт ответ. Например, если посмотреть содержимое временной папки, в начале урока получится такая запись.</p><pre>root@lab:/root# ls /tmp
+demo.deb</pre><p>Здесь <code>ls</code> показывает список, <code>/tmp</code> указывает, какую папку посмотреть, а <code>demo.deb</code> — имя найденного файла. Текущая папка осталась прежней. В строке ввода её путь может быть сокращён до <code>~</code>, а выше, в строке с выполненной командой, он записан полностью.</p><p>Для разных вопросов нужны разные сведения. <code>pwd</code> показывает, где вы работаете, <code>whoami</code> — под чьим именем. У одного пользователя может быть открыто несколько терминалов в разных папках. Тогда имя везде совпадёт, а пути могут различаться.</p></section>
+<section class="op-faq"><h2>Частые вопросы</h2><details><summary>Как войти с телефона?</summary><p>В строку <code>login:</code> введите только учебный логин из задания. Нажмите <strong>Enter ↵</strong>. Когда появится <code>Password:</code>, введите учебный пароль и снова нажмите <strong>Enter ↵</strong>. Используйте строчные латинские буквы. Пароль от личного кабинета здесь не нужен.</p></details>
+<details><summary>Почему слово root встречается и в имени, и в пути?</summary><p><code>root</code> — имя администратора. У него есть своя домашняя папка. Отдельный знак <code>/</code> обозначает начало всей файловой системы. Другие каталоги, например <code>/tmp</code>, тоже начинаются от этого корня.</p></details>
+<details><summary>Как узнать, какие команды доступны?</summary><p>Нажмите «Справка» или введите <code>help</code>. Для одного примера откройте <code>help ls</code>. В записи <code>ls [КАТАЛОГ]</code> скобки обозначают необязательную часть. Вводить сами скобки и слово «КАТАЛОГ» не нужно.</p></details>
+<details><summary>Почему команда сработала, а счётчик не изменился?</summary><p>В первом уроке важны три разных действия. Например, проверка версии системы и проверка пользователя относятся к одному пункту. Вы можете выполнить оба действия, но галочка у этого пункта будет одна. Посмотрите, какие пункты ещё не отмечены под терминалом.</p></details>
+</section>
+<fieldset class="selftest" data-right="1"><legend>Проверьте себя</legend><p>Почему нельзя без изменений применить в учебной Ubuntu инструкцию по установке пакета через dnf для Fedora?</p><button type="button" data-choice="0">В Ubuntu нет терминала</button><button type="button" data-choice="1">Здесь другой менеджер пакетов</button><button type="button" data-choice="2">Потребуется заменить клавиатуру</button><output role="status" hidden>В учебной Ubuntu пакетами из репозитория управляет APT. В Fedora для этой задачи используют DNF. Название дистрибутива можно проверить через cat /etc/os-release.</output></fieldset>
+<small class="reading">Подробнее · <a href="https://ubuntu.com/desktop" target="_blank" rel="noopener noreferrer">Ubuntu Desktop ↗</a></small>
+<section class="mission"><h2>Практика</h2><p>Войдите в тренажёр под именем <code>root</code> с паролем <code>toor</code>. Определите дистрибутив или имя пользователя, выясните текущий путь и посмотрите содержимое корня файловой системы или папки <code>/tmp</code>. Эти три действия можно выполнить в любом порядке.</p><div class="op-checkpoint"><p><strong>Как проверить себя.</strong> Найдите в выводе сведения о системе или пользователе, полный путь к текущей папке и содержимое корня или временной папки. Объясните, почему просмотр другого каталога не меняет текущий путь. Когда все шаги засчитаны, ответьте в поле «Проверка результата» и нажмите «Проверить».</p></div></section></article>
+<section class="lesson-page op-extra-page" id="lesson-1" hidden><h1>Команда, ключ и путь</h1></section>
+<article class="lesson-page" id="lesson-2" hidden><h1>Файлы и каталоги</h1>
+<p class="goal">Создайте папку для конспектов и разберитесь, где окажется файл.</p><p>У дерева каталогов есть единое начало <code>/</code>. Папка <code>/root</code> — домашний каталог администратора. В <code>/home</code> обычно лежат личные каталоги остальных пользователей. У каждого сеанса оболочки есть <b>текущий каталог</b>. Его можно узнать командой <code>pwd</code>.</p>
+<figure class="briefing"><video playsinline controls preload="none" aria-label="Пути и файловая система" poster="__LAB_POSTER_2__" src="__LAB_MOVIE_2__"></video>
+<figcaption><b>Пути и файловая система</b><span>__DURATION_2__</span></figcaption></figure>
+<details class="transcript"><summary>Текст ролика</summary><p><b>Одна точка отсчёта</b><br>Представьте, что вам прислали путь к файлу, а вы не знаете, с чего начать. Посмотрите на первый символ. Косая черта в начале пути означает корневой каталог. От него расходятся все ветви файловой системы. Домашняя папка студента расположена на одной из этих ветвей.</p><p><b>Как читать путь</b><br>Сравните две строки на экране. Первая строка задаёт полный путь от корня. Он сработает из любой папки, если у вас есть доступ. Во второй строке только имя каталога. Система будет искать его там, где вы сейчас находитесь. Такой путь называется относительным.</p><p><b>Папка и файл</b><br>Подготовим место для лабораторной работы. Командой из первой строки создайте папку. Затем перейдите в него командой cd. Теперь создайте файл заметок. Если вызвать touch ещё раз с тем же именем, содержимое файла сохранится. Обновится время доступа и изменения.</p><p><b>Проверка результата</b><br>После выполнения команды терминал снова показал приглашение. Как убедиться, что всё получилось? Первая команда на экране покажет, где вы находитесь. Вторая выведет список файлов. Если заметок нет, проверьте, в какую папку вы перешли перед созданием файла.</p><small class="voice-info">Синтез речи · Silero Models v5_6_ru, Eugene (CC BY-NC). Обработка тембра · OpenVoice. Текст и монтаж · ОП.01.</small></details>
+<div class="concepts"><section><h3>Абсолютный путь</h3><p>/root/lab начинается от корня и не зависит от того, где вы сейчас.</p></section><section><h3>Относительный путь</h3><p>lab отсчитывается от текущей папки. Точка означает эту папку, две точки — её родителя.</p></section><section><h3>Имена</h3><p>В Linux обычно различаются заглавные и строчные буквы. Lab и lab — разные имена.</p></section></div>
+<section class="worked"><h2>Одинаковый файл, разные пути</h2><code>/home/anna/report.txt</code><p>Из /home к файлу можно обратиться как anna/report.txt, а из /home/anna достаточно report.txt. Команда touch создаёт отсутствующий файл. Для существующего файла она обновляет время, сохраняя текст.</p></section>
+<section class="op-reading"><h2>Почему файл оказался рядом с папкой</h2><p>Анна готовит конспект. Находясь в <code>/home/anna</code>, она создала каталог <code>drafts</code>, а следом файл <code>plan.txt</code>. Потом открыла <code>drafts</code>, а там пусто. Посмотрите, как расположены объекты в этом примере.</p><pre>/home/anna/
+├── drafts/
+└── plan.txt</pre><p>Обе ветви начинаются на одном уровне. При создании папки командой <code>mkdir drafts</code> текущий каталог Анны остался прежним. Поэтому команда <code>touch plan.txt</code> создала файл в <code>/home/anna</code>. Внутри <code>drafts</code> ничего не появилось.</p><h3>Как предсказать место создания файла</h3><p>Сначала определите текущий каталог. Затем прочитайте имя, переданное команде. Если в начале нет косой черты, мысленно допишите это имя справа от текущего пути через <code>/</code>. Сравните два случая.</p><ul><li>Анна находится в <code>/home/anna</code>. Имя <code>plan.txt</code> ведёт к <code>/home/anna/plan.txt</code>.</li><li>Анна перешла в <code>drafts</code> с помощью <code>cd</code>. Теперь то же имя ведёт к <code>/home/anna/drafts/plan.txt</code>.</li></ul><p>Если создать второй файл, первый останется на месте. Совпадение имён в разных каталогах допускается. Поэтому, когда одногруппник просит указать место хранения работы, одного имени файла недостаточно.</p><h3>Как найти ошибку без перезапуска</h3><p>Уже внутри <code>drafts</code> Анна может сравнить два списка. <code>ls</code> покажет содержимое открытой папки, а <code>ls ..</code> — папки на один уровень выше. Если файл виден только во втором списке, он лежит рядом с каталогом <code>drafts</code>. Во время обеих проверок Анна остаётся внутри него.</p><p>В вашем тренажёре начальная папка принадлежит администратору. Возьмите имена из задания, а способ проверки оставьте тем же.</p></section>
+<section class="op-faq"><h2>Частые вопросы</h2><details><summary>Я нажал Enter, но ничего не вывелось. Это ошибка?</summary><p>В тренажёре <code>mkdir</code>, <code>cd</code> и <code>touch</code> при успехе обычно не печатают текст. После перехода проверьте путь через <code>pwd</code>. После создания объекта посмотрите список в нужном каталоге.</p></details>
+<details><summary>Что означает «(пусто)»?</summary><p>Тренажёр открыл указанный каталог и не нашёл в нём ни одного имени. Даже пустой файл имеет имя и должен быть виден в списке. Проверьте текущий путь и регистр букв в названии папки.</p></details>
+<details><summary>Как вернуться, если зашёл слишком глубоко?</summary><p><code>cd ..</code> поднимает на один уровень, а <code>cd</code> без аргумента возвращает в домашнюю папку. При переходе между папками все файлы остаются на своих местах. Если папка уже есть, создавать её повторно не требуется.</p></details>
+<details><summary>Файл виден в списке. Почему путь не принят?</summary><p>Проверьте, что в ответе есть начальная косая черта, все родительские каталоги и точное имя файла с расширением. Между частями пути ставьте <code>/</code>. Оставьте за пределами ответа приглашение терминала, название команды и кавычки.</p></details>
+</section>
+<fieldset class="selftest" data-right="0"><legend>Проверьте себя</legend><p>Вы в /root/lab. Куда приведёт cd ..?</p><button type="button" data-choice="0">/root</button><button type="button" data-choice="1">/</button><button type="button" data-choice="2">/home/lab</button><output role="status" hidden>Две точки поднимают ровно на один уровень. Вернуться можно командой cd lab.</output></fieldset>
+<small class="reading">Подробнее · <a href="https://ubuntu.com/tutorials/command-line-for-beginners" target="_blank" rel="noopener noreferrer">Командная строка Ubuntu ↗</a></small>
+<section class="mission"><h2>Практика</h2><p>В домашнем каталоге создайте папку <code>lab</code>. Перейдите в неё, создайте пустой файл <code>notes.txt</code> и выведите список файлов текущего каталога.</p><div class="op-checkpoint"><p><strong>Как проверить себя.</strong> Сопоставьте текущий путь и имя в списке. Файл должен лежать внутри созданной папки. Убедитесь, что после создания файла вы ещё раз посмотрели содержимое именно этой папки. Теперь составьте полный путь к файлу.</p></div></section></article>
+<section class="lesson-page op-extra-page" id="lesson-3" hidden><h1>Кто может изменить файл</h1></section>
+<article class="lesson-page" id="lesson-4" hidden><h1>Пользователи и права</h1>
+<p class="goal">Разберитесь, кому принадлежит файл и зачем пользователю отдельная папка.</p><p>В компьютерном классе несколько человек используют одну машину. У каждого должна быть своя учётная запись. Имя удобно для входа, а система различает пользователей по числовому <b>UID</b>. Группы объединяют пользователей с общими правами. У группы есть номер <b>GID</b>.</p>
+<figure class="briefing"><video playsinline controls preload="none" aria-label="Пользователи и права" poster="__LAB_POSTER_3__" src="__LAB_MOVIE_3__"></video>
+<figcaption><b>Пользователи и права</b><span>__DURATION_3__</span></figcaption></figure>
+<details class="transcript"><summary>Текст ролика</summary><p><b>У каждого своя роль</b><br>На компьютере в аудитории нужно установить программу и написать конспект. Для установки системного пакета нужны права администратора. А для конспекта достаточно обычной учётной записи. С ней меньше риск случайно изменить системные файлы или затронуть чужую работу.</p><p><b>Имя и номер</b><br>Как узнать, под чьим именем открыт терминал? Введите whoami. Теперь посмотрите на вторую команду. Она покажет числовой идентификатор студента и его группы. Система использует эти номера, чтобы определить владельца файла и проверить права доступа.</p><p><b>Домашняя папка</b><br>Создадим отдельную учётную запись для студента. Обратите внимание на параметр после названия команды. Дефис и буква эм означают, что нужно создать ещё и домашнюю папку. А кто сейчас работает в терминале? По-прежнему администратор. Создание пользователя не переключает сеанс.</p><p><b>Кому доступен файл</b><br>Допустим, вы хотите поделиться конспектом с группой. Читать его можно всем одногруппникам, а исправлять будете только вы. Какие права вы дадите группе? Достаточно чтения. В тренажёре создайте пользователя и проверьте, где появилась его домашняя папка.</p><small class="voice-info">Синтез речи · Silero Models v5_6_ru, Eugene (CC BY-NC). Обработка тембра · OpenVoice. Текст и монтаж · ОП.01.</small></details>
+<div class="concepts"><section><h3>root</h3><p>Администратор системы. В тренажёре он нужен для настройки, для повседневных задач лучше использовать обычную запись.</p></section><section><h3>student</h3><p>Учебная запись. Ключ -m при создании пользователя запрашивает создание домашнего каталога.</p></section><section><h3>Права</h3><p>Для обычного файла r разрешает читать, w — менять, x — запускать. Три набора прав относятся к владельцу, группе и остальным.</p></section></div>
+<section class="worked"><h2>Читаем права по тройкам</h2><code>-rw-r-----</code><p>Первый символ обозначает обычный файл. Владелец может читать и менять его, группа только читает, остальные не имеют доступа. Для каталога x означает возможность проходить по нему.</p></section>
+<section class="op-reading"><h2>Как проверить новую учётную запись</h2><p>На учебной машине появилась папка <code>/home/vera</code>. Можно ли по ней понять, что у Веры есть учётная запись? Одной папки недостаточно. Её могли создать вручную. И наоборот, у пользователя может быть запись в системе, хотя личную папку для него ещё не подготовили. Поэтому администратор проверяет эти две вещи отдельно.</p><h3>Что можно узнать по одной строке id</h3><p>Представьте компьютер, на котором Вера уже работает. Администратор запросил сведения о ней командой <code>id vera</code>. На обычной машине ответ может выглядеть так.</p><pre>uid=1042(vera) gid=1042(vera) groups=1042(vera),1100(project)</pre><ul><li><code>uid=1042(vera)</code> — номер пользователя и его имя. Этим номером система обозначает владельца созданных Верой файлов.</li><li><code>gid=1042(vera)</code> — номер и имя основной группы. Здесь числа совпали. В другой системе они могут различаться.</li><li><code>groups</code> перечисляет группы Веры. Помимо основной, здесь есть группа проекта <code>project</code>. Число <code>1100</code> относится к этой группе.</li></ul><p>Допустим, преподаватель назначил файлу задания группу <code>project</code> и разрешил ей чтение. Если Вера может пройти в нужный каталог и файлом владеет преподаватель, при обычной проверке прав к Вере применяется средняя тройка. Членство в группе само по себе ещё не говорит, сможет ли она записать изменения. Для этого посмотрите, есть ли в этой тройке <code>w</code>.</p><h3>Что происходит в учебной среде</h3><p>Здесь <code>useradd</code> с ключом <code>-m</code> добавляет запись и создаёт для неё каталог в <code>/home</code>. В списке групп вы увидите только одну группу. Её имя совпадёт с именем нового пользователя. Если вызвать <code>id</code> без имени, вы получите данные того, кто сейчас вводит команды. Прежде чем выписывать число, проверьте имя в скобках рядом с ним.</p></section>
+<section class="op-faq"><h2>Частые вопросы</h2><details><summary>Где взять номер пользователя?</summary><p>Тренажёр назначает его при создании учётной записи. Найдите поле <code>uid=</code> в выводе для нужного пользователя. Если до этого создавались другие записи, номер может отличаться. Числа из примера про Веру относятся к другой машине.</p></details>
+<details><summary>Почему после создания пользователя в приглашении всё ещё root?</summary><p>Команда добавила новую запись в учебную систему. Текущий сеанс администратора продолжается. Для этой практики выходить из него, придумывать новый пароль или входить под другим именем не требуется.</p></details>
+<details><summary>Почему повторное создание пользователя вызывает ошибку?</summary><p>В одном уроке имя должно быть уникальным. Если запись уже создана, запросите сведения о ней и проверьте домашнюю папку. Если имя ещё свободно, проверьте, что в ключе <code>-m</code> стоят короткий дефис и латинская буква <code>m</code>.</p></details>
+<details><summary>Папка пользователя открылась, но список пуст. Куда всё делось?</summary><p>Список внутри личной папки показывает её содержимое. У нового пользователя в тренажёре она пустая. Чтобы увидеть имя самой папки, смотрите список уровнем выше. В следующем уроке откроется отдельная учебная среда.</p></details>
+</section>
+<fieldset class="selftest" data-right="2"><legend>Проверьте себя</legend><p>Кто работает в текущей оболочке сразу после useradd -m student?</p><button type="button" data-choice="0">student</button><button type="button" data-choice="1">Пользователь не выбран</button><button type="button" data-choice="2">root</button><output role="status" hidden>Создание записи не переключает сеанс. Сравните результаты whoami и id student.</output></fieldset>
+<small class="reading">Подробнее · <a href="https://ubuntu.com/server/docs/how-to/security/user-management/" target="_blank" rel="noopener noreferrer">Пользователи Ubuntu ↗</a></small>
+<section class="mission"><h2>Практика</h2><p>Создайте пользователя <code>student</code> с домашним каталогом. Узнайте его числовой идентификатор и группы. Затем выведите содержимое <code>/home</code> и убедитесь, что папка появилась.</p><div class="op-checkpoint"><p><strong>Как проверить себя.</strong> Найдите имя созданного пользователя в двух местах — в скобках рядом с UID и в списке домашних папок. Для ответа выпишите только цифры из нужного поля. Объясните, почему имя рядом с приглашением терминала отличается от имени в выводе.</p></div></section></article>
+<section class="lesson-page op-extra-page" id="lesson-5" hidden><h1>Обычный пользователь и sudo</h1></section>
+<article class="lesson-page" id="lesson-6" hidden><h1>Установка программ</h1>
+<p class="goal">Сравните установку из репозитория, из файла DEB и через Snap.</p><p>Программа может зависеть от нескольких библиотек. Пакет хранит файлы программы и сведения о требуемых компонентах. Репозиторий публикует пакеты и индекс доступных версий. Менеджер пакетов читает этот индекс и рассчитывает, что нужно установить.</p>
+<figure class="briefing"><video playsinline controls preload="none" aria-label="Три способа установки" poster="__LAB_POSTER_4__" src="__LAB_MOVIE_4__"></video>
+<figcaption><b>Три способа установки</b><span>__DURATION_4__</span></figcaption></figure>
+<details class="transcript"><summary>Текст ролика</summary><p><b>Откуда берутся программы</b><br>Какая программа занимает почти всю память? Разобраться поможет монитор процессов. Как его установить? В Ubuntu есть список источников пакетов. Такие хранилища называют репозиториями. В самом пакете находятся файлы программы и сведения о том, что ей нужно для работы.</p><p><b>APT и зависимости</b><br>Здесь легко перепутать два действия. Сначала обновляем список доступных версий. Сами программы на этом этапе остаются прежними. Затем указываем, какой пакет хотим установить. Менеджер пакетов подбирает нужные библиотеки. Такие дополнительные компоненты называют зависимостями.</p><p><b>Локальный файл</b><br>Теперь преподаватель дал вам готовый файл пакета. Посмотрите, где в команде указан путь к этому файлу. Установщик возьмёт пакет прямо из временного каталога. Если чего-то не хватает, он об этом сообщит. Получить недостающие зависимости придётся отдельно.</p><p><b>Формат Snap</b><br>Третий вариант — Snap. В таком пакете часто уже есть нужные библиотеки. За установку и обновления отвечает отдельная служба. Попробуйте все три способа в учебном терминале. Вспомните, в каком случае вы указали имя пакета, а в каком передали путь к файлу.</p><small class="voice-info">Синтез речи · Silero Models v5_6_ru, Eugene (CC BY-NC). Обработка тембра · OpenVoice. Текст и монтаж · ОП.01.</small></details>
+<div class="concepts"><section><h3>APT</h3><p>apt update обновляет индексы. apt install htop устанавливает программу и необходимые зависимости из подключённых источников.</p></section><section><h3>dpkg</h3><p>dpkg -i устанавливает локальный DEB. Этот инструмент сам не скачивает недостающие зависимости. В тренажёре файл demo.deb уже подготовлен.</p></section><section><h3>Snap</h3><p>snap install обращается к магазину Snap. У этого формата отдельный механизм доставки и обновления. Многие библиотеки включают в сам пакет.</p></section></div>
+<section class="worked"><h2>Сначала список, потом установка</h2><code>Индекс → поиск пакета → установка</code><p>Сначала менеджер пакетов получает сведения о версиях. Затем по имени программы он находит нужный пакет и скачивает его. Обновление индекса само по себе программу не устанавливает.</p></section>
+<section class="op-reading"><h2>Как понять, что именно установилось</h2><p>Для занятия нужен редактор схем. На одном компьютере его нашли в каталоге программ, а для другого преподаватель принёс файл <code>/tmp/draw.deb</code>. Назначение программы одинаковое. Разница в том, откуда установщик возьмёт файлы и кто подберёт остальные компоненты.</p><h3>Что передать установщику</h3><ul><li><strong>Имя в репозитории.</strong> Допустим, редактор называется «Мои схемы», а в каталоге APT он записан как <code>draw</code>. Для установки понадобится короткое имя из каталога. Оно может отличаться от надписи под значком.</li><li><strong>Путь к файлу.</strong> В записи <code>/tmp/draw.deb</code> каталог <code>/tmp</code> указывает место хранения, а <code>draw.deb</code> обозначает сам файл. Начальный знак <code>/</code> позволяет обратиться к нему из любой папки. Ключ <code>-i</code> у dpkg означает установку.</li><li><strong>Имя в магазине Snap.</strong> Его ищут в отдельном каталоге. У программы могут быть разные имена и версии в Snap и в репозитории Ubuntu.</li></ul><h3>Почему одного файла иногда мало</h3><p>Редактор поручает чтение изображений отдельной библиотеке. Если нужной версии библиотеки нет, файлы редактора уже могут лежать на диске, а настройка пакета останется незавершённой. При установке из репозитория APT заранее проверяет, доступны ли подходящие версии зависимостей. В этом упражнении все нужные компоненты подготовлены.</p><h3>Как прочитать отчёт тренажёра</h3><pre>Reading package lists... Done
+Setting up draw ... Done</pre><p>Это пример для условного редактора. Прочитайте начало каждой строки. В первой завершилось чтение списков пакетов, во второй завершилась настройка редактора. Слово <code>Done</code> относится только к действию в своей строке. Когда работаете со своим заданием, ищите в отчёте имя или путь, который вы передали установщику.</p></section>
+<section class="op-faq"><h2>Частые вопросы</h2><details><summary>Как узнать, лежит ли учебный файл в нужной папке?</summary><p>Посмотрите содержимое каталога командой <code>ls /tmp</code>. Если видите имя с расширением <code>.deb</code>, файл уже на месте. Само присутствие файла в каталоге ещё ничего не говорит об установке.</p></details>
+<details><summary>Нужно ли вводить квадратные скобки из справки?</summary><p>В записи <code>apt ДЕЙСТВИЕ [ПАКЕТ]</code> скобки обозначают часть, которая нужна лишь для некоторых действий. При обновлении всего списка имя пакета опускают. Для установки конкретной программы указывают её имя без скобок.</p></details>
+<details><summary>Почему есть Done, а счётчик шагов не изменился?</summary><p>Тренажёр может выполнить знакомую команду раньше нужного шага. Сопоставьте «Журнал урока» с порядком действий в задании. Если пропустили действие, выполните его и повторите следующую за ним операцию.</p></details>
+<details><summary>После установки нужно открыть программу?</summary><p>Здесь проверяется способ установки. Тренажёр показывает её результат, сами программы он не запускает. Устанавливать что-либо на свой компьютер для сдачи работы не нужно.</p></details>
+</section>
+<fieldset class="selftest" data-right="1"><legend>Проверьте себя</legend><p>Какой инструмент в упражнении получает путь к готовому файлу?</p><button type="button" data-choice="0">apt update</button><button type="button" data-choice="1">dpkg -i</button><button type="button" data-choice="2">snap install</button><output role="status" hidden>В примере это /tmp/demo.deb. На настоящем компьютере устанавливают только пакеты из проверенного источника.</output></fieldset>
+<small class="reading">Подробнее · <a href="https://ubuntu.com/server/docs/how-to/software/package-management/" target="_blank" rel="noopener noreferrer">Управление пакетами ↗</a></small>
+<section class="mission"><h2>Практика</h2><p>Обновите индекс APT и установите <code>htop</code> из репозитория. С помощью dpkg установите локальный пакет <code>/tmp/demo.deb</code>. В завершение установите <code>hello-world</code> через Snap.</p><div class="op-checkpoint"><p><strong>Перед проверкой</strong> найдите в отчёте три строки о настройке пакетов. В какой из них указан путь? Назовите отдельно каталог и имя файла с расширением. В поле ответа перенесите только ту часть, о которой спрашивают.</p></div></section></article>
+<section class="lesson-page op-extra-page" id="lesson-7" hidden><h1>Программа, процесс и служба</h1></section>
+<article class="lesson-page" id="lesson-8" hidden><h1>Адрес и маршрут сети</h1>
+<p class="goal">Соберите модель подключения и научитесь читать состояние сети.</p><p>В нашей учебной сети есть одна машина и шлюз. <b>Интерфейс</b> — точка подключения. <b>IP-адрес</b> определяет узел в сети, а префикс показывает её границу. Используем адреса из диапазона для документации. Тренажёр не обращается к реальной сети.</p>
+<figure class="briefing"><video playsinline controls preload="none" aria-label="Как устроено подключение" poster="__LAB_POSTER_5__" src="__LAB_MOVIE_5__"></video>
+<figcaption><b>Как устроено подключение</b><span>__DURATION_5__</span></figcaption></figure>
+<details class="transcript"><summary>Текст ролика</summary><p><b>Интерфейс и адрес</b><br>Соседний компьютер в аудитории доступен, а ваш не подключается к сети. С чего начать проверку? Посмотрите на две строки. Вверху указано имя сетевого интерфейса. Ниже записан адрес. Даже если интерфейс включён, для работы в нашей сети ему ещё нужен подходящий адрес.</p><p><b>Локальная сеть</b><br>Что означает число двадцать четыре после косой черты? Это длина сетевого префикса в битах. В нашем примере сравните первые три числа в обоих адресах. Они совпадают. Машины находятся в одной подсети и могут обмениваться данными напрямую.</p><p><b>Когда нужен шлюз</b><br>А если адресат в другой сети? Когда более точного маршрута нет, компьютер отправляет данные на шлюз по умолчанию. Служба DNS решает другую задачу. Она помогает узнать адрес по имени. Если сервер доступен по адресу, но не по имени, стоит проверить настройки этой службы.</p><p><b>Что проверить сначала</b><br>Соберём всё вместе. Первая команда показывает состояние интерфейсов и их адреса. Вторая выводит таблицу маршрутов. В тренажёре включите интерфейс, назначьте ему адрес и задайте шлюз. Затем снова проверьте таблицу. В ней должен появиться маршрут по умолчанию.</p><small class="voice-info">Синтез речи · Silero Models v5_6_ru, Eugene (CC BY-NC). Обработка тембра · OpenVoice. Текст и монтаж · ОП.01.</small></details>
+<div class="concepts"><section><h3>Интерфейс</h3><p>enp0s3 — имя устройства в примере. Состояние UP означает, что интерфейс включён. Проверьте, назначен ли ему адрес.</p></section><section><h3>Адрес и префикс</h3><p>192.0.2.10/24 входит в сеть 192.0.2.0/24. При таком префиксе первые три части IPv4-адреса задают сеть.</p></section><section><h3>Шлюз и DNS</h3><p>Шлюз передаёт пакеты за пределы подсети. DNS помогает получить адрес по имени. Это разные задачи.</p></section></div>
+<section class="worked"><h2>Читаем таблицу маршрутов</h2><code>default via 192.0.2.1</code><p>Если в таблице не нашлось более точного маршрута, пакет пойдёт через 192.0.2.1. Для соседнего адреса 192.0.2.20 в этой подсети такой переход не нужен.</p></section>
+<section class="op-reading"><h2>Куда компьютер отправит данные</h2><p>В аудитории есть принтер и сервер учебных материалов. Принтер подключён к той же локальной сети, а сервер находится в другом здании и другой подсети. Разберём на примере, как компьютер выбирает путь к каждому из них. Адреса ниже нужны только для разбора.</p><h3>Сначала найдите нужный интерфейс</h3><pre>lo: UP 127.0.0.1/8
+enp0s3: UP 198.51.100.37/24</pre><p>Первая строка относится к <code>lo</code>. Через этот интерфейс программы обращаются к своему же компьютеру. Он может работать даже при отключённом сетевом кабеле. Вторая строка показывает интерфейс учебной сети, его состояние и адрес машины. В тренажёре все эти сведения помещаются в одну строку.</p><h3>Как получить адрес сети</h3><p>IPv4-адрес состоит из четырёх чисел по восемь бит. При префиксе <code>/24</code> первые 24 бита задают сеть, оставшиеся восемь обозначают узел внутри неё. Чтобы записать саму сеть, обнулите часть узла. Для машины <code>198.51.100.37/24</code> получится <code>198.51.100.0/24</code>. Замена последнего числа на ноль работает именно для префикса <code>/24</code>. При другой длине граница может проходить внутри числа.</p><h3>Два адресата в одной таблице маршрутов</h3><pre>default via 198.51.100.1 dev enp0s3
+198.51.100.0/24 dev enp0s3</pre><ul><li><strong>Принтер 198.51.100.52.</strong> Подходит вторая строка. Она описывает конкретную подсеть и имеет приоритет над <code>default</code>, хотя напечатана ниже. После <code>dev</code> указан интерфейс, через который данные отправятся прямо принтеру.</li><li><strong>Сервер 203.0.113.8.</strong> Для его сети отдельной строки нет. Используется маршрут <code>default</code>. После <code>via</code> стоит адрес шлюза, которому компьютер передаст пакет для дальнейшей доставки. Конечным получателем остаётся сервер.</li></ul><p>Если удалить из этого примера первую строку, путь к принтеру сохранится. Для сервера в оставшейся таблице подходящего пути уже нет.</p></section>
+<section class="op-faq"><h2>Частые вопросы</h2><details><summary>Почему интерфейс уже UP, а адреса рядом нет?</summary><p>У интерфейса есть отдельные настройки. В тренажёре <code>link</code> управляет состоянием подключения, <code>addr</code> отвечает за адрес, а <code>route</code> за выбор пути. Сравните их назначение по справке <code>help ip</code>.</p></details>
+<details><summary>Терминал сразу показал новое приглашение. Это ошибка?</summary><p>Успешные изменения сетевых настроек в тренажёре проходят без сообщения. Повторный просмотр через <code>ip a</code> покажет состояние и адрес. Таблица <code>ip route</code> покажет, какие пути появились.</p></details>
+<details><summary>Зачем у адреса машины есть /24, а после via его нет?</summary><p>При назначении адреса указывают ещё и размер подсети. После <code>via</code> требуется адрес одного конкретного соседа, которому компьютер передаст пакет дальше. В этой задаче шлюз находится в той же подсети, что и машина.</p></details>
+<details><summary>В обеих строках есть dev. Как узнать, где прямая сеть?</summary><p>Смотрите на начало строки. Запись о прямой сети начинается с адреса подсети и префикса. В ней сразу указан выходной интерфейс, а промежуточный узел через <code>via</code> отсутствует.</p></details>
+</section>
+<fieldset class="selftest" data-right="0"><legend>Проверьте себя</legend><p>Что проверить для отправки пакета за пределы подсети, если адрес уже назначен?</p><button type="button" data-choice="0">Есть ли маршрут по умолчанию</button><button type="button" data-choice="1">Имя домашнего каталога</button><button type="button" data-choice="2">Установлен ли htop</button><output role="status" hidden>Проверьте ip route. Для проверки интерфейсов и адресов используется ip a.</output></fieldset>
+<small class="reading">Подробнее · <a href="https://ubuntu.com/server/docs/how-to/networking/configure-networks/" target="_blank" rel="noopener noreferrer">Настройка сети ↗</a></small>
+<section class="mission"><h2>Практика</h2><p>Посмотрите адреса интерфейсов. Включите <code>enp0s3</code> и назначьте ему <code>192.0.2.10/24</code>. Задайте шлюз по умолчанию <code>192.0.2.1</code>. Выведите таблицу маршрутов и найдите в ней сеть, доступную без шлюза.</p><div class="op-checkpoint"><p><strong>Перед проверкой</strong> найдите в своём выводе три разных значения — адрес машины, адрес шлюза и адрес сети. Объясните, по какой строке пойдёт пакет к соседу по подсети. Для ответа сохраните префикс сети и опустите название интерфейса.</p></div></section></article>
+<section class="lesson-page op-extra-page" id="lesson-9" hidden><h1>От имени сервера до порта</h1></section>
+<article class="lesson-page" id="lesson-10" hidden><h1>Служба SSH</h1>
+<p class="goal">Отличите установленную службу от запущенной и проверьте её настройки.</p><p>Клиент SSH начинает соединение, а серверная часть OpenSSH принимает его. Работу служб в Ubuntu контролирует systemd. Утилита <code>systemctl</code> показывает состояние служб и позволяет ими управлять. В тренажёре показана упрощённая модель службы SSH без настоящих подключений и сокетной активации.</p>
+<figure class="briefing"><video playsinline controls preload="none" aria-label="Служба SSH и автозапуск" poster="__LAB_POSTER_6__" src="__LAB_MOVIE_6__"></video>
+<figcaption><b>Служба SSH и автозапуск</b><span>__DURATION_6__</span></figcaption></figure>
+<details class="transcript"><summary>Текст ролика</summary><p><b>Кто к кому подключается</b><br>Преподаватель открывает терминал на ноутбуке, чтобы поработать на учебном сервере. Какая сторона начинает соединение? Клиент на ноутбуке. А на сервере запрос принимает служба SSH. На этом уроке мы разберём её работу в тренажёре, без подключения к реальным компьютерам.</p><p><b>Два независимых состояния</b><br>Представьте, что вы включили автозапуск, а служба по-прежнему остановлена. Это ошибка? Не обязательно. Первая команда задаёт поведение при загрузке компьютера. Вторая запускает службу прямо сейчас. В нашем тренажёре это два отдельных действия.</p><p><b>Что сообщает статус</b><br>Посмотрите на вывод команды проверки состояния. В первой строке видно, настроен ли автоматический запуск. Во второй — работает ли служба сейчас. Если вы видите работающий процесс, можно ли обещать, что он запустится и после перезагрузки? Сначала проверьте первую строку.</p><p><b>Проверка настроек</b><br>Осталось проверить, правильно ли записаны настройки. В нашей лаборатории прямой вход под именем root запрещён. Команда на экране выводит итоговую конфигурацию. Найдите параметр из второй строки и проверьте его значение. Теперь вы можете отдельно проверить настройки, состояние службы и автозапуск.</p><small class="voice-info">Синтез речи · Silero Models v5_6_ru, Eugene (CC BY-NC). Обработка тембра · OpenVoice. Текст и монтаж · ОП.01.</small></details>
+<div class="concepts"><section><h3>Установка</h3><p>Пакет openssh-server содержит серверную часть. В реальной системе поведение после установки зависит от поставки и конфигурации.</p></section><section><h3>Автозапуск</h3><p>enable настраивает запуск при загрузке. Команда start запускает службу в текущем сеансе. Эти состояния проверяются отдельно.</p></section><section><h3>Конфигурация</h3><p>В учебном файле PermitRootLogin no запрещает прямой удалённый вход администратора. Символ > записывает строку в указанный файл.</p></section></div>
+<section class="worked"><h2>Отличаем статус от конфигурации</h2><code>Active: active (running)</code><p>Сначала проверьте состояние процесса и автозапуск. Затем посмотрите параметры, которые сервер прочитает из конфигурации. Это две отдельные проверки.</p></section>
+<section class="op-reading"><h2>Как проверить службу после настройки</h2><p>В конце занятия нужно передать учебный сервер следующей группе. Коллега спрашивает, работает ли SSH сейчас, что произойдёт при загрузке компьютера и кому разрешён вход. На каждый вопрос понадобится отдельное подтверждение.</p><h3>Почему у одной программы несколько имён</h3><ul><li><code>openssh-server</code> — имя пакета, по которому установщик находит нужные файлы.</li><li><code>ssh.service</code> — имя службы в учебной системе. Для неё <code>systemctl</code> принимает также короткую запись <code>ssh</code>.</li><li><code>sshd</code> — серверная программа. Буква <code>d</code> происходит от слова <em>daemon</em>. Так называют программу, которая работает в фоне и обрабатывает запросы.</li></ul><h3>Как прочитать две строки состояния</h3><pre>Loaded: loaded (disabled)
+Active: active (running)</pre><p>Здесь systemd прочитал описание службы, а в скобках указано, что автозапуск выключен. Вторая строка подтверждает, что процесс уже работает. Так бывает после ручного запуска. Если проверить только <code>Active</code>, легко пропустить проблему, которая проявится после перезагрузки.</p><h3>Что происходит при записи настройки</h3><p>В учебной оболочке <code>echo</code> выводит текст. Прямые кавычки ограничивают фразу с пробелами и сами в файл не попадают. Знак <code>&gt;</code> направляет текст в файл по пути справа. Если файл уже существует, его прежнее содержимое заменяется. Используйте для этого только указанный учебный файл в тренажёре.</p><p>В строке настройки первое слово задаёт параметр, второе задаёт его значение. Например, в отчёте <code>port 22</code> число обозначает порт. В выводе <code>sshd -T</code> имена параметров записаны строчными буквами. Сравнивайте их по смыслу с тем, что указано в задании.</p><p>Эта проверка показывает, какие параметры серверная программа прочитает из конфигурации. Она сама по себе не запускает службу и не проверяет вход по сети. Именно поэтому в задании есть ещё и проверка состояния.</p></section>
+<section class="op-faq"><h2>Частые вопросы</h2><details><summary>Почему я могу работать в терминале под root, если прямой вход запрещён?</summary><p>Вы уже находитесь в локальной консоли тренажёра. Параметр <code>PermitRootLogin</code> относится к новому удалённому входу через SSH под именем <code>root</code>. Локальная учётная запись при этом сохраняется.</p></details>
+<details><summary>Как узнать, записалась ли строка, если терминал ничего не вывел?</summary><p>После перенаправления текст уходит в файл. Прочитать его в тренажёре можно командой <code>cat</code> с полным путём из задания. Если запись не удалась, проверьте путь, прямые кавычки и пробелы по обе стороны от <code>&gt;</code>.</p></details>
+<details><summary>В состоянии вижу inactive (dead). Нужно ли устанавливать пакет ещё раз?</summary><p>В модели эта строка означает, что служба остановлена. Посмотрите, какое действие вы выполнили. Настройка запуска при загрузке и запуск процесса в текущем сеансе выполняются отдельно.</p></details>
+<details><summary>В отчёте есть prohibit-password. Это полный запрет входа под root?</summary><p>Такое значение ограничивает вход по паролю, но допускает другие способы, например по ключу. Для полного запрета прямого входа сверьте настройку именно в строке <code>permitrootlogin</code>. Соседняя строка <code>pubkeyauthentication</code> относится к использованию ключей в целом.</p></details>
+</section>
+<fieldset class="selftest" data-right="1"><legend>Проверьте себя</legend><p>Каким будет состояние остановленной службы в тренажёре сразу после enable?</p><button type="button" data-choice="0">active и disabled</button><button type="button" data-choice="1">enabled и inactive</button><button type="button" data-choice="2">Обязательно active</button><output role="status" hidden>Автозапуск уже включён, а для работы в текущем сеансе нужен start. Найдите оба признака в выводе status.</output></fieldset>
+<small class="reading">Подробнее · <a href="https://ubuntu.com/server/docs/how-to/security/openssh-server/" target="_blank" rel="noopener noreferrer">Справочник OpenSSH ↗</a></small>
+<section class="mission"><h2>Практика</h2><p>В тренажёре установите пакет <code>openssh-server</code>. Запишите строку <code>PermitRootLogin no</code> в файл <code>/etc/ssh/sshd_config.d/10-lab.conf</code>. Включите автозапуск службы <code>ssh</code>, запустите её и проверьте состояние. В конце выведите действующие параметры SSH.</p><div class="op-checkpoint"><p><strong>Перед завершением</strong> покажите в выводе, где указаны автозапуск, текущее состояние и правило для удалённого входа под <code>root</code>. В поле результата введите только значение запрошенного параметра, сохранив регистр букв из отчёта.</p></div></section></article>
+<div class="shell">
+<div class="shell-head"><span class="led" id="led"></span>Ubuntu 26.04 · Тренажёр<button type="button" id="help">Справка</button><button type="button" id="reset">Начать урок заново</button></div>
+<pre id="log" role="log" tabindex="0"></pre>
+<div id="command"><label for="entry" id="ps">login:</label><input id="entry" data-no-suggestions autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="160" aria-label="Строка терминала"><button type="button" id="enter">Enter ↵</button></div>
+</div>
+<div id="lab-goals" aria-label="Шаги практики"><ul></ul><p aria-live="polite"></p></div>
+<section id="result-check" hidden>
+ <h2>Проверка результата</h2>
+ <label id="result-question" for="result-answer"></label>
+ <div class="response-row">
+  <input id="result-answer" autocomplete="off" type="text" maxlength="96" autocapitalize="off" spellcheck="false" required>
+  <button id="verify-result" type="button">Проверить</button>
+ </div>
+ <output id="result-feedback" aria-live="polite"></output>
+</section>
+<div class="toolbar"><output id="status" aria-live="polite"></output><button type="button" id="next">Следующий урок →</button></div>
+<details id="history"><summary>Журнал урока</summary><div id="report"></div></details>
+<p class="fine">В каждом уроке своя учебная среда. В журнал попадают принятые команды. В первом уроке порядок свободный. В остальных выполняйте шаги по очереди. Повтор одного действия второй раз не засчитывается. В конце ответьте на вопрос по своему выводу и нажмите «Проверить». Справка — help. Для конкретной команды введите help ls или ls --help. Очистить вывод — clear. Стрелки вверх и вниз возвращают команды.</p>
+</main>
+<script>
+(()=>{
+const steps=[
+ [
+  "whoami",
+  "pwd",
+  "ls /"
+ ],
+ [
+  "mkdir lab",
+  "cd lab",
+  "touch notes.txt",
+  "ls"
+ ],
+ [
+  "useradd -m student",
+  "id student",
+  "ls /home"
+ ],
+ [
+  "apt update",
+  "apt install htop",
+  "dpkg -i /tmp/demo.deb",
+  "snap install hello-world"
+ ],
+ [
+  "ip a",
+  "ip link set enp0s3 up",
+  "ip addr add 192.0.2.10/24 dev enp0s3",
+  "ip route add default via 192.0.2.1",
+  "ip route"
+ ],
+ [
+  "apt install openssh-server",
+  "echo 'PermitRootLogin no' > /etc/ssh/sshd_config.d/10-lab.conf",
+  "systemctl enable ssh",
+  "systemctl start ssh",
+  "systemctl status ssh",
+  "sshd -T"
+ ]
+];
+const variants={
+ "ls /root/lab": "ls",
+ "ls /root/lab/": "ls",
+ "ls .": "ls",
+ "ls ./": "ls",
+ "ls /home/": "ls /home",
+ "cd lab/": "cd lab",
+ "cd ./lab": "cd lab",
+ "cd /root/lab": "cd lab",
+ "cd /root/lab/": "cd lab",
+ "mkdir ./lab": "mkdir lab",
+ "mkdir lab/": "mkdir lab",
+ "mkdir /root/lab": "mkdir lab",
+ "mkdir -p lab": "mkdir lab",
+ "touch ./notes.txt": "touch notes.txt",
+ "touch /root/lab/notes.txt": "touch notes.txt",
+ "useradd student -m": "useradd -m student",
+ "useradd --create-home student": "useradd -m student",
+ "apt-get update": "apt update",
+ "apt-get install htop": "apt install htop",
+ "apt-get install openssh-server": "apt install openssh-server",
+ "dpkg --install /tmp/demo.deb": "dpkg -i /tmp/demo.deb",
+ "ip addr": "ip a",
+ "ip address": "ip a",
+ "ip addr show": "ip a",
+ "ip address show": "ip a",
+ "ip link set dev enp0s3 up": "ip link set enp0s3 up",
+ "ip address add 192.0.2.10/24 dev enp0s3": "ip addr add 192.0.2.10/24 dev enp0s3",
+ "ip route add default via 192.0.2.1 dev enp0s3": "ip route add default via 192.0.2.1",
+ "ip route show": "ip route",
+ "ip r": "ip route",
+ "systemctl enable ssh.service": "systemctl enable ssh",
+ "systemctl start ssh.service": "systemctl start ssh",
+ "systemctl status ssh.service": "systemctl status ssh",
+ "echo \"PermitRootLogin no\" > /etc/ssh/sshd_config.d/10-lab.conf": "echo 'PermitRootLogin no' > /etc/ssh/sshd_config.d/10-lab.conf",
+ "echo PermitRootLogin no > /etc/ssh/sshd_config.d/10-lab.conf": "echo 'PermitRootLogin no' > /etc/ssh/sshd_config.d/10-lab.conf"
+};
+const questions=[
+ [
+  "Какой абсолютный путь у домашнего каталога пользователя root?",
+  "/root"
+ ],
+ [
+  "Какой полный путь у созданного файла? Начните от корня файловой системы.",
+  "/root/lab/notes.txt"
+ ],
+ [
+  "Какой UID получил student? Введите только число.",
+  null
+ ],
+ [
+  "Как назывался локальный пакет в выводе установки? Введите имя файла с расширением, без пути.",
+  "demo.deb"
+ ],
+ [
+  "Какая сеть доступна напрямую через enp0s3? Введите адрес сети с длиной префикса.",
+  "192.0.2.0/24"
+ ],
+ [
+  "Какое значение у параметра permitrootlogin в итоговой конфигурации?",
+  "no"
+ ]
+];
+const seed=window.courseSeed,$=id=>document.getElementById(id),pages=[...document.querySelectorAll('article.lesson-page')],nav=document.querySelector('nav'),field=$('entry'),log=$('log');
+const totalLessons=steps.length*2-1;
+const canSave=!seed.adminOwn&&!seed.readOnly&&!seed.review;
+const solved=new Set(seed.work.solved||[]);
+function remember(id){
+ if(!solved.has(id)){
+  solved.add(id);
+  if(canSave)save()
+ }
+}
+function freeze(box,id){
+ box.querySelectorAll('button').forEach(b=>b.disabled=true);
+ remember(id)
+}
+let completed=seed.work.completed||0,index=Math.min(steps.length-1,Math.floor(completed/2)),prompt='login',cursor=0,passed=0,fs,here,users,packages,net,ssh;
+const records=steps.map((_,i)=>Array.isArray(seed.work.terminal?.[i])?seed.work.terminal[i].filter(x=>typeof x==='string'&&x.length<=160).slice(0,100):[]);
+const baseline=records.map(list=>list.slice());window.workProfile={completed:()=>completed};
+$('lab-person').textContent=[seed.profile.name,seed.profile.group].filter(Boolean).join(' · ');
+const part=i=>['Знакомство с Linux','Пользователи и программы','Сеть и службы'][Math.floor(i/2)];
+const title=i=>pages[i].querySelector('h1').textContent;
+const recap=[
+ 'Вы отличаете ядро от дистрибутива и умеете проверить имя пользователя и текущую папку. Как определить, откуда начнётся относительный путь?',
+ 'Вы создали файл и нашли его в каталоге. Каким будет абсолютный путь к notes.txt, если текущая папка изменится?',
+ 'У нового пользователя есть своя домашняя папка. Почему создание записи не меняет текущего пользователя?',
+ 'Вы установили пакеты тремя способами. Какой из них подходит для локального файла с расширением .deb?',
+ 'У интерфейса есть адрес и маршрут. Что случится с доступом к другим сетям, если удалить маршрут по умолчанию?',
+ 'Вы проверили службу SSH и её конфигурацию. Какая команда подтвердит, что служба запущена прямо сейчас?'
+];
+const end=document.createElement('section'),outcome=document.createElement('p');
+end.className='recap';end.innerHTML='<h2>Что вы узнали</h2>';end.append(outcome);
+document.querySelector('.toolbar').before(end);
+const links=pages.map((page,i)=>{const a=document.createElement('a');if(i && i%2===0){const heading=document.createElement('h2');heading.textContent=part(i);nav.append(heading)}
+ a.textContent=title(i);
+ if(seed.review)a.dataset.saved=baseline[i].length?'Команд в работе · '+baseline[i].length:'Нет команд';
+ a.href='#lesson-'+(2*i);a.dataset.lessonHash=a.hash;nav.append(a);a.onclick=e=>{e.preventDefault();if(allowed(i))show(i)};return a});
+
+const extraLessons=[
+ {
+  "lead": "Вы сохранили настройки в файле .profile, но команда ls его не показывает. Сначала проверьте, где вы находитесь и какие файлы показывает команда.",
+  "concept": "В команде ls -a lab первое слово запускает программу. Ключ -a меняет её поведение, а путь lab указывает, с какой папкой работать. В примере текущая папка — /home/student.",
+  "demo": "Что покажет ls?",
+  "tabs": [
+   [
+    "Без ключа",
+    "$ ls\nlab  notes.txt",
+    "Без пути ls показывает содержимое текущей папки. Имена, которые начинаются с точки, по умолчанию скрыты."
+   ],
+   [
+    "С ключом -a",
+    "$ ls -a\n.  ..  .profile  lab  notes.txt",
+    "Ключ -a показывает и скрытые имена. Одна точка обозначает текущий каталог, две точки — его родителя."
+   ],
+   [
+    "С путём",
+    "$ ls -a /home/student/lab\n.  ..  .plan  result.txt\n$ pwd\n/home/student",
+    "Программа вывела содержимое lab. Текущая папка осталась прежней. Для перехода в другую папку служит cd."
+   ]
+  ],
+  "take": "Перед работой с файлами проверьте текущий путь через pwd. Так проще заметить, что вы смотрите в соседний каталог.",
+  "quiz": [
+   [
+    "Как увидеть скрытый файл в lab, не переходя в эту папку?",
+    1,
+    [
+     "ls lab",
+     "ls -a lab",
+     "cd lab"
+    ],
+    [
+     "Папка выбрана правильно. Не хватает ключа для скрытых имён.",
+     "Ключ -a показывает скрытые имена, а lab задаёт каталог.",
+     "Эта команда меняет текущую папку и не выводит список файлов."
+    ]
+   ],
+   [
+    "Что покажет pwd сразу после ls /tmp, если вы были в /home/student?",
+    2,
+    [
+     "/tmp",
+     "/",
+     "/home/student"
+    ],
+    [
+     "Путь /tmp передан только команде ls.",
+     "Чтобы перейти в корень, потребовалась бы команда cd /.",
+     "Просмотр каталога не меняет текущую папку."
+    ]
+   ]
+  ]
+ },
+ {
+  "lead": "Два студента работают над одним отчётом. Анна может его редактировать, а Игорь может только читать. Разберём, как это определить по одной строке.",
+  "concept": "У обычного файла после начального дефиса идут три тройки прав. Первая относится к владельцу, вторая к группе, третья ко всем остальным. Буква r разрешает чтение, w — запись, x — запуск. Дефис на месте буквы означает, что такого права нет. В примерах оставим только начало строки вывода ls -l.",
+  "demo": "Какие права есть у каждого?",
+  "tabs": [
+   [
+    "Анна",
+    "$ ls -l report.txt\n-rw-r----- 1 anna lab …\n ↑↑↑\n rw-   владелец",
+    "Анна владеет файлом. Она может прочитать текст и записать изменения. Запуск файла для неё не разрешён."
+   ],
+   [
+    "Игорь",
+    "$ ls -l report.txt\n-rw-r----- 1 anna lab …\n    ↑↑↑\n    r--   группа lab",
+    "Игорь входит в группу lab и не является владельцем. Он может открыть отчёт для чтения, но сохранить изменения в этот файл не сможет."
+   ],
+   [
+    "Маша",
+    "$ ls -l report.txt\n-rw-r----- 1 anna lab …\n       ↑↑↑\n       ---   остальные",
+    "Маша не владеет файлом и не входит в группу lab. Доступа к содержимому у неё нет. В примере все трое работают без административных прав."
+   ]
+  ],
+  "take": "Чтобы узнать, какие группы назначены пользователю, выполните id с его именем. В следующей практике вы проверите запись нового пользователя.",
+  "quiz": [
+   [
+    "Какие права нужны группе, чтобы читать и редактировать обычный файл без запуска?",
+    0,
+    [
+     "rw-",
+     "r-x",
+     "r--"
+    ],
+    [
+     "Доступны чтение и запись. Последний дефис исключает запуск.",
+     "Здесь есть запуск, а для редактирования нужна буква w.",
+     "Для редактирования не хватает права записи."
+    ]
+   ],
+   [
+    "Чья тройка прав находится в конце строки -rw-r-----?",
+    1,
+    [
+     "Владельца",
+     "Остальных пользователей",
+     "Группы файла"
+    ],
+    [
+     "Права владельца стоят сразу за первым символом.",
+     "Последняя тройка применяется к тем, кто не владеет файлом и не входит в его группу.",
+     "Права группы находятся в средней тройке."
+    ]
+   ]
+  ]
+ },
+ {
+  "lead": "Вы вошли под учебной записью student. Посмотреть имя пользователя можно сразу, а для установки системной программы понадобятся дополнительные права.",
+  "concept": "В Ubuntu команда sudo позволяет выполнить разрешённое действие от имени другого пользователя, обычно root. Решение зависит от правил системы. Для примера возьмём учебную запись, которой разрешён такой запуск.",
+  "demo": "Как меняется результат whoami?",
+  "tabs": [
+   [
+    "Сеанс student",
+    "student@lab:~$ whoami\nstudent",
+    "Команда whoami выводит имя пользователя, от которого она запущена. Сейчас это обычная учётная запись."
+   ],
+   [
+    "Один запуск",
+    "student@lab:~$ sudo whoami\nroot",
+    "В этом примере sudo уже разрешил запуск. Программа whoami выполняется с правами root. При запросе пароля обычно вводят свой пароль."
+   ],
+   [
+    "После команды",
+    "student@lab:~$ whoami\nstudent",
+    "Команда завершилась. В исходной оболочке по-прежнему работает student. Даже если sudo временно запомнил подтверждение, следующие обычные команды выполняются с вашими правами."
+   ]
+  ],
+  "take": "В тренажёре вы работаете под учебной записью root. Для установки пакетов здесь достаточно прав текущего пользователя. Пример с sudo можно изучить на вкладках выше. Вводить sudo в тренажёре не нужно.",
+  "quiz": [
+   [
+    "Как проверить, от чьего имени выполняются обычные команды в текущей оболочке?",
+    2,
+    [
+     "pwd",
+     "sudo whoami",
+     "whoami"
+    ],
+    [
+     "pwd сообщает текущий каталог.",
+     "Эта команда покажет имя пользователя для запуска через sudo.",
+     "Обычный запуск whoami показывает пользователя текущей оболочки."
+    ]
+   ],
+   [
+    "Почему при установке пакета в учебном тренажёре можно обойтись без sudo?",
+    0,
+    [
+     "В тренажёре уже используется root",
+     "Установка пакетов всегда доступна всем",
+     "APT сам выдаёт права администратора"
+    ],
+    [
+     "В учебном сеансе уже есть нужные права.",
+     "Обычной учётной записи обычно нужны дополнительные права для системной установки.",
+     "Менеджер пакетов сам по себе не даёт прав администратора."
+    ]
+   ]
+  ]
+ },
+ {
+  "lead": "Пакет веб-сервера установлен, но учебная страница не открывается. Как понять, работает ли сервер сейчас и запустится ли он после перезагрузки?",
+  "concept": "Программа хранится на диске. Запущенный экземпляр программы — процесс. За работой службы может следить системный менеджер systemd. У службы отдельно проверяют состояние сейчас и настройку автозапуска.",
+  "demo": "Сравните три состояния одной службы",
+  "tabs": [
+   [
+    "Остановлена",
+    "$ systemctl is-active nginx\ninactive\n$ systemctl is-enabled nginx\ndisabled",
+    "Служба остановлена, автозапуск отключён. Файлы пакета при этом могут оставаться на диске."
+   ],
+   [
+    "Работает",
+    "$ systemctl is-active nginx\nactive\n$ systemctl is-enabled nginx\ndisabled",
+    "Служба сейчас запущена. Автозапуск не включён, поэтому после перезагрузки стоит проверить её снова."
+   ],
+   [
+    "Автозапуск",
+    "$ systemctl is-active nginx\ninactive\n$ systemctl is-enabled nginx\nenabled",
+    "Автозапуск настроен, а сейчас служба остановлена. Состояние enabled само по себе не сообщает, работает ли процесс."
+   ]
+  ],
+  "take": "В следующей практике вы проверите адрес интерфейса и таблицу маршрутов. Даже если с сетью всё в порядке, сама служба может быть остановлена. В последнем задании вы проверите её через systemctl status ssh.",
+  "quiz": [
+   [
+    "Какая строка подтверждает, что учебный веб-сервер работает прямо сейчас?",
+    1,
+    [
+     "enabled",
+     "active",
+     "disabled"
+    ],
+    [
+     "Этот признак описывает автозапуск.",
+     "Состояние active относится к текущей работе службы.",
+     "Отключённый автозапуск не мешает запустить службу вручную."
+    ]
+   ],
+   [
+    "Установленный пакет есть на диске. Что проверить перед переустановкой?",
+    0,
+    [
+     "Состояние службы",
+     "Только имя пользователя",
+     "Только текущую папку"
+    ],
+    [
+     "Состояние службы поможет понять, запущена ли она.",
+     "Имя пользователя не показывает состояние службы.",
+     "Расположение оболочки не сообщает, запущен ли процесс."
+    ]
+   ]
+  ]
+ },
+ {
+  "lead": "У учебной машины есть адрес и маршрут. Чтобы открыть нужную службу по имени, клиенту ещё нужно узнать адрес сервера и выбрать порт.",
+  "concept": "В нашем примере DNS сопоставляет имя lab.example с адресом 192.0.2.10. Номер порта помогает направить соединение к нужной службе на этой машине. Адреса и ответы ниже вымышлены, подключаться к ним не нужно.",
+  "demo": "Проследите путь одного подключения",
+  "tabs": [
+   [
+    "1 · Имя",
+    "lab.example\n      ↓ DNS\n192.0.2.10",
+    "Клиент узнал адрес по имени. Если в имени опечатка и адрес получить не удалось, до обращения к службе дело ещё не дошло."
+   ],
+   [
+    "2 · Порт",
+    "192.0.2.10  →  TCP 22   →  SSH\n192.0.2.10  →  TCP 443  →  HTTPS",
+    "На одном адресе могут работать разные службы. Здесь для SSH выбран стандартный порт 22, для защищённой веб-страницы — 443."
+   ],
+   [
+    "3 · Служба",
+    "Адрес   192.0.2.10\nПорт    22/TCP\nСлужба  ssh.service\nСтатус  active (running)",
+    "Служба SSH запущена. Для входа также потребуется пройти проверку учётной записи. Открытая веб-страница сама по себе не подтверждает доступность SSH."
+   ]
+  ],
+  "take": "В последней практике найдите в выводе sshd -T строку port и сравните число с портом SSH на схеме. Состояние службы проверьте отдельно по строке Active.",
+  "quiz": [
+   [
+    "Браузер открыл учебную страницу по HTTPS. Что теперь известно про SSH?",
+    2,
+    [
+     "SSH точно работает",
+     "SSH точно остановлена",
+     "Состояние SSH нужно проверить отдельно"
+    ],
+    [
+     "Браузер обратился к веб-службе, у неё другой порт.",
+     "Страница может открываться и при запущенной службе SSH.",
+     "Разные службы на одной машине работают независимо."
+    ]
+   ],
+   [
+    "По какому номеру на известном IP-адресе клиент выбирает нужную службу TCP?",
+    1,
+    [
+     "Имя пользователя",
+     "Номер порта",
+     "Имя текущего каталога"
+    ],
+    [
+     "Учётная запись понадобится на этапе входа.",
+     "В учебном примере порт 22 ведёт к SSH, а 443 — к HTTPS.",
+     "Каталог относится к файловой системе."
+    ]
+   ]
+  ]
+ }
+];
+const extraRoot=$('op-supplement');
+const node=(tag,cls,label)=>{
+ const el=document.createElement(tag);if(cls)el.className=cls;
+ if(label!==undefined)el.textContent=label;
+ return el
+};
+const action=(name,handler)=>{
+ const btn=node('button','',name);btn.type='button';btn.onclick=handler;return btn
+};
+const extraLinks=extraLessons.map((lesson,i)=>{
+ const link=node('a','op-extra-link');
+ link.href='#lesson-'+(2*i+1);link.dataset.lessonHash=link.hash;link.dataset.supplementLink=String(i);
+ link.dataset.lessonKind='book';
+ lesson.title=$('lesson-'+(2*i+1)).querySelector('h1').textContent;
+ const label=node('span','',lesson.title);
+ label.append(node('small'));
+ link.append(label);links[i].after(link);
+ link.onclick=e=>{e.preventDefault();openExtra(i)};
+ return link
+});
+const extraCards=extraLessons.map((lesson,i)=>{
+ const panel=$('lesson-'+(2*i+1));
+ panel.classList.remove('lesson-page');
+ const meta=node('div','op-kicker','Урок '+(2*i+2)+' из '+totalLessons+' · 3 минуты · без оценки');
+ const heading=panel.querySelector('h1');heading.tabIndex=-1;
+ panel.prepend(meta);
+ panel.append(node('p','',lesson.lead),node('p','',lesson.concept));
+ const demo=node('section','op-demo'),tabs=node('div','op-tabs'),area=node('div'),ex=node('pre'),explain=node('p');
+ tabs.setAttribute('role','group');tabs.setAttribute('aria-label',lesson.demo);
+ area.setAttribute('aria-live','polite');area.append(ex,explain);
+ function select(k){
+  [...tabs.children].forEach((btn,idx)=>btn.setAttribute('aria-pressed',String(idx===k)));
+  ex.textContent=lesson.tabs[k][1];explain.textContent=lesson.tabs[k][2]
+ }
+ lesson.tabs.forEach(([label],k)=>tabs.append(action(label,()=>select(k))));
+ select(0);demo.append(node('h2','',lesson.demo),tabs,area);
+ panel.append(demo,$('op-notes-'+i).content.cloneNode(true),node('p','op-tip',lesson.take),node('h2','','Проверьте себя'));
+ lesson.quiz.forEach(([question,right,choices,why],n)=>{
+  const box=node('div','op-quiz'),prompt=node('p','',(n+1)+'. '+question),hint=node('output');
+  prompt.id='question-'+i+'-'+n;box.setAttribute('role','group');box.setAttribute('aria-labelledby',prompt.id);
+  hint.setAttribute('aria-live','polite');box.append(prompt);
+  const key=(2*i+1)+':'+n;
+  choices.forEach((value,k)=>{
+   const answer=action(value,()=>{
+    box.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',String(b===answer));delete b.dataset.result});
+    answer.dataset.result=k===right?'right':'wrong';
+    hint.dataset.ok=String(k===right);hint.textContent=(k===right?'Всё верно. ':'Попробуйте ещё раз. ')+why[k];
+    if(k===right)freeze(box,key)
+   });
+   answer.setAttribute('aria-pressed','false');box.append(answer)
+  });
+  box.append(hint);panel.append(box);
+  if(solved.has(key))box.querySelectorAll('button')[right].click()
+ });
+ const actions=node('div','op-actions');
+ const next=action('Далее · '+title(i+1)+' →',()=>{
+  if(canSave && completed===2*i+1){completed++;save()}
+  show(i+1)
+ });
+ next.className='op-forward';
+ actions.append(action('← К уроку '+(2*i+1),()=>show(i)),next);
+ panel.append(actions);extraRoot.append(panel);return panel
+});
+function renderExtraLinks(current=-1){
+ extraLinks.forEach((a,i)=>{
+  const locked=!theoryAllowed(i);
+  a.setAttribute('aria-disabled',String(locked));
+  a.querySelector('small').textContent=locked?'После урока '+(2*i+1):'3 мин';
+  if(i===current)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ })
+}
+function openExtra(i){
+ if(!extraCards[i]||!theoryAllowed(i))return;
+ document.querySelectorAll('video').forEach(v=>v.pause());
+ document.body.dataset.supplement=String(i);extraRoot.hidden=false;
+ pages.forEach(p=>{p.hidden=true;p.classList.remove('active')});
+ links.forEach(a=>a.removeAttribute('aria-current'));
+ extraCards.forEach((p,k)=>{p.hidden=i!==k});
+ renderExtraLinks(i);
+ window.dispatchEvent(new Event('module-ui-update'));
+ window.scrollTo({top:0,behavior:'instant'});
+ extraCards[i].querySelector('h1').focus({preventScroll:true})
+}
+
+function available(n){return n>=0&&n<totalLessons&&(seed.adminOwn||seed.review||n<=completed)}
+function allowed(i){return available(2*i)}
+function theoryAllowed(i){return available(2*i+1)}
+function go(n){
+ if(!Number.isInteger(n)||!available(n))return;
+ if(n%2)openExtra((n-1)/2);else show(n/2)
+}
+function print(line){log.textContent=(log.textContent+line+'\n').slice(-20000);log.scrollTop=log.scrollHeight}
+function promptView(){
+ field.type=prompt==='password'?'password':'text';
+ $('ps').textContent=prompt==='login'?'login:':prompt==='password'?'Password:':'root@lab:'+here.replace(/^\/root(?=\/|$)/,'~')+'#';
+ $('led').classList.toggle('online',prompt==='shell');
+}
+function reportLines(){return seed.review||seed.readOnly?baseline:records}
+$('lab-download').onclick=()=>{
+ const logs=reportLines(),parts=['ОП.01 · Основы Linux и настройка служб',$('lab-person').textContent];
+ logs.forEach((lines,i)=>{if(lines.length)parts.push('',(2*i+1)+'. '+title(i),...lines)});
+ const url=URL.createObjectURL(new Blob(['\uFEFF',parts.join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='OP01-Linux.txt';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+};
+const checkForm=$('result-check'),answer=$('result-answer'),feedback=$('result-feedback');
+let confirmed=false;
+function clearCheck(){
+ confirmed=false;
+ answer.readOnly=false;$('verify-result').disabled=false;
+ checkForm.removeAttribute('data-correct');
+ answer.removeAttribute('aria-invalid');
+ feedback.textContent=''
+}
+function renderCheck(){
+ const ready=passed===steps[index].length;
+ const required=canSave&&2*index===completed;
+ if(ready&&required&&!confirmed&&solved.has((2*index)+':result')){
+  answer.value=expectedResult();confirmResult();return
+ }
+ checkForm.hidden=!ready||seed.review||seed.readOnly||(!required&&!seed.adminOwn);
+ if(!ready){clearCheck();answer.value=''}
+ $('next').disabled=required&&(!ready||!confirmed);
+ if(required&&$('next').disabled){
+  const remaining=ready?'Проверьте ответ на вопрос под терминалом.':prompt!=='shell'?'Войдите в тренажёр и выполните задание.':'Выполните оставшиеся шаги в терминале.';
+  $('status').textContent='Шаги · '+passed+' из '+steps[index].length+'. '+remaining
+ }
+}
+answer.addEventListener('input',()=>{clearCheck();renderCheck()});
+answer.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('verify-result').click()}});
+function expectedResult(){return index===2?String(users.get('student')):questions[index][1]}
+$('verify-result').addEventListener('click',confirmResult);
+function confirmResult(){
+ if(confirmed||passed!==steps[index].length)return;
+ confirmed=answer.value.trim()===expectedResult();
+ if(confirmed){
+  answer.readOnly=true;$('verify-result').disabled=true;
+  remember((2*index)+':result')
+ }
+ checkForm.dataset.correct=String(confirmed);
+ answer.setAttribute('aria-invalid',String(!confirmed));
+ feedback.textContent=confirmed?'Всё верно. Можно продолжать.':'Пока неверно. '+[
+ 'Сверьте начальный путь с выводом терминала. Нужен путь от корня, без приглашения и сокращений.',
+ 'Составьте один путь из всех папок и имени файла с расширением. Учитывайте регистр букв.',
+ 'Посмотрите на имя в скобках после uid. Для нужного пользователя выпишите только число из этого поля.',
+ 'Найдите в отчёте об установке путь к локальному файлу. В ответе оставьте имя с расширением, без каталогов.',
+ 'В таблице маршрутов найдите сеть, доступную напрямую. Запишите её с длиной префикса, без сведений об интерфейсе.',
+ 'Сверьтесь с итоговой конфигурацией. Введите только значение справа от нужного параметра с тем же регистром букв.'
+ ][index];
+ render()
+}
+const introAliases={"cat /etc/os-release": "whoami", "id": "whoami", "id root": "whoami", "ls /tmp": "ls /", "ls /tmp/": "ls /", "ls //": "ls /"};
+const firstDone=new Set();
+const goals=[
+ ['Определить дистрибутив или пользователя','Проверить текущий путь','Посмотреть содержимое / или /tmp'],
+ ['Создать каталог lab','Перейти в lab','Создать notes.txt','Проверить содержимое каталога'],
+ ['Создать пользователя student с домашней папкой','Проверить его идентификатор','Просмотреть домашние каталоги'],
+ ['Обновить список пакетов','Установить htop','Установить локальный пакет demo.deb','Установить hello-world через Snap'],
+ ['Проверить интерфейсы','Включить enp0s3','Назначить адрес с маской','Указать шлюз','Проверить маршруты'],
+ ['Установить сервер SSH','Задать правило входа для root','Включить автозапуск','Запустить службу','Проверить состояние','Вывести действующие параметры']
+];
+function renderGoals(){
+ const box=$('lab-goals');
+ box.hidden=seed.review||seed.readOnly;
+ if(box.hidden)return;
+ const list=box.querySelector('ul');
+ list.replaceChildren(...goals[index].map((text,n)=>{
+  const li=node('li'),ok=index===0?firstDone.has(n):n<passed;
+  li.dataset.done=String(ok);
+  li.append(node('span','',ok?'✓':String(n+1)),document.createTextNode(text));
+  return li
+ }));
+}
+function render(){
+ renderGoals();
+ renderExtraLinks();
+ $('lab-download').disabled=!reportLines().some(lines=>lines.length);
+ links.forEach((a,i)=>{a.classList.toggle('locked',!allowed(i));if(i===index)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');a.setAttribute('aria-disabled',!allowed(i))});
+ $('status').textContent=seed.review?'Устный опрос · без сохранения':seed.readOnly?'Только просмотр':('Шаги — '+passed+' из '+steps[index].length);
+ renderCheck();
+ $('next').hidden=index===steps.length-1&&(seed.readOnly||seed.adminOwn||completed===totalLessons);
+ $('next').textContent=index===steps.length-1?'Завершить модуль':'Далее · '+extraLessons[index].title+' →';
+ $('report').textContent=(seed.review?baseline:records)[index].join('\n')||'Команд пока нет.';
+ cursor=records[index].length;promptView();
+}
+function resolve(path){
+ const parts=path.startsWith('/')?[]:here.split('/').filter(Boolean);
+ for(const part of path.split('/'))if(part==='..')parts.pop();else if(part&&part!=='.')parts.push(part);
+ return '/'+parts.join('/');
+}
+const guides={
+ 'whoami':'выводит имя текущего пользователя',
+ 'pwd':'показывает абсолютный путь текущего каталога',
+ 'ls':'ls [КАТАЛОГ] — показать содержимое каталога. Без аргумента используется текущий каталог.',
+ 'cd':'cd [КАТАЛОГ] — сменить каталог. Без пути открывается домашняя папка.',
+ 'mkdir':'mkdir КАТАЛОГ — создать папку',
+ 'touch':'touch ФАЙЛ — создать пустой файл или обновить его время',
+ 'cat':'cat ФАЙЛ — прочитать текстовый файл',
+ 'useradd':'useradd [-m] ИМЯ — создать пользователя. Ключ -m создаёт домашний каталог.',
+ 'id':'id [ИМЯ] — вывести UID, GID и группы',
+ 'apt':'apt ДЕЙСТВИЕ [ПАКЕТ]\ninstall — установить пакет, update — обновить индекс',
+ 'dpkg':'dpkg -i ФАЙЛ — установить локальный пакет DEB',
+ 'snap':'snap install ПАКЕТ — установить пакет Snap',
+ 'ip':'ip addr show — сведения об адресах\nip link set ИНТЕРФЕЙС up — включить интерфейс\nip addr add АДРЕС/ПРЕФИКС dev ИНТЕРФЕЙС — назначить адрес\nip route show — таблица маршрутов\nip route add default via ШЛЮЗ — задать шлюз по умолчанию',
+ 'systemctl':'systemctl ДЕЙСТВИЕ СЛУЖБА\nstatus — состояние, start и stop — запуск и остановка, enable и disable — управление автозапуском',
+ 'sshd':'ключ -T выводит параметры сервера',
+ 'echo':"echo 'ТЕКСТ' > ФАЙЛ — записать строку в учебный файл конфигурации",
+ 'clear':'очистить экран','exit':'выйти из учебной оболочки','help':'help КОМАНДА — справка по команде'
+};
+function guideText(cmd){
+ if(cmd)return Object.hasOwn(guides,cmd)?cmd+'  ·  '+guides[cmd]:'Такой команды нет в справочнике.';
+ return (prompt!=='shell'?'Вход в тренажёр · root, затем toor\n':'')+'Справочник команд\n'+Object.keys(guides).sort().join('  ·  ')+
+ '\n\nСинтаксис отдельной команды — help ИМЯ или ИМЯ --help.\nСлова заглавными буквами заменяйте своими значениями.'
+}
+function showHelp(cmd){
+ const top=log.scrollHeight;
+ log.classList.add('has-help');print(guideText(cmd));log.scrollTop=Math.min(log.scrollTop,top-16);
+}
+$('help').onclick=()=>showHelp('');
+document.querySelectorAll('.selftest').forEach((box,i)=>{
+ const key=(2*i)+':0';
+ box.addEventListener('click',e=>{
+  const answer=e.target.closest('button[data-choice]');if(!answer)return;
+  box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===answer)));
+  const out=box.querySelector('output');const ok=answer.dataset.choice===box.dataset.right;
+  if(!out.dataset.explanation)out.dataset.explanation=out.textContent;
+  out.dataset.ok=String(ok);out.textContent=(ok?'Всё верно. ':'')+out.dataset.explanation;out.hidden=false;
+  if(ok)freeze(box,key)
+ });
+ if(solved.has(key))box.querySelectorAll('button[data-choice]')[Number(box.dataset.right)].click()
+});
+document.querySelectorAll('.reading a').forEach(a=>a.addEventListener('click',e=>{
+ if(window.parent===window)return;
+ e.preventDefault();parent.postMessage({type:'op01-reference',lesson:index},'*')
+}));
+
+
+function execute(line){
+ const [cmd,arg,b,c]=line.split(' '),path=resolve(arg||'.');
+ if(/^(?:[-–—]{0,2}\s*help|справка|\?)(?:\s+.*)?$/i.test(line)||/^\S+\s+--help$/i.test(line))
+  return guideText(line.replace(/^[-–—]{0,2}\s*(help|справка|\?)\s*|\s+--help$/ig,'').trim().toLowerCase());
+ if(line==='whoami')return 'root';
+ if(line==='pwd')return here;
+
+ if(line==='cat /etc/os-release')return 'NAME="Ubuntu"\nVERSION_ID="26.04"\nID=ubuntu';
+ if(line==='clear'){log.textContent='';return ''}
+ if(cmd==='ls'&&fs.get(path)==='dir')return [...fs.keys()].filter(k=>k!=='/'&&k.slice(0,k.lastIndexOf('/'))===(path==='/'?'':path)).map(k=>k.split('/').pop()).join('  ')||'(пусто)';
+ if(cmd==='cd'&&fs.get(arg?path:'/root')==='dir'){here=arg?path:'/root';return ''}
+ if(cmd==='touch'&&arg&&!b&&fs.has(path))return '';
+ if(cmd==='ls'&&arg&&!b&&fs.has(path)&&fs.get(path)!=='dir')return arg;
+ if((cmd==='mkdir'||cmd==='touch')&&arg&&!b&&fs.get(path.slice(0,path.lastIndexOf('/'))||'/')==='dir'&&!fs.has(path)){fs.set(path,cmd==='mkdir'?'dir':'');return ''}
+ if(cmd==='cat'&&fs.has(path)&&fs.get(path)!=='dir')return fs.get(path);
+ if(cmd==='useradd'&&arg==='-m'&&/^[a-z][a-z0-9_-]{0,20}$/.test(b||'')&&!c&&!users.has(b)){users.set(b,999+users.size);fs.set('/home/'+b,'dir');return ''}
+ if(cmd==='id'&&users.has(arg||'root')){const name=arg||'root',id=users.get(name);return 'uid='+id+'('+name+') gid='+id+'('+name+') groups='+id+'('+name+')'}
+ if(line==='apt update'){packages.add('index');return 'Reading package lists... Done'}
+ if(['apt install htop','apt install openssh-server','snap install hello-world','dpkg -i /tmp/demo.deb'].includes(line)){
+  packages.add(b);return 'Setting up '+b+' ... Done'}
+ if(['ip a','ip addr','ip addr show'].includes(line))return 'lo: UP 127.0.0.1/8\nenp0s3: '+(net.up?'UP':'DOWN')+(net.ip?' 192.0.2.10/24':'');
+ if(line==='ip link set enp0s3 up'){net.up=true;return ''}
+ if(line==='ip addr add 192.0.2.10/24 dev enp0s3'&&net.up){net.ip=true;return ''}
+ if(line==='ip route add default via 192.0.2.1'&&net.ip){net.route=true;return ''}
+ if(line==='ip route')return (net.route?'default via 192.0.2.1 dev enp0s3\n':'')+(net.ip?'192.0.2.0/24 dev enp0s3':'(маршрутов нет)');
+ if(packages.has('openssh-server')){
+  if(line==="echo 'PermitRootLogin no' > /etc/ssh/sshd_config.d/10-lab.conf"){ssh.conf=true;fs.set('/etc/ssh/sshd_config.d/10-lab.conf','PermitRootLogin no');return ''}
+  if(line==='sshd -T')return 'port 22\npermitrootlogin '+(ssh.conf?'no':'prohibit-password')+'\npubkeyauthentication yes';
+  if(cmd==='systemctl'&&['ssh','ssh.service'].includes(b)&&!c){
+   if(['enable','disable'].includes(arg)){ssh.enabled=arg==='enable';return 'ssh.service '+(ssh.enabled?'enabled':'disabled')}
+   if(['start','stop','restart'].includes(arg)){ssh.on=arg!=='stop';return ''}
+   if(arg==='status')return 'ssh.service — OpenSSH server\nLoaded: loaded ('+(ssh.enabled?'enabled':'disabled')+')\nActive: '+(ssh.on?'active (running)':'inactive (dead)');}}
+ return null;
+}
+function replay(line){
+ print('root@lab:'+here+'# '+line);
+ const target=Object.hasOwn(variants,line)?variants[line]:line;
+ const res=execute(/^(mkdir|touch|cd|ls) /.test(line)&&line!=='mkdir -p lab'?line:target);
+ if(res===null){print('Проверьте команду, аргументы и порядок действий.');return false}
+ if(res)print(res);
+ if(index===0){
+  const goal=steps[0].indexOf(Object.hasOwn(introAliases,target)?introAliases[target]:target);
+  if(goal>=0)firstDone.add(goal);
+  passed=firstDone.size
+ }else if(target===steps[index][passed])passed++;
+ if(index===1&&passed===4&&(here!=='/root/lab'||!fs.has('/root/lab/notes.txt'))){
+  passed=fs.get('/root/lab')==='dir'?(here==='/root/lab'?2:1):0;
+  print('Проверьте текущий каталог и путь к созданному файлу.');
+ }
+ if(index===5&&passed>=4&&(!ssh.enabled||!ssh.on))passed=ssh.enabled?3:2;
+ return true;
+}
+function save(){if(!seed.adminOwn&&!seed.readOnly&&!seed.review)parent.postMessage({type:'course-save',work:{completed,terminal:records,solved:[...solved],layoutVersion:2}},'*')}
+function freshShell(){
+ firstDone.clear();$('lab-goals').querySelector('p').textContent='';
+ log.classList.remove('has-help');log.textContent='';field.value='';passed=0;here='/root';users=new Map([['root',0]]);packages=new Set();net={};ssh={};
+ fs=new Map(['/','/root','/home','/etc','/tmp','/usr','/var'].map(x=>[x,'dir']));fs.set('/tmp/demo.deb','Учебный пакет');fs.set('/etc/os-release','PRETTY_NAME="Ubuntu 26.04 LTS"');
+}
+const trial=$('trial'),src=$('trial-source'),note=$('trial-note');
+function noteText(message,error=false){
+ note.textContent=message;note.dataset.error=String(error);
+}
+function restore(){
+ src.value=baseline[index].join('\n');
+ src.rows=Math.min(8,Math.max(3,baseline[index].length));src.scrollTop=0;
+ src.dispatchEvent(new CustomEvent('trial-change'));
+ records[index]=baseline[index].slice();
+ $('run-copy').disabled=!src.value.trim();
+ noteText(src.value.trim()?'Команд в оригинале · '+baseline[index].length:'В этом уроке нет сохранённых команд');
+ freshShell();prompt='shell';print('Учебный терминал · нажмите «Запустить копию»');render();
+}
+function runTrial(){
+ const lines=src.value.split(/\r?\n/).map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean);
+ if(!lines.length||lines.length>100||lines.some(x=>x.length>160)){
+  noteText('До 100 команд, до 160 символов в строке.',true);return;
+ }
+ freshShell();prompt='shell';records[index]=[];
+ let failed=0;
+ for(const line of lines){
+  if(replay(line))records[index].push(line);
+  else failed++;
+ }
+ const result='Выполнено '+(lines.length-failed)+' из '+lines.length+' · шагов по заданию '+passed+' из '+steps[index].length;
+ print('\n'+result);
+ if(log.scrollHeight<=log.clientHeight+30)log.scrollTop=0;
+ noteText(result,failed>0);render();
+ const tools=document.querySelector('.trial-actions').getBoundingClientRect();
+ const shell=trial.querySelector('.shell').getBoundingClientRect();
+ const visibleTo=log.getBoundingClientRect().bottom;
+ const shift=visibleTo<=innerHeight-12?0:Math.min(shell.bottom-innerHeight+16,tools.top-98);
+ if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+}
+if(seed.review){
+ trial.hidden=false;trial.append(document.querySelector('.shell'));
+ $('run-copy').after($('reset'));$('reset').textContent='Вернуть оригинал';
+ $('history').querySelector('summary').textContent='Исходные команды студента';
+ $('run-copy').onclick=runTrial;
+ src.addEventListener('input',()=>{
+  $('run-copy').disabled=!src.value.trim();
+  noteText('Копия изменена. Запустите её для проверки.');
+ });
+ src.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();runTrial()}});
+ window.addEventListener('pagehide',restore);
+ const last=baseline.reduce((pos,lines,i)=>lines.length?i:pos,-1);
+ if(last>=0)index=last;
+}
+function show(i){
+ if(!allowed(i))return;
+ delete document.body.dataset.supplement;extraRoot.hidden=true;
+ document.querySelectorAll('video').forEach(v=>v.pause());index=i;freshShell();
+ pages.forEach((p,j)=>{p.hidden=i!==j;p.classList.toggle('active',i===j)});
+ pages[i].prepend($('step'));
+ $('step').textContent=part(i)+' · Урок '+(2*i+1)+' из '+totalLessons+' · 10 минут';
+ outcome.textContent=recap[i];
+ clearCheck();answer.value='';$('result-question').textContent=questions[index][0];
+ log.textContent='';print('Ubuntu 26.04 LTS · Учебная среда');
+ if(seed.review){$('trial-name').textContent='Урок '+(2*i+1)+' · '+title(i);restore()}else if(seed.readOnly){$('help').hidden=true;prompt='shell';$('command').hidden=true;$('reset').hidden=true;$('history').open=true}
+ if(prompt==='password')prompt='login';
+ if(prompt!=='shell')print('Учебный вход: root / toor');
+ else if(!seed.review)for(const cmd of records[i])replay(cmd);
+ if(prompt!=='shell'&&canSave&&records[i].length){
+  const greeting=log.textContent;
+  for(const cmd of records[i])replay(cmd);
+  log.textContent=greeting;
+ }
+ render();window.scrollTo(0,0);window.dispatchEvent(new Event('module-ui-update'));
+}
+function submit(){
+ if(!extraRoot.hidden)return;
+ if(seed.readOnly&&!seed.review)return;
+ let line=field.value.trim().replace(/\s+/g,' ');field.value='';field.focus();if(!line)return;
+ if(/^(?:[-–—]{0,2}\s*help|справка|\?)(?:\s+.*)?$/i.test(line)||/^\S+\s+--help$/i.test(line)){
+  showHelp(line.replace(/^[-–—]{0,2}\s*(help|справка|\?)\s*|\s+--help$/ig,'').trim().toLowerCase());return
+ }
+ if(prompt==='login'){prompt=line==='root'?'password':'login';print(prompt==='password'?'login: root':'Введите учебный логин root.')}
+ else if(prompt==='password'){if(line==='toor'){prompt='shell';freshShell();print('Welcome to Ubuntu 26.04 LTS');for(const cmd of records[index])replay(cmd)}
+ else{prompt='login';print('Неверный учебный пароль. Повторите вход.');}}
+ else if(line==='exit'){prompt='login';passed=0;show(index)}
+ else if(!seed.review&&records[index].length>=100)print('Журнал заполнен. Нажмите «Начать урок заново».');
+ else {
+   const before=passed,notice=$('lab-goals').querySelector('p');
+   notice.textContent='';
+   if(!replay(line)){render();return}
+   if(passed===before&&passed<steps[index].length){
+    notice.textContent=index===0?'Команда выполнена. Для зачёта выполните другой пункт из списка.':'Команда выполнена. Сейчас ожидается шаг '+(passed+1)+' «'+goals[index][passed]+'».'
+   }
+   records[index].push(line);
+  if(seed.review){if(records[index].length>100)records[index].shift();noteText('Команда выполнена в тренажёре. Копия в редакторе не менялась.')}
+  else save()
+ }
+ render()
+}
+// The highlighter is a sibling. Keep its tail in view on long lines.
+function syncCaret(){
+ const end=field.selectionStart===field.value.length&&field.selectionEnd===field.selectionStart&&field.type==='text';
+ field.classList.toggle('at-end',end);
+ const layer=field.nextElementSibling;
+ if(end&&document.activeElement===field&&layer?.matches('.code-mirror:not([hidden])'))layer.scrollLeft=layer.scrollWidth
+}
+let caretRaf=0;
+function queueCaret(){if(!caretRaf)caretRaf=requestAnimationFrame(()=>{caretRaf=0;syncCaret()})}
+for(const event of ['focus','input','keyup','select','click','compositionend','scroll'])field.addEventListener(event,queueCaret);
+document.addEventListener('selectionchange',()=>{if(document.activeElement===field)queueCaret()});
+window.addEventListener('resize',queueCaret);
+field.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}
+ else if(prompt==='shell'&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();cursor=Math.min(records[index].length,Math.max(0,cursor+(e.key==='ArrowUp'?-1:1)));field.value=records[index][cursor]||''}});
+$('enter').onclick=submit;
+$('reset').onclick=()=>{if(seed.review){restore()}else if(!seed.readOnly){records[index]=[];solved.delete((2*index)+':result');show(index);save()}};
+$('next').onclick=()=>{
+ if($('next').disabled)return;
+ if(canSave&&2*index===completed){
+  if(passed!==steps[index].length||!confirmed)return;
+  completed++;save();
+  if(completed===totalLessons){$('next').disabled=true;window.dispatchEvent(new Event('module-ui-update'));return}
+ }
+ if(index<extraLessons.length){render();openExtra(index)}
+};
+window.addEventListener('message',e=>{if(e.source!==parent)return;if(e.data?.type==='course-theme'&&['light','dark'].includes(e.data.mode))document.documentElement.dataset.theme=e.data.mode;
+ if(e.data?.type==='course-go'&&/^#lesson-\d+$/.test(e.data.hash))go(Number(e.data.hash.slice(8)))});
+show(index);
+if(completed%2&&completed<totalLessons&&!seed.review&&!seed.adminOwn)openExtra(index);
+})();
+</script><script>
+(()=>{
+ if(!window.VTTCue)return;
+ const cueSheets=[[[0.32,2.429,"Представьте, что вы включили компьютер."],[2.572,6.234,"Экран загорелся, но вместо рабочего стола вы видите только терминал."],[6.435,8.881,"Как понять, какая система перед вами?"],[9.28,10.394,"Начнём с ядра."],[10.537,14.208,"В Linux именно ядро распределяет память и управляет устройствами."],[14.409,17.074,"Добавьте к нему программы и средства обновления."],[17.217,18.693,"Получится дистрибутив."],[19.82,21.467,"Сравним два дистрибутива."],[21.61,23.306,"Ubuntu основана на Debian."],[23.449,27.444,"Здесь программы обычно устанавливают с помощью APT из пакетов формата DEB."],[27.646,30.685,"А в Fedora используют пакеты RPM и менеджер DNF."],[30.828,35.334,"Вот почему перед установкой стоит уточнить, для какой системы написана инструкция."],[36.52,38.919,"Какую версию выбрать для аудитории?"],[39.318,43.923,"Если нужны браузер, редактор и привычные окна, удобно работать с Ubuntu Desktop."],[44.125,46.833,"Для файлового сервера хватит и командной строки."],[46.976,49.194,"В таком случае подойдёт Ubuntu Server."],[49.337,51.846,"Многие команды в обеих версиях совпадают."],[53.02,54.866,"Вернёмся к нашему терминалу."],[55.009,57.871,"Команда в первой строке покажет сведения о системе."],[58.014,59.327,"Найдите поле ID."],[59.47,61.117,"Видите слово ubuntu?"],[61.517,63.796,"Теперь мы знаем, какие инструкции искать."],[63.939,66.098,"А в тренажёре выясним ещё две вещи."],[66.241,69.412,"Кто вошёл в систему и в какой папке мы находимся?"]],[[0.32,4.447,"Представьте, что вам прислали путь к файлу, а вы не знаете, с чего начать."],[4.649,6.266,"Посмотрите на первый символ."],[6.409,9.46,"Косая черта в начале пути означает корневой каталог."],[9.603,12.231,"От него расходятся все ветви файловой системы."],[12.374,15.645,"Домашняя папка студента расположена на одной из этих ветвей."],[16.82,18.668,"Сравните две строки на экране."],[18.811,21.156,"Первая строка задаёт полный путь от корня."],[21.299,24.319,"Он сработает из любой папки, если у вас есть доступ."],[24.462,26.576,"Во второй строке только имя каталога."],[26.719,29.752,"Система будет искать его там, где вы сейчас находитесь."],[29.954,31.932,"Такой путь называется относительным."],[33.12,35.364,"Подготовим место для лабораторной работы."],[35.507,37.923,"Командой из первой строки создайте папку."],[38.065,40.246,"Затем перейдите в него командой cd."],[40.389,42.119,"Теперь создайте файл заметок."],[42.262,46.054,"Если вызвать touch ещё раз с тем же именем, содержимое файла сохранится."],[46.256,48.578,"Обновится время доступа и изменения."],[49.72,53.09,"После выполнения команды терминал снова показал приглашение."],[53.292,55.448,"Как убедиться, что всё получилось?"],[55.847,58.664,"Первая команда на экране покажет, где вы находитесь."],[58.807,60.712,"Вторая выведет список файлов."],[60.855,64.981,"Если заметок нет, проверьте, в какую папку вы перешли перед созданием файла."]],[[0.32,4.245,"На компьютере в аудитории нужно установить программу и написать конспект."],[4.446,7.762,"Для установки системного пакета нужны права администратора."],[7.964,10.879,"А для конспекта достаточно обычной учётной записи."],[11.022,15.372,"С ней меньше риск случайно изменить системные файлы или затронуть чужую работу."],[16.52,19.454,"Как узнать, под чьим именем открыт терминал?"],[19.854,21.02,"Введите whoami."],[21.163,23.156,"Теперь посмотрите на вторую команду."],[23.299,26.648,"Она покажет числовой идентификатор студента и его группы."],[26.849,31.552,"Система использует эти номера, чтобы определить владельца файла и проверить права доступа."],[32.72,35.301,"Создадим отдельную учётную запись для студента."],[35.444,38.419,"Обратите внимание на параметр после названия команды."],[38.562,42.309,"Дефис и буква эм означают, что нужно создать ещё и домашнюю папку."],[42.51,44.697,"А кто сейчас работает в терминале?"],[45.096,46.805,"По-прежнему администратор."],[46.948,49.349,"Создание пользователя не переключает сеанс."],[50.52,53.411,"Допустим, вы хотите поделиться конспектом с группой."],[53.554,57.505,"Читать его можно всем одногруппникам, а исправлять будете только вы."],[57.707,59.721,"Какие права вы дадите группе?"],[60.12,61.535,"Достаточно чтения."],[61.678,65.765,"В тренажёре создайте пользователя и проверьте, где появилась его домашняя папка."]],[[0.32,3.105,"Какая программа занимает почти всю память?"],[3.505,5.702,"Разобраться поможет монитор процессов."],[5.845,7.211,"Как его установить?"],[7.611,10.13,"В Ubuntu есть список источников пакетов."],[10.273,12.708,"Такие хранилища называют репозиториями."],[12.851,17.147,"В самом пакете находятся файлы программы и сведения о том, что ей нужно для работы."],[18.32,20.399,"Здесь легко перепутать два действия."],[20.542,23.121,"Сначала обновляем список доступных версий."],[23.264,25.9,"Сами программы на этом этапе остаются прежними."],[26.043,28.742,"Затем указываем, какой пакет хотим установить."],[28.885,31.654,"Менеджер пакетов подбирает нужные библиотеки."],[31.797,34.875,"Такие дополнительные компоненты называют зависимостями."],[36.02,38.623,"Теперь преподаватель дал вам готовый файл пакета."],[38.766,41.553,"Посмотрите, где в команде указан путь к этому файлу."],[41.696,44.679,"Установщик возьмёт пакет прямо из временного каталога."],[44.822,47.303,"Если чего-то не хватает, он об этом сообщит."],[47.446,50.303,"Получить недостающие зависимости придётся отдельно."],[51.42,52.954,"Третий вариант — Snap."],[53.097,55.892,"В таком пакете часто уже есть нужные библиотеки."],[56.035,59.011,"За установку и обновления отвечает отдельная служба."],[59.154,61.733,"Попробуйте все три способа в учебном терминале."],[61.876,66.474,"Вспомните, в каком случае вы указали имя пакета, а в каком передали путь к файлу."]],[[0.32,4.758,"Соседний компьютер в аудитории доступен, а ваш не подключается к сети."],[4.96,6.605,"С чего начать проверку?"],[7.004,8.546,"Посмотрите на две строки."],[8.689,11.216,"Вверху указано имя сетевого интерфейса."],[11.359,12.84,"Ниже записан адрес."],[12.983,17.413,"Даже если интерфейс включён, для работы в нашей сети ему ещё нужен подходящий адрес."],[18.52,21.891,"Что означает число двадцать четыре после косой черты?"],[22.29,24.442,"Это длина сетевого префикса в битах."],[24.585,27.88,"В нашем примере сравните первые три числа в обоих адресах."],[28.082,29.306,"Они совпадают."],[29.449,33.313,"Машины находятся в одной подсети и могут обмениваться данными напрямую."],[34.42,36.508,"А если адресат в другой сети?"],[36.908,41.31,"Когда более точного маршрута нет, компьютер отправляет данные на шлюз по умолчанию."],[41.512,43.735,"Служба DNS решает другую задачу."],[43.878,46.035,"Она помогает узнать адрес по имени."],[46.178,50.85,"Если сервер доступен по адресу, но не по имени, стоит проверить настройки этой службы."],[52.02,53.355,"Соберём всё вместе."],[53.498,57.0,"Первая команда показывает состояние интерфейсов и их адреса."],[57.202,59.242,"Вторая выводит таблицу маршрутов."],[59.385,63.07,"В тренажёре включите интерфейс, назначьте ему адрес и задайте шлюз."],[63.272,65.225,"Затем снова проверьте таблицу."],[65.368,67.872,"В ней должен появиться маршрут по умолчанию."]],[[0.32,4.548,"Преподаватель открывает терминал на ноутбуке, чтобы поработать на учебном сервере."],[4.749,7.214,"Какая сторона начинает соединение?"],[7.613,8.992,"Клиент на ноутбуке."],[9.135,11.826,"А на сервере запрос принимает служба SSH."],[11.969,16.503,"На этом уроке мы разберём её работу в тренажёре, без подключения к реальным компьютерам."],[17.62,22.111,"Представьте, что вы включили автозапуск, а служба по-прежнему остановлена."],[22.312,23.427,"Это ошибка?"],[23.826,24.919,"Не обязательно."],[25.062,28.123,"Первая команда задаёт поведение при загрузке компьютера."],[28.325,30.575,"Вторая запускает службу прямо сейчас."],[30.718,33.168,"В нашем тренажёре это два отдельных действия."],[34.32,37.071,"Посмотрите на вывод команды проверки состояния."],[37.214,40.328,"В первой строке видно, настроен ли автоматический запуск."],[40.529,42.848,"Во второй — работает ли служба сейчас."],[42.991,48.726,"Если вы видите работающий процесс, можно ли обещать, что он запустится и после перезагрузки?"],[49.125,50.998,"Сначала проверьте первую строку."],[52.12,55.025,"Осталось проверить, правильно ли записаны настройки."],[55.168,58.213,"В нашей лаборатории прямой вход под именем root запрещён."],[58.415,61.183,"Команда на экране выводит итоговую конфигурацию."],[61.326,64.512,"Найдите параметр из второй строки и проверьте его значение."],[64.713,68.947,"Теперь вы можете отдельно проверить настройки, состояние службы и автозапуск."]]];
+ document.querySelectorAll('figure.briefing video').forEach((video,index)=>{
+  if(!video.addTextTrack||!cueSheets[index])return;
+  const track=video.addTextTrack('captions','Русский','ru');
+  for(const [start,end,text] of cueSheets[index]){
+   const cue=new VTTCue(start,end,text);
+   track.addCue(cue);
+  }
+  track.mode='disabled';
+ });
+})();
+</script></body></html>

@@ -1,0 +1,78 @@
+<style>
+.lesson-video{height:auto!important;max-height:none!important}
+.lesson-player{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid #8a653d;border-radius:12px;background:#12100e;box-shadow:0 2px 12px #0003;isolation:isolate}
+.lesson-player video{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-height:none!important;margin:0!important;object-fit:contain!important;border-radius:0!important}
+.lesson-player .player-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1}
+.lesson-player.started .player-poster{display:none}
+.player-toggle{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:grid;place-items:center;width:58px!important;height:58px!important;min-width:0!important;min-height:44px;padding:0!important;border:1px solid #f3bc61!important;border-radius:50%!important;background:#24180de8!important;color:#ffd17a!important;cursor:pointer;box-shadow:0 3px 20px #0006;transition:opacity .15s}
+.player-toggle .play-symbol{width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;border-left:16px solid currentColor;margin-left:4px}
+.player-toggle .pause-symbol{width:17px;height:20px;border-left:6px solid currentColor;border-right:6px solid currentColor}
+.lesson-player.playing:not(:hover):not(:focus-within):not(.show-toggle) .player-toggle{opacity:0;pointer-events:none}
+.player-toggle:focus-visible{outline:3px solid #fff3d6;outline-offset:3px}
+.player-status{font-size:.85rem;margin:6px 0 0}
+.player-status:empty{display:none}
+.lesson-player:fullscreen{width:100vw;height:100dvh;aspect-ratio:auto;border:0;border-radius:0}
+.lesson-player:fullscreen video{object-fit:contain!important}
+.lesson-player:fullscreen .player-toggle{width:68px!important;height:68px!important}
+aside nav a[href^="#lesson-"]{display:flex!important;align-items:center!important;gap:12px;padding-left:44px!important}
+aside nav a[href^="#lesson-"]::before,aside nav a[href^="#lesson-"]::after{top:50%!important;transform:translateY(-50%)!important}
+html[data-theme] body :is(nav,#toc) .portal-marked-entry{display:flex!important;align-items:center!important}
+html[data-theme] body :is(nav,#toc) .portal-lesson-marker{align-self:center!important;position:static!important;top:auto!important;transform:none!important;margin-top:0!important;margin-bottom:0!important;flex-shrink:0!important}
+html[data-theme] body :is(nav,#toc) .portal-lesson-title{min-width:0;flex:1}
+@media(max-width:600px){.lesson-video{padding:8px!important;margin:12px 0 20px!important}.player-toggle{width:48px!important;height:48px!important}.lesson-player{border-radius:8px}}
+@media(prefers-reduced-motion:reduce){.player-toggle{transition:none}}
+</style>
+<script>
+(()=>{
+ function pausePlayer(video){
+  video.pause();
+  if(document.pictureInPictureElement===video)document.exitPictureInPicture().catch(()=>{});
+  const full=document.fullscreenElement;
+  if(full&&full.contains(video))document.exitFullscreen().catch(()=>{});
+ }
+ function initLessonPlayers(){
+ document.querySelectorAll('.lesson-video video').forEach(video=>{
+  if(video.closest('.lesson-player'))return;
+  const frame=document.createElement('div');frame.className='lesson-player';
+  video.before(frame);frame.append(video);
+  const poster=document.createElement('img');poster.className='player-poster';poster.alt='';poster.src=video.poster;frame.append(poster);
+  const toggle=document.createElement('button');toggle.type='button';toggle.className='player-toggle';frame.append(toggle);
+  const symbol=document.createElement('span');symbol.setAttribute('aria-hidden','true');toggle.append(symbol);
+  const status=document.createElement('p');status.className='player-status';status.setAttribute('role','status');frame.after(status);
+  function state(){
+   const playing=!video.paused&&!video.ended;
+   frame.classList.toggle('playing',playing);
+   symbol.className=playing?'pause-symbol':'play-symbol';
+   toggle.setAttribute('aria-label',playing?'Пауза':'Воспроизвести видео');
+   toggle.title=playing?'Пауза':'Воспроизвести видео';
+  }
+  async function changePlayback(){
+   status.textContent='';
+   if(video.paused){try{await video.play()}catch{status.textContent='Не удалось запустить видео. Повторите попытку.'}}
+   else video.pause();
+   state();
+  }
+  toggle.addEventListener('click',changePlayback);
+  video.addEventListener('play',()=>{
+   frame.classList.add('started');
+   document.querySelectorAll('.lesson-video video').forEach(other=>{if(other!==video)other.pause()});
+   state();
+  });
+  ['pause','ended'].forEach(event=>video.addEventListener(event,state));
+  video.addEventListener('error',()=>{status.textContent='Видео временно недоступно. Обновите страницу.';state()});
+  let touchTimer;
+  frame.addEventListener('pointermove',()=>{
+   frame.classList.add('show-toggle');clearTimeout(touchTimer);
+   touchTimer=setTimeout(()=>frame.classList.remove('show-toggle'),1600);
+  });
+  state();
+ });
+ }
+ window.initLessonPlayers=initLessonPlayers;
+ initLessonPlayers();
+ new MutationObserver(()=>{
+  document.querySelectorAll('article[hidden] video').forEach(pausePlayer);
+ }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+ window.addEventListener('pagehide',()=>document.querySelectorAll('video').forEach(pausePlayer));
+})();
+</script>

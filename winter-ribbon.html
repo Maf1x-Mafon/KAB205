@@ -1,0 +1,295 @@
+<style>
+/* One cable fills the actual width. The last socket is the light switch. */
+.holiday-strip{
+ --wire:#648976;--metal:#a7ab90;--shade:#1f463e;
+ position:relative;display:block;isolation:isolate;width:100%;height:64px;
+ flex:0 0 64px;box-sizing:border-box;pointer-events:none;line-height:0;
+}
+html[data-theme=light] .holiday-strip{--wire:#47725d;--metal:#668371;--shade:#1d4434}
+.holiday-strip>svg{display:block;width:100%;height:100%;max-width:none;overflow:visible}
+
+.holiday-strip .bulb{opacity:.98}
+.holiday-strip .glow{opacity:.9}
+html[data-theme=light] .holiday-strip .glass{stroke:#633c2255;stroke-width:.8px}
+html[data-holiday=off] .holiday-strip .glow{display:none}
+html[data-holiday=off] .holiday-strip .bulb{opacity:.32;filter:saturate(.38)}
+@keyframes winter-pulse{
+ 0%,100%{opacity:.56} 14%{opacity:1} 29%{opacity:.92} 48%{opacity:.55} 74%{opacity:.82}
+}
+@keyframes winter-halo{0%,43%,100%{opacity:.19}14%{opacity:1}25%{opacity:.65}72%{opacity:.48}}
+@media (prefers-reduced-motion:no-preference){
+ html[data-holiday=on][data-holiday-motion=on] .holiday-strip .bulb{animation:winter-pulse 4.8s ease-in-out var(--phase) infinite}
+ html[data-holiday=on][data-holiday-motion=on] .holiday-strip .glow{animation:winter-halo 4.8s ease-in-out var(--phase) infinite}
+ html[data-holiday=on][data-holiday-motion=on] .winter-scene>path:first-of-type{animation:winter-pulse 4.8s ease-in-out infinite}
+ html[data-winter-paused] .winter-scene>path:first-of-type{animation-play-state:paused!important}
+}
+html[data-winter-paused] .holiday-strip :is(.bulb,.glow),html[data-winter-paused] .kab-snow i{animation-play-state:paused!important}
+html[data-holiday] body{isolation:isolate}
+body>.kab-snow{display:none}
+@keyframes kab-drift{from{transform:translate3d(0,calc(-1 * var(--fall)),0)}50%{transform:translate3d(var(--breeze),calc(-.5 * var(--fall)),0)}to{transform:translate3d(0,0,0)}}
+@media (prefers-reduced-motion:no-preference){
+ html[data-holiday-motion=on] body>.kab-snow.falling{
+  display:block;position:fixed;inset:0;pointer-events:none;overflow:clip;z-index:-1;contain:strict;
+  opacity:.46;color:#d9eeff;user-select:none
+ }
+ html[data-theme=light][data-holiday] body>.kab-snow{opacity:.34}
+ html[data-theme=light] body>.kab-snow i{background-image:var(--day-flakes)}
+ html:not([data-theme=light]) body>.kab-snow i{background-image:var(--night-flakes)}
+ body>.kab-snow>span{position:absolute;display:block;inset:0}
+ body>.kab-snow i{
+  position:absolute;display:block;inset:0 -36px calc(-1 * var(--fall));background-repeat:repeat;
+  animation:kab-drift var(--speed) linear infinite
+ }
+}
+
+@media print{.holiday-strip,.kab-snow{display:none!important}}
+html[data-theme] .unified-header .admin-brand{position:relative;overflow:visible}
+html[data-theme] .admin-brand svg.winter-cap{
+ display:block!important;position:absolute!important;z-index:2;pointer-events:none;
+ width:32px!important;height:24px!important;top:-10px;left:-5px;
+ transform:rotate(-9deg);overflow:visible;filter:drop-shadow(0 1px 1px #12140e33)
+}
+html[data-theme] .holiday-strip~main.catalog:not(.season-settings){padding-top:clamp(16px,2.4vw,36px)!important}
+html[data-theme] main.catalog:has(.admin-module-grid) .module-section-header h1{font-size:clamp(30px,3vw,48px)}
+@media(max-width:767px){
+ .holiday-strip{height:56px;flex-basis:56px}
+ html[data-theme] .admin-brand svg.winter-cap{top:-8px;width:29px!important;height:22px!important}
+}
+@media(min-width:768px){
+ html[data-theme] .holiday-strip~main.messenger-page{height:calc(100dvh - var(--winter-chat-offset,210px))!important}
+}
+html.winter-module .holiday-strip{
+ position:fixed;inset:0 0 auto;z-index:9000;height:26px;width:100%;margin:0
+}
+html.winter-module{scroll-padding-top:42px!important;--frost-top:var(--surface,transparent)}
+
+html.winter-module .holiday-strip{background:var(--frost-strip,var(--frost-top))}
+@media(max-width:767px){
+ html.winter-module{scroll-padding-top:81px!important}
+
+ html.winter-module .holiday-strip:before{content:'';position:absolute;inset:100% 0 auto;height:49px;background:var(--frost-top);box-shadow:0 3px 8px #0001}
+ html.winter-module body .holiday-strip{box-shadow:none}
+ html.winter-module body.has-lesson-drawer :is(main,#layout>main){padding-top:84px!important}
+}
+html.winter-module body .module-home-link{top:26px!important}
+html.winter-module body.admin-work-review>.breadcrumbs{padding-top:25px!important}
+html.winter-module[data-theme] body:is(.student-lesson,.staff-lesson).has-lesson-drawer:before{
+ background:var(--lesson-ribbon-paper,var(--lesson-paper))!important;left:var(--lesson-ribbon-edge,0px)!important
+}
+</style>
+<template id="winter-hat"><!--winter-hat--></template>
+<!--winter-switch-->
+<script>
+(()=>{
+ const cfg=__WINTER_OPTIONS__, root=document.documentElement;
+ const inline=cfg.module;
+ let snowfall=()=>{},initialPaint=true;
+ if(cfg.animation){
+   const layers=[];
+   // Two tiled layers, independent of the number of cards.
+   const snow=document.createElement('div');
+   snow.className='kab-snow';snow.setAttribute('aria-hidden','true');
+   function layer(w,h,time,breeze,points){
+     const tile=document.createElement('i');
+     tile.style.cssText='--speed:'+time+'s;--fall:'+h+'px;--breeze:'+breeze+'px';
+     let flakes='';
+     for(const [x,y,r,k] of points){
+       if(!k){flakes+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#d3eaff"/>';continue}
+       const ray=k===1?'M0 0V-8M-2.8-6 0-3.6 2.8-6':k===2?'M0 0V-9M-2-7 0-5 2-7M-2-4 0-2 2-4':'M0 0V-7M0-7 1.7-4 0-2-1.7-4Z';
+       flakes+='<g transform="translate('+x+' '+y+') scale('+(r/9)+') rotate('+(x%50)+')" stroke="#c6e5fc" stroke-width="1.25" stroke-linecap="round" fill="none">';
+       for(let i=0;i<6;i++)flakes+='<path d="'+ray+'" transform="rotate('+(i*60)+')"/>';
+       flakes+='</g>';
+     }
+     const texture=art=>'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'+art+'</svg>')+'")';
+     tile.style.setProperty('--night-flakes',texture(flakes));
+     tile.style.setProperty('--day-flakes',texture(flakes.replaceAll('#c6e5fc','#52749c').replaceAll('#d3eaff','#7794b6')));
+     const band=document.createElement('span');
+     band.append(tile);snow.append(band);
+     layers.push({band,tile,velocity:h/(time*1000),changes:[]})
+   }
+   layer(483,352,28,-14,[[35,156,1.3],[290,53,1.5],[84,98,.9],[402,276,1.2],[165,235,5,1],[241,300,.9],[345,151,6,3],[450,23,1.3],[98,336,1.2],[380,218,.8],[220,130,.9]]);
+   layer(607,423,21,22,[[54,64,7.5,2],[346,333,5.3,1],[445,88,1.4],[598,245,1.7],[227,189,1.4],[486,286,8,1],[115,285,1.6],[263,28,7,3]]);
+   document.body.append(snow);
+   // Clip the two moving textures at each change in emission. The leading
+   // and trailing edges travel at the speed of that layer, even after a
+   // quick second click. No frame loop while the snowfall is steady.
+   const motion=matchMedia('(prefers-reduced-motion: no-preference)');
+   let lit,frame=0;
+   function renderBands(){
+     frame=0;
+     if(document.hidden||!motion.matches)return;
+     let moving=false;
+     const height=snow.clientHeight;
+     for(const layer of layers){
+       const {band,tile,changes,velocity}=layer;
+       const time=tile.getAnimations()[0]?.currentTime||0;
+       while(changes.length && (time-changes.at(-1))*velocity>=height)changes.pop();
+       if(!changes.length){
+         band.style.clipPath=lit?'none':'inset(100% 0 0)';
+         continue
+       }
+       moving=true;
+       let top=0,visible=lit;
+       const edges=[];
+       for(const change of [...changes,null]){
+         const bottom=change===null?height:Math.max(0,(time-change)*velocity);
+         if(visible&&bottom>top)edges.push('0 '+top+'px','100% '+top+'px','100% '+bottom+'px','0 '+bottom+'px');
+         visible=!visible;top=bottom
+       }
+       band.style.clipPath=edges.length?'polygon('+edges.join(',')+')':'inset(100% 0 0)';
+     }
+     if(moving)frame=requestAnimationFrame(renderBands);
+     else if(!lit)snow.classList.remove('falling')
+   }
+   snowfall=on=>{
+     if(lit===on)return;
+     const initial=lit===undefined;
+     lit=on;
+     if(initial&&!lit)return;
+     snow.classList.add('falling');
+     if(!initial && motion.matches){
+       for(const {tile,changes} of layers)changes.unshift(tile.getAnimations()[0]?.currentTime||0)
+     }
+     cancelAnimationFrame(frame);renderBands()
+   };
+   document.addEventListener('visibilitychange',()=>{
+     if(!document.hidden){cancelAnimationFrame(frame);renderBands()}
+   });
+   motion.addEventListener('change',()=>{
+     cancelAnimationFrame(frame);
+     for(const layer of layers)layer.changes.length=0;
+     snow.classList.toggle('falling',lit);renderBands()
+   });
+ }
+ const strip=document.createElement('div');
+ strip.className='holiday-strip';
+ const ns='http://www.w3.org/2000/svg';
+ const art=document.createElementNS(ns,'svg');
+ art.setAttribute('aria-hidden','true');
+ strip.append(art);
+ const brand=document.querySelector('.unified-header .admin-brand');
+ const header=document.querySelector('.unified-header,header.admin-header');
+ const anchor=document.querySelector('body>.breadcrumbs')||header;
+ const messenger=document.querySelector('main.messenger-page');
+ const control=document.getElementById('winter-button')?.content.firstElementChild.cloneNode(true);
+ if(inline){
+   root.classList.add('winter-module');
+   document.body.append(strip);
+   // Continue each surface up to the top edge, including the resizable sidebar.
+   let panel,content,frame=0;
+   const updateSurfaces=()=>{
+     frame=0;
+     const main=document.querySelector('#layout > main,body > main,main');
+     const side=document.querySelector('.lesson-drawer-panel,body > nav,#layout > nav,aside.ai-module-nav');
+     if(!main)return;
+     if(watch && (main!==content || panel!==side)){
+       watch.disconnect();watch.observe(main);if(side)watch.observe(side);
+       panel=side;content=main;
+     }
+     function surface(node){
+       for(;node;node=node.parentElement){
+         const shade=getComputedStyle(node).backgroundColor;
+         if(shade!=='transparent' && shade!=='rgba(0, 0, 0, 0)')return shade;
+       }
+       return 'Canvas';
+     }
+     const width=strip.clientWidth,paper=surface(main);
+     const edge=side && width>=768 ? Math.max(0,Math.min(side.getBoundingClientRect().right,width)) : 0;
+     // Match the fixed lesson toolbar, including the gutters outside the article.
+     strip.style.setProperty('--frost-top',paper);
+     strip.style.setProperty('--frost-strip',edge ? 'linear-gradient(90deg,'+surface(side)+' 0 '+edge+'px,'+paper+' '+edge+'px)' : paper);
+     document.body.style.setProperty('--lesson-ribbon-paper',paper);
+     document.body.style.setProperty('--lesson-ribbon-edge',edge+'px');
+   };
+   const queueSurface=()=>{if(!frame)frame=requestAnimationFrame(updateSurfaces)};
+   const watch=window.ResizeObserver?new ResizeObserver(queueSurface):null;
+   const themeWatch=new MutationObserver(queueSurface);
+   for(const node of [root,document.body])themeWatch.observe(node,{attributes:true,attributeFilter:['data-theme','class']});
+   window.addEventListener('resize',queueSurface,{passive:true});
+   window.addEventListener('load',queueSurface);
+   window.addEventListener('pageshow',queueSurface);
+   document.addEventListener('transitionend',e=>{if(e.propertyName==='background-color')queueSurface()});
+   updateSurfaces();
+ }else{
+   if(brand)brand.append(document.getElementById('winter-hat').content.cloneNode(true));
+   if(control)strip.append(control);
+   if(anchor)anchor.after(strip);else document.body.prepend(strip);
+ }
+ for(const id of ['winter-hat','winter-button'])document.getElementById(id)?.remove();
+ function paint(on){
+   root.dataset.holiday=on?'on':'off';
+   root.dataset.holidayMotion=cfg.animation?'on':'off';
+   if(!initialPaint)snowfall(on);
+   if(control){
+    control.setAttribute('aria-pressed',String(on));
+    control.title=on?'Выключить подсветку':'Включить подсветку';
+   }
+ }
+ function restore(){
+   // Sandboxed lessons start with the per-account value rendered by the server.
+   let saved;
+   try{
+     const cookie=document.cookie.split(/;\s*/).find(row=>row.startsWith(cfg.key+'='));
+     if(cookie)saved=cookie.slice(cfg.key.length+1);
+   }catch{}
+   if(!saved)try{saved=localStorage.getItem(cfg.key)}catch{}
+   if(saved==='on'||saved==='off')paint(saved==='on');
+ }
+ paint(cfg.lit);
+ restore();
+ initialPaint=false;snowfall(root.dataset.holiday==='on');
+ if(control){
+   control.addEventListener('click',()=>{
+     const next=root.dataset.holiday==='on'?'off':'on';
+     paint(next==='on');
+     try{document.cookie=cfg.key+'='+next+'; Domain=kab205.test; Path=/; Max-Age=31536000; SameSite=Lax; Secure'}catch{}
+     try{localStorage.setItem(cfg.key,next)}catch{}
+   });
+ }
+ window.addEventListener('storage',e=>{if(e.key===cfg.key)restore()});
+ window.addEventListener('pageshow',restore);
+ window.addEventListener('focus',restore);
+ document.addEventListener('visibilitychange',()=>{
+   root.toggleAttribute('data-winter-paused',document.hidden);
+   if(!document.hidden)restore();
+ });
+ const colors=['#ffca54','#ff695c','#63e3bb','#94c4ff','#ffb04e','#6fe1c4','#9bbfff','#ff877b'];
+ let last='';
+ function layout(){
+   if(messenger)messenger.style.setProperty('--winter-chat-offset',(strip.offsetTop+strip.offsetHeight+55)+'px');
+   const w=strip.clientWidth,h=strip.clientHeight;
+   if(!w||last===w+':'+h)return;
+   last=w+':'+h;
+   const n=Math.max(1,Math.round(w/(inline?(w<600?176:216):w<600?190:242)));
+   const span=w/n,drop=inline?8:h<60?17:21,scale=inline ? .74:h<60 ? .97:1.13;
+   let cable='M0 0',sockets='',lights='',pins='',defs='';
+   colors.forEach((c,i)=>{
+    defs+='<radialGradient id="wl'+i+'"><stop stop-color="#fff8d2"/><stop offset=".18" stop-color="'+c+'" stop-opacity=".87"/><stop offset=".57" stop-color="'+c+'" stop-opacity=".31"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>';
+   });
+   for(let arc=0;arc<n;arc++){
+     const x0=arc*span;
+     cable+='Q'+(x0+span/2)+' '+(drop*2)+' '+((arc+1)*span)+' 0';
+     if(arc)pins+='<path d="M'+(x0-3)+' 0h6l-3 3z" fill="#bc985b"/>';
+     for(let j=0;j<5;j++){
+       const inset=inline ? .11:Math.max(.115,24/span),t=inset+j*(1-2*inset)/4;
+       const x=x0+t*span,y=4*drop*t*(1-t);
+       if(control&&arc===n-1&&j===4){
+        control.style.left=(x-22)+'px';control.style.top=(y-1)+'px';continue
+       }
+       const i=arc*5+j,star=j===2,k=star?0:(arc*4+(j>2?j-1:j))%colors.length;
+       const pos='translate('+x.toFixed(2)+' '+y.toFixed(2)+') scale('+scale+')';
+       const shape=star?'<path class="glass" fill="currentColor" d="M0 5 2.45 10.1 8 11 4 15 5 20.6 0 18-5 20.6-4 15-8 11-2.45 10.1Z"/><path fill="#fff7de" d="M0 7 1 12 5 13 1 14 0 18-1 14-5 13-1 12Z"/>':
+        '<path class="glass" d="M-3.3 7H3.3C5 9 5.7 11 5.7 13.4C5.7 21.3-5.7 21.3-5.7 13.4Q-5.7 10-3.3 7" fill="currentColor"/><path d="M-1.9 9.5Q-3.7 11-3.4 13" stroke="#fff9dc" stroke-linecap="round" stroke-width="1.8" fill="none"/>';
+       sockets+='<g transform="'+pos+'"><path d="M0 0V6" stroke="var(--wire)" stroke-width="2"/><rect x="-3.3" y="3" width="6.6" height="4.3" rx="1" fill="var(--shade)" stroke="var(--metal)" stroke-width=".8"/><path d="M-2.6 5H2.6" stroke="var(--metal)"/></g>';
+       lights+='<g transform="'+pos+'" class="bulb" style="color:'+colors[k]+';--phase:'+(-4.8+(i%20)*.24).toFixed(2)+'s"><ellipse class="glow" cy="13" rx="19" ry="'+(inline?11:18)+'" fill="url(#wl'+k+')"/>'+shape+'</g>';
+     }
+   }
+   art.setAttribute('viewBox','0 0 '+w+' '+h);
+   art.innerHTML='<defs>'+defs+'</defs><path class="winter-wire" d="'+cable+'" fill="none" stroke="var(--wire)" stroke-width="'+(inline?1.9:2.3)+'"/><path d="'+cable+'" fill="none" stroke="#f4d18c" stroke-opacity=".48" stroke-dasharray="2 7" stroke-width=".95"/>'+pins+lights+sockets;
+ }
+ layout();
+ if(window.ResizeObserver){const observer=new ResizeObserver(layout);observer.observe(strip);if(header&&messenger)observer.observe(header)}
+ else window.addEventListener('resize',layout);
+})();
+</script>
+<!--winter-art-->

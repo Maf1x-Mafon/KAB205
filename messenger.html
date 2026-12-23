@@ -1,0 +1,663 @@
+<style>
+.peer-face{display:inline-flex;flex:none;position:relative;width:36px;height:36px;align-self:center}
+.peer-face[hidden]{display:none}
+.peer-face img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.peer-face .cdot{position:absolute;bottom:0;right:0;width:11px;height:11px;margin:0;box-shadow:0 0 0 2px var(--rim,#fff)}
+html[data-theme=dark] .peer-face{--rim:#211e1a}
+.messenger-sender .peer-face{width:26px;height:26px}
+.messenger-sender .cdot{display:none}
+html[data-theme] body main.messenger-page #messenger-title:has(.peer-face){display:flex!important;align-items:center;gap:10px;min-width:0;line-height:1.2}
+#messenger-title>span:last-child{min-width:0;overflow-wrap:anywhere}
+main.messenger-page .peer-time{display:block;font:400 12px/1.35 system-ui;color:inherit;opacity:.78;margin-top:3px;white-space:normal}
+@media(max-width:620px){.messenger-heading .peer-face{width:28px;height:28px}main.messenger-page .peer-time{font-size:11px}#messenger-title>span:last-child{font-size:13px}}
+</style><main class="messenger-page">
+ <aside class="messenger-sidebar"><h1>Мессенджер <span class="room-unread" id="messenger-total" role="status" hidden></span></h1><!--STUDENT_PICKER--><input type="search" id="chat-search" placeholder="Найти чат" aria-label="Поиск чатов" autocomplete="off"><p id="chat-no-match" role="status" hidden>Ничего не найдено</p><nav id="messenger-rooms" aria-label="Чаты"></nav>
+  <details id="chat-restore" hidden><summary>Вернуть чат</summary><p>Выберите чат, чтобы начать переписку заново. Старая история не вернётся.</p><div id="restore-rooms"></div><output id="restore-error" role="alert"></output></details>
+ </aside>
+ <section class="messenger-conversation" aria-label="Переписка">
+  <header class="messenger-heading">
+   <button id="chat-back" type="button" aria-label="К списку чатов"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><h2 id="messenger-title">Сообщения</h2>
+   <button id="chat-mute" type="button" aria-haspopup="dialog" aria-controls="chat-mute-dialog" disabled>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+     <path d="M18 10a6 6 0 0 0-12 0c0 5-2.5 5-2.5 7h17C20.5 15 18 15 18 10M10 20q2 2 4 0"/>
+     <path class="mute-strike" d="M3 3l18 18"/>
+    </svg>
+    <span>Уведомления</span>
+   </button>
+   <button id="resource-request" type="button" title="Запросить ресурсы" aria-label="Запросить ресурсы" hidden><span>Запросить ресурсы</span><svg class="mobile-resource" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></button>
+   <button id="chat-more" type="button" aria-label="Действия чата" title="Действия чата" aria-haspopup="dialog" aria-controls="history-dialog" disabled><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="19" cy="12" r="2.1"/></svg></button>
+  </header>
+  <div id="messenger-messages" role="log" aria-live="polite"></div>
+  <button id="chat-jump" type="button" hidden aria-label="К последним сообщениям"><svg class="" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button><p id="messenger-status" role="status"></p>
+  <form id="messenger-compose"><label class="sr-only" for="messenger-body">Сообщение</label><textarea id="messenger-body" maxlength="4000" rows="2" placeholder="Написать сообщение…" required></textarea><button type="submit" aria-label="Отправить"><span>Отправить</span><svg class="mobile-send" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></form>
+ </section>
+ <dialog id="chat-mute-dialog" aria-labelledby="chat-mute-title" aria-describedby="chat-mute-description">
+  <div class="mute-head"><h2 id="chat-mute-title">Уведомления</h2><button type="button" aria-label="Закрыть" id="chat-mute-close">×</button></div>
+  <strong id="chat-mute-name"></strong>
+  <p id="chat-mute-description"></p>
+  <p id="chat-mute-state"></p>
+  <div class="mute-options">
+   <button type="button" data-seconds="3600">На 1 час</button>
+   <button type="button" data-seconds="28800">На 8 часов</button>
+   <button type="button" data-seconds="86400">На сутки</button>
+   <button type="button" data-seconds="-1">Навсегда</button>
+   <button type="button" data-seconds="0" hidden>Включить уведомления</button>
+  </div>
+  <output id="chat-mute-error" role="status"></output>
+ </dialog>
+ <dialog id="history-dialog" aria-labelledby="history-title" aria-describedby="history-name history-copy">
+  <div class="mute-head"><h2 id="history-title">Действия чата</h2><button type="button" id="history-close" aria-label="Закрыть" autofocus>×</button></div>
+  <strong id="history-name"></strong>
+  <p id="history-copy"></p>
+  <div id="history-choices">
+   <button type="button" data-history="clear">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 13 10-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H8l-5-5a2 2 0 0 1 0-3ZM7 9l8 8m-4 4h10"/></svg>
+    <span>Очистить историю<small>Оставить чат в списке</small></span>
+   </button>
+   <button type="button" data-history="delete">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/></svg>
+    <span>Удалить чат<small>Очистить историю и убрать из списка</small></span>
+   </button>
+  </div>
+  <div id="history-check" hidden>
+   <button type="button" id="history-cancel">Отмена</button>
+   <button type="button" id="history-apply"></button>
+  </div>
+  <output id="history-error" role="alert"></output>
+ </dialog>
+</main>
+<style>
+.messenger-page{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1400px;margin:20px auto;height:calc(100dvh - 135px);min-height:440px;padding:0 20px;gap:16px;box-sizing:border-box}
+.messenger-sidebar,.messenger-conversation{border:1px solid var(--border,#6b5334);border-radius:16px;background:var(--surface,#241e17);min-width:0}
+.messenger-sidebar{padding:18px;overflow:auto}.messenger-sidebar h1{font-size:24px;margin:0 0 18px}
+#messenger-rooms{display:grid;gap:6px;margin-bottom:20px}
+.messenger-room{display:flex;align-items:center;gap:10px;text-align:left;width:100%;font:inherit;padding:10px!important;border-radius:10px;border:1px solid transparent;background:transparent;color:inherit;cursor:pointer}
+.messenger-room[aria-current=page]{border-color:#d3973e;background:#b0782422}
+.messenger-room img{width:32px;height:32px;border-radius:50%;object-fit:contain;background:#fff}
+.messenger-room .account-avatar{width:30px;height:30px;flex-basis:30px}
+.messenger-sender{display:flex;align-items:center;gap:8px}.messenger-sender .account-avatar{width:28px;height:28px;flex-basis:28px}
+.messenger-conversation{display:flex;flex-direction:column;overflow:hidden}
+.messenger-heading{padding:14px 20px;border-bottom:1px solid var(--border,#6b5334);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.messenger-heading h2{font-size:20px;margin:0}
+#messenger-messages{flex:1;min-height:0;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.messenger-bubble{align-self:flex-start;max-width:min(85%,720px);padding:10px 14px;border:1px solid var(--border,#6b5334);border-radius:12px;background:var(--bg,#181512);overflow-wrap:anywhere}
+.messenger-bubble.mine{align-self:flex-end;background:#ba842226}
+.messenger-bubble strong{font-size:13px;color:#c59343}.messenger-bubble p{margin:6px 0;white-space:pre-wrap;font-size:15px}.messenger-bubble time{font-size:11px;opacity:.65}
+#messenger-compose{display:flex;gap:10px;align-items:flex-end;padding:14px 20px;border-top:1px solid var(--border,#6b5334);margin:0}
+#messenger-body{flex:1;min-width:0;resize:vertical;max-height:150px;min-height:50px;margin:0;font:inherit}
+#messenger-compose button{flex-shrink:0}
+#messenger-status{margin:0;padding:0 20px;font-size:13px}
+.messenger-page [hidden]{display:none!important}
+.messenger-page .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:767px){.messenger-page{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(400px,1fr);height:calc(100dvh - 100px);padding:0 10px;margin:10px auto;gap:10px}.messenger-sidebar{padding:12px;overflow:visible}.messenger-sidebar h1{font-size:20px;margin:0 0 10px}#messenger-rooms{display:flex;overflow-x:auto;margin:0 0 8px;gap:6px}.messenger-room{width:auto;min-width:130px;flex-shrink:0}.messenger-conversation{min-height:400px}#messenger-messages{padding:12px}#messenger-compose{padding:10px;gap:6px}#messenger-compose button{padding:10px;font-size:14px}}
+html[data-theme] .messenger-page .messenger-sidebar h1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html[data-theme] .messenger-page .messenger-room{box-sizing:border-box;min-width:0;align-items:center}
+.messenger-page .room-name{min-width:0;flex:1;overflow-wrap:anywhere;white-space:normal;line-height:1.35}
+.messenger-page .room-indicators{display:flex;gap:4px;align-items:center;flex:none;margin-inline-start:auto}
+.messenger-page .room-indicators:empty{display:none}
+.messenger-page .mute-strike{display:none}
+.messenger-page [data-silent] .mute-strike{display:inline}
+html[data-theme] .messenger-page .room-unread{
+ display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;
+ min-width:21px;min-height:21px;padding:2px 6px;border-radius:20px;
+ color:#261b09!important;background:#ffb534;font:700 12px/1.3 system-ui,sans-serif;letter-spacing:normal
+}
+html[data-theme] .messenger-page .room-unread[hidden]{display:none!important}
+html[data-theme] .messenger-page [data-silent] .room-unread{background:#d2cbc0;color:#28241e!important}
+.messenger-page .messenger-heading{gap:8px}
+.messenger-page .messenger-heading h2{flex:1 1 8rem;min-width:0;overflow-wrap:anywhere}
+html[data-theme] .messenger-heading :is(#chat-mute,#chat-more),html[data-theme] :is(#chat-mute-dialog,#history-dialog) button,html[data-theme] .messenger-heading #resource-request{
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ margin:0;min-height:44px;font:600 14px/1.35 system-ui,sans-serif;white-space:normal;
+ border-radius:10px;padding:8px 12px;gap:8px;cursor:pointer
+}
+html[data-theme] .messenger-heading #resource-request[hidden],html[data-theme] :is(#chat-mute-dialog,#history-dialog) button[hidden]{display:none!important}
+html[data-theme] .messenger-heading :is(#chat-mute,#chat-more),html[data-theme] :is(#chat-mute-dialog,#history-dialog) button{
+ background:transparent!important;color:inherit!important;border:1px solid var(--border,#836b4a)!important
+}
+html[data-theme] .messenger-heading :is(#chat-mute,#chat-more):hover,html[data-theme] :is(#chat-mute-dialog,#history-dialog) button:hover{background:#db9b3124!important;border-color:#cc8b22!important}
+html[data-theme] :is(#chat-mute-dialog,#history-dialog) button[data-seconds="0"]{grid-column:1/-1;background:#ffb534!important;color:#22180e!important}
+html[data-theme] :is(#chat-mute-dialog,#history-dialog){
+ width:min(340px,calc(100vw - 28px));max-height:calc(100dvh - 28px);box-sizing:border-box;
+ border:1px solid #705638;border-radius:18px;padding:18px;
+ color:#f6eee1;background:#1d2022;box-shadow:0 12px 60px #0005;overflow:auto;overflow-wrap:anywhere
+}
+html[data-theme=light] :is(#chat-mute-dialog,#history-dialog){color:#2c2317;background:#fffaf2;border-color:#d6b684}
+:is(#chat-mute-dialog,#history-dialog)::backdrop{background:#0d0e10a0}
+:is(#chat-mute-dialog,#history-dialog) .mute-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+:is(#chat-mute-dialog,#history-dialog) h2{font-size:20px;margin:0}
+:is(#chat-mute-dialog,#history-dialog) #chat-mute-close{width:44px;font-size:23px}
+:is(#chat-mute-dialog,#history-dialog) p{font-size:14px;line-height:1.45;margin:10px 0}
+#chat-mute-state{font-weight:600}
+:is(#chat-mute-dialog,#history-dialog) .mute-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+#chat-mute-error:not(:empty){display:block;font-size:14px;margin-top:10px}
+@media(max-width:900px){
+ html[data-theme] .messenger-page #messenger-rooms>.messenger-room{gap:6px}
+ .messenger-page .room-indicators{flex-direction:column}
+ html[data-theme] .messenger-heading #chat-mute{width:44px;padding:8px}
+ #chat-mute span{display:none}
+}
+@media(max-width:767px){
+ html[data-theme] .messenger-page #messenger-rooms>.messenger-room{width:100%;max-width:none;min-width:0}
+ html[data-theme] .messenger-page #messenger-rooms>.messenger-room>.account-avatar,
+ html[data-theme] .messenger-page #messenger-rooms>.messenger-room>.server-chat-avatar{width:24px;height:24px;flex:0 0 24px}
+ .messenger-page .messenger-heading{padding:9px 12px}
+ html[data-theme] .messenger-page #messenger-rooms .room-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+}
+@media(max-width:420px){
+ html[data-theme] .messenger-page #messenger-rooms>.messenger-room>.account-avatar,
+ html[data-theme] .messenger-page #messenger-rooms>.messenger-room>.server-chat-avatar{display:none!important}
+}
+/* Phone: one scroll surface per view. The keyboard can shrink the visual viewport only. */
+#chat-back,#chat-search,#chat-no-match,#chat-jump,.mobile-send,.mobile-resource,.group-sign{display:none}
+@media(max-width:900px),(max-width:1024px) and (max-height:520px){
+ html[data-theme] body:is(.staff-portal,.messaging-portal) main.messenger-page{
+  --chat-surface:#fffdf9;--chat-canvas:#f5f2eb;--chat-border:#ded8ce;--chat-ink:#28241e;--chat-own:#ffedc4;--chat-accent:#865200;
+  display:block!important;box-sizing:border-box;min-width:0!important;min-height:0!important;height:auto!important;margin:12px auto!important;padding:0 10px!important;
+  color:var(--chat-ink)
+ }
+ html[data-theme=dark] body:is(.staff-portal,.messaging-portal) main.messenger-page{
+  --chat-surface:#1c2023;--chat-canvas:#111517;--chat-border:#353c3f;--chat-ink:#eeeae4;--chat-own:#403020;--chat-accent:#ffbf4a
+ }
+ html[data-theme] .messenger-page .messenger-sidebar{padding:14px!important;background:var(--chat-surface)!important;border-color:var(--chat-border);overflow:visible}
+ html[data-theme] .messenger-page .messenger-sidebar h1{font-size:21px;line-height:1.35;margin:0 0 12px}
+ html[data-theme] .messenger-page #chat-search{display:block;width:100%;margin:0 0 8px;padding:10px 13px;font:400 16px/1.4 system-ui;min-height:44px;background:var(--chat-canvas);border:1px solid var(--chat-border);border-radius:12px;color:inherit;box-sizing:border-box}
+ #chat-no-match:not([hidden]){display:block;font-size:15px}
+ html[data-theme] body:is(.staff-portal,.messaging-portal) main.messenger-page .messenger-sidebar #messenger-rooms{display:flex!important;flex-direction:column;overflow:visible!important;margin:0;gap:3px;max-height:none}
+ html[data-theme] body:is(.staff-portal,.messaging-portal) main.messenger-page .messenger-sidebar #messenger-rooms>.messenger-room{
+  display:flex!important;flex:none;width:100%;max-width:none;padding:10px 5px!important;gap:12px;min-height:58px!important;
+  font-size:15px!important;font-weight:600;letter-spacing:normal;color:inherit!important;white-space:normal!important;text-align:left;
+  justify-content:flex-start;border-radius:12px
+ }
+ html[data-theme] body:is(.staff-portal,.messaging-portal) main.messenger-page #messenger-rooms>.messenger-room[hidden]{display:none!important}
+ html[data-theme] body:is(.staff-portal,.messaging-portal) main.messenger-page #messenger-rooms>.messenger-room>.room-name{display:block;overflow:visible}
+ html[data-theme] body:is(.staff-portal,.messaging-portal) main.messenger-page #messenger-rooms>.messenger-room>:is(.account-avatar,.server-chat-avatar,.group-sign){
+  display:inline-flex!important;align-items:center;justify-content:center;width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:50%;box-sizing:border-box
+ }
+ html.chat-thread body #chat-popups{
+  z-index:80010;bottom:auto;top:calc(var(--chat-visible-y,0px) + 70px + env(safe-area-inset-top));
+  max-height:calc(var(--chat-visible-h,100dvh) * .38);overflow-y:auto;overscroll-behavior:contain
+ }
+ .messenger-page .group-sign{background:#ffb32f;color:#281c0a}
+ html[data-theme] .messenger-page .room-indicators{flex-direction:row}
+ html[data-theme] body:is(.staff-portal,.messaging-portal) main.messenger-page .messenger-conversation{display:none!important}
+ html.chat-thread,html.chat-thread body{overflow:hidden!important;overscroll-behavior:none}
+ html[data-theme].chat-thread body:is(.staff-portal,.messaging-portal) main.messenger-page{
+  position:fixed!important;z-index:80000;inset:auto 0 auto 0!important;top:var(--chat-y,0px)!important;
+  width:100%!important;height:var(--chat-h,100dvh)!important;max-height:none!important;margin:0!important;padding:0!important;background:var(--chat-canvas)!important;overflow:hidden!important
+ }
+ html.chat-thread .messenger-page .messenger-sidebar{display:none!important}
+ html[data-theme].chat-thread body:is(.staff-portal,.messaging-portal) main.messenger-page section.messenger-conversation{
+  display:flex!important;position:relative;flex-direction:column;min-height:0!important;height:100%!important;width:100%;border:0!important;
+  border-radius:0!important;box-sizing:border-box;background:var(--chat-canvas)!important
+ }
+ html.chat-thread .messenger-page .messenger-heading{
+  flex:0 0 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:5px;margin:0;
+  padding:max(7px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 7px max(8px,env(safe-area-inset-left));
+  border-bottom:1px solid var(--chat-border);background:var(--chat-surface);color:inherit
+ }
+ html.chat-thread .messenger-page #messenger-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:1 1 0;min-width:0;font:700 17px/1.25 system-ui;text-align:left;margin:0!important;letter-spacing:normal;color:inherit!important}
+ html.chat-thread .messenger-page :is(.messenger-heading,#messenger-compose)>button{
+  display:inline-flex!important;align-items:center;justify-content:center;width:44px!important;height:44px!important;flex:0 0 44px!important;
+  min-width:44px!important;box-sizing:border-box;margin:0!important;padding:0!important;line-height:1;border:1px solid var(--chat-border)!important;
+  border-radius:14px!important;background:var(--chat-surface)!important;color:inherit!important
+ }
+ html.chat-thread .messenger-page .messenger-heading #resource-request[hidden]{display:none!important}
+ html.chat-thread .messenger-page #chat-back{border-color:transparent!important;background:transparent!important}
+ html.chat-thread .messenger-page :is(#chat-back,#chat-mute,#resource-request) svg{width:22px;height:22px}
+ html.chat-thread .messenger-page :is(#chat-mute,#resource-request,#messenger-compose button[type=submit])>span{display:none!important}
+ .mobile-send,.mobile-resource{display:block}
+ html.chat-thread .messenger-page #messenger-messages{
+  flex:1 1 0!important;min-height:0;max-height:none;overflow-y:auto;overflow-x:hidden;
+  padding:12px max(12px,env(safe-area-inset-right)) 14px max(12px,env(safe-area-inset-left));gap:9px;overflow-anchor:none
+ }
+ .messenger-page #messenger-messages>.messenger-bubble{flex:none;box-sizing:border-box;max-width:min(88%,570px);min-width:0;margin:0;padding:10px 13px 7px;background:var(--chat-surface);border:1px solid var(--chat-border);border-radius:17px 17px 17px 4px;color:var(--chat-ink)}
+ .messenger-page #messenger-messages>.messenger-bubble.mine{background:var(--chat-own);border-radius:17px 17px 4px 17px;border-color:#cf942445}
+ .messenger-page #messenger-messages .messenger-sender{gap:7px;line-height:1.25}
+ .messenger-page #messenger-messages .mine .messenger-sender{display:none}
+ .messenger-page #messenger-messages .messenger-sender strong{font-size:13px;color:var(--chat-accent);overflow-wrap:anywhere;min-width:0}
+ .messenger-page #messenger-messages .messenger-sender :is(.account-avatar,.server-chat-avatar){width:24px!important;height:24px!important;flex:0 0 24px!important;border-radius:50%;box-sizing:border-box}
+ .messenger-page #messenger-messages .messenger-bubble p{margin:5px 0 1px;line-height:1.42;font-size:16px;overflow-wrap:anywhere}
+ .messenger-page #messenger-messages .mine p{margin-top:0}
+ .messenger-page #messenger-messages time{display:block;text-align:right;font-size:11px;opacity:.75}
+ .messenger-page .server-request-action{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ html.chat-thread .messenger-page #messenger-compose{
+  flex:0 0 auto;display:flex!important;flex-wrap:nowrap!important;align-items:flex-end;gap:7px;margin:0!important;
+  padding:9px max(9px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))!important;
+  background:var(--chat-surface);border-top:1px solid var(--chat-border)
+ }
+ html.chat-thread .messenger-page #messenger-body{
+  box-sizing:border-box;flex:1 1 0!important;min-width:0!important;width:0!important;resize:none;overflow-y:auto;
+  min-height:44px!important;max-height:clamp(44px,calc(var(--chat-h,100dvh) * .23),132px)!important;
+  padding:10px 12px!important;font:400 16px/22px system-ui!important;margin:0!important;
+  color:inherit!important;border:1px solid var(--chat-border)!important;background:var(--chat-canvas)!important;border-radius:15px!important
+ }
+ #messenger-body:focus,#chat-search:focus{outline:2px solid #e8a427;outline-offset:0}
+ html.chat-thread .messenger-page #messenger-compose>button[type=submit]{background:#ffb32f!important;color:#22190c!important;border-color:transparent!important}
+ html.chat-thread .messenger-page #messenger-compose>#quick-toggle{font-size:21px!important;font-weight:600;color:var(--chat-accent)!important}
+ #messenger-compose .quick-menu{position:absolute;bottom:calc(100% + 3px);left:8px;right:8px;min-width:0;width:auto;box-sizing:border-box;max-width:420px;max-height:var(--chat-menu-h,35dvh);overflow:auto;overscroll-behavior:contain}
+ #messenger-status:empty{display:none}
+ #messenger-status{max-height:55px;overflow:auto;overflow-wrap:anywhere}
+ #chat-jump:not([hidden]){position:absolute;display:flex;justify-content:center;align-items:center;right:12px;bottom:calc(var(--chat-foot,62px) + 10px);width:44px;height:44px;padding:0!important;border-radius:50%;background:var(--chat-surface)!important;color:var(--chat-accent)!important;border:1px solid var(--chat-border);box-shadow:0 3px 14px #0003}
+ html.chat-thread :is(:is(#chat-mute-dialog,#history-dialog),#command-dialog){max-height:calc(var(--chat-h,100dvh) - 24px)!important;overscroll-behavior:contain}
+ html.chat-thread #command-dialog :is(input,textarea,select){font-size:16px!important}
+}
+
+.chat-day,.chat-short-time{display:none}
+@media(max-width:900px),(max-width:1024px) and (max-height:520px){
+ .messenger-page .chat-day{display:block;align-self:center;flex:none;border:1px solid var(--chat-border);border-radius:16px;background:var(--chat-surface);padding:4px 11px;font-size:12px;line-height:1.35;color:var(--chat-ink)}
+ .messenger-page .chat-short-time{display:inline}
+ .messenger-page .chat-long-time{display:none}
+ .messenger-page #messenger-messages .messenger-bubble time{margin-top:3px;line-height:1.35}
+ .messenger-page #messenger-messages>.messenger-bubble{padding-bottom:8px}
+ html.chat-thread .messenger-page #messenger-body{scroll-padding-block:6px}
+ html.chat-thread .messenger-page .messenger-heading #chat-mute[data-silent]{color:var(--chat-accent)!important}
+}
+html[data-theme] main.messenger-page #messenger-compose[hidden],html[data-theme] main.messenger-page #chat-mute[hidden],html[data-theme] main.messenger-page .messenger-room[hidden]{display:none!important}
+html[data-theme] main.messenger-page .messenger-sidebar #chat-search{display:block;min-width:0;box-sizing:border-box;width:100%;font-size:16px;margin-bottom:12px;padding:10px 12px}
+html[data-theme] main.messenger-page #chat-no-match:not([hidden]){display:block;font-size:15px}
+html[data-theme] main.messenger-page :is(#messenger-title,.room-name){overflow-wrap:anywhere}
+html[data-theme] main.messenger-page #messenger-rooms{grid-template-columns:minmax(0,1fr)}
+html[data-theme] .messenger-heading #chat-more{width:44px;height:44px;flex:none;padding:0!important}
+html[data-theme] main.messenger-page #chat-more[hidden],html[data-theme] #history-dialog [hidden],html[data-theme] #chat-restore[hidden]{display:none!important}
+html[data-theme] #history-dialog{width:min(388px,calc(100vw - 28px));max-height:calc(var(--chat-h,100dvh) - 28px);overscroll-behavior:contain}
+html[data-theme] #history-dialog #history-close{flex:none;width:44px;font-size:23px}
+html[data-theme] #history-dialog #history-name{display:block;font-size:16px;line-height:1.35}
+#history-choices,#history-check,#restore-rooms{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:16px}
+html[data-theme] #history-dialog #history-choices button,html[data-theme] #restore-rooms button{
+ justify-content:flex-start;gap:12px;text-align:left;padding:13px 14px!important;white-space:normal;overflow-wrap:anywhere
+}
+#history-choices svg{flex:none}
+#history-choices span{min-width:0}
+#history-choices small{display:block;font-weight:400;font-size:13px;opacity:.84;margin-top:3px;color:var(--history-note,#d4cfc7)}
+html[data-theme=light] #history-dialog{--history-note:#554d41}
+#history-choices [data-history=delete] svg{color:#fa886c}
+html[data-theme=light] #history-choices [data-history=delete] svg{color:#b33220}
+#history-check{grid-template-columns:1fr 1.25fr}
+html[data-theme] #history-dialog #history-apply{border-color:#ab3720!important;background:#b63d27!important;color:white!important}
+html[data-theme] #history-dialog #history-apply:hover{background:#9c2d1b!important}
+#history-dialog button:disabled{cursor:default;opacity:.6}
+#history-error:not(:empty),#restore-error:not(:empty){display:block;margin-top:10px;font-size:14px;line-height:1.45}
+#chat-restore{margin-top:10px;font-size:14px;padding-top:6px;border-top:1px solid var(--border,#836b4a)}
+#chat-restore summary{font-weight:600;cursor:pointer;padding:12px 4px}
+#chat-restore p{font-size:14px;line-height:1.4;margin:0 0 10px}
+#restore-rooms{margin-top:0}
+html[data-theme] #restore-rooms button{display:flex;align-items:center;justify-content:space-between;width:100%;min-width:0;background:transparent!important;color:inherit!important;border:1px solid var(--border,#836b4a)!important;border-radius:11px;font:600 14px/1.35 system-ui}
+#restore-rooms svg{flex:none}
+html[data-theme] #restore-rooms button:hover{background:#db9b3124!important}
+@media(min-width:901px) and (max-width:1150px){
+ html[data-theme] .messenger-heading :is(#resource-request,#chat-mute)>span{display:none}
+ html[data-theme] #resource-request .mobile-resource{display:block}
+}
+</style>
+<script>
+(()=>{
+ const rooms=document.getElementById('messenger-rooms'),log=document.getElementById('messenger-messages'),title=document.getElementById('messenger-title'),form=document.getElementById('messenger-compose'),text=document.getElementById('messenger-body'),status=document.getElementById('messenger-status'),resource=document.getElementById('resource-request');
+ const total=document.getElementById('messenger-total'),mute=document.getElementById('chat-mute'),dialog=document.getElementById('chat-mute-dialog'),muteError=document.getElementById('chat-mute-error');
+ const target=new URL(location.href).searchParams.get('room');
+ document.body.classList.add('messaging-portal');
+ const student='__CHAT_KIND__'==='student',defaultRoom=student?'':'general';
+ const valid=k=>student?/^sc:[0-9]+$/.test(k):/^(?:general|server|dm:.+|sc:[0-9]+)$/.test(k);
+ let room=target&&valid(target)?target:defaultRoom;
+ const names=student?new Map():new Map([['general','Общий чат'],['server','Сервер']]);
+ let lastSnapshot='',generation=0,requestNonce=null,inbox=null,through=0,readTimer,reading=false,loadId=0,staffKey='',savingMute=false,revision=0;
+ function element(tag,value,parent){const n=document.createElement(tag);if(value!==undefined)n.textContent=value;if(parent)parent.append(n);return n}
+ async function api(data){
+  const r=await fetch('/messenger/api?room='+encodeURIComponent(room)+'&icons='+cardVersion,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{cache:'no-store'});
+  const result=await r.json();if(!r.ok){const error=Error(result.error||'Не удалось открыть чат.');error.changed=r.status===409;error.invalidRoom=r.status===400||r.status===403;throw error}return result;
+ }
+ let cards={},cardVersion='',icons={};
+ function portrait(parent,key){
+  const wrap=element('span',undefined,parent);wrap.className='peer-face';wrap.dataset.peer=key;
+  const img=element('img',undefined,wrap);img.alt='';img.loading='lazy';
+  element('i',undefined,wrap).className='cdot';decoratePeer(wrap);
+ }
+ function decoratePeer(wrap){
+  const card=cards[wrap.dataset.peer],img=wrap.firstChild,dot=wrap.lastChild;
+  if(!card){wrap.hidden=true;return}
+  wrap.hidden=false;
+  const url=card.uid?'/account-ui/avatar/'+card.uid+'?theme='+document.documentElement.dataset.theme+'&v='+card.v:icons[card.v];
+  if(url&&img.getAttribute('src')!==url)img.src=url;
+  dot.dataset.mode=card.mode;dot.title=card.label;
+ }
+ function heading(){
+  title.replaceChildren();const name=names.get(room)||'Переписка';
+  if(!cards[room]){title.textContent=room?name:'Выберите чат';return}
+  portrait(title,room);const body=element('span',name,title);element('small',cards[room].label,body).className='peer-time'
+ }
+ function updateCards(next){
+  if(!next)return;
+  if(next.icons){icons=next.icons;cardVersion=next.version}
+  cards=next.people;
+  for(const btn of rooms.children){
+   const c=cards[btn.dataset.room],name=btn.querySelector('.room-name');
+   if(!c||!name)continue;
+   const time=name.querySelector('.peer-time')||element('small','',name);
+   time.className='peer-time';time.textContent=c.label
+  }
+  for(const w of document.querySelectorAll('.peer-face'))decoratePeer(w);
+  if(title.dataset.signature!==JSON.stringify([room,cards[room]])){heading();title.dataset.signature=JSON.stringify([room,cards[room]])}
+ }
+ function serverAvatar(parent){const image=element('img',undefined,parent);image.className='server-chat-avatar';image.src='/messenger/server-avatar?v=robot1';image.alt='Система'}
+ function atBottom(){return log.scrollHeight-log.scrollTop-log.clientHeight<4}
+ function visible(){
+  if((compact.matches&&!opened)||document.hidden||!document.hasFocus()||dialog.open||actions.open||document.getElementById('sc-picker')?.open||!atBottom()||!log.clientHeight||!lastSnapshot)return false;
+  const rect=log.lastElementChild?.getBoundingClientRect();
+  return !!rect&&rect.bottom>0&&rect.bottom<=innerHeight+1;
+ }
+ function notify(){
+  if(inbox)window.dispatchEvent(new CustomEvent('chat-inbox',{detail:{inbox,active:room,reading:visible()}}));
+ }
+ function scheduleRead(){
+  clearTimeout(readTimer);
+  if(reading||!through||!inbox?.rooms[room]?.unread||!visible())return;
+  readTimer=setTimeout(async()=>{
+   if(!visible()||reading||!through||!inbox?.rooms[room]?.unread)return;
+   const current=generation;reading=true;
+   try{
+    const data=await api({action:'read',room,through});
+    if(current===generation){revision++;updateInbox(data.inbox)}
+   }catch(error){if(current===generation)status.textContent=error.message}
+   finally{reading=false}
+  },350)
+ }
+ function badge(el,count){
+  const label='Непрочитанных сообщений — '+count;
+  el.hidden=!count;el.textContent=count>99?'99+':String(count);
+  el.title=label;el.setAttribute('aria-label',label);
+ }
+ function updateInbox(data){
+  if(!data)return;
+  inbox=data;
+  badge(total,data.total);
+  for(const item of rooms.children){
+   const key=item.dataset.room,state=data.rooms[key],silent=!!state?.mutedUntil;
+   item.toggleAttribute('data-silent',silent);
+   item.querySelector('.room-indicators svg').style.display=silent?'block':'none';
+   badge(item.querySelector('.room-unread'),state?.unread||0);
+   item.setAttribute('aria-label',[names.get(key),silent?'Уведомления отключены':'',state?.unread?'Непрочитанных — '+state.unread:''].filter(Boolean).join('. '));
+  }
+  const until=data.rooms[room]?.mutedUntil||0;
+  const state=until===-1?'Отключены бессрочно':until?'Отключены до '+new Date(until*1000).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Включены';
+  mute.toggleAttribute('data-silent',!!until);mute.disabled=savingMute;
+  mute.title='Уведомления. '+state;mute.setAttribute('aria-label',mute.title);
+  mute.querySelector('span').textContent=until?'Без звука':'Уведомления';
+  dialog.querySelector('#chat-mute-state').textContent=state;
+  dialog.querySelector('[data-seconds="0"]').hidden=!until;
+  notify();scheduleRead()
+ }
+ mute.onclick=()=>{
+  dialog.querySelector('#chat-mute-name').textContent=names.get(room);
+  dialog.querySelector('#chat-mute-description').textContent=(room==='server'?'Отключить всплывающие уведомления от системы и сервера?':room==='general'?'Отключить всплывающие уведомления из общего чата?':room.startsWith('sc:')?'Отключить всплывающие уведомления в этом чате?':'Отключить уведомления от этого сотрудника в личном и общем чатах?')+' Сообщения и счётчик останутся.';
+  muteError.textContent='';dialog.showModal();
+ };
+ dialog.querySelector('#chat-mute-close').onclick=()=>dialog.close();
+ dialog.addEventListener('close',scheduleRead);
+ for(const button of dialog.querySelectorAll('[data-seconds]'))button.onclick=async()=>{
+  if(savingMute)return;
+  const current=generation;muteError.textContent='';savingMute=mute.disabled=true;
+  for(const b of dialog.querySelectorAll('[data-seconds]'))b.disabled=true;
+  try{
+   const data=await api({action:'mute',room,seconds:Number(button.dataset.seconds)});
+   if(current===generation){revision++;updateInbox(data.inbox);dialog.close()}
+  }catch(error){muteError.textContent=error.message;if(!dialog.open)status.textContent=error.message}
+  finally{
+   savingMute=mute.disabled=false;
+   for(const b of dialog.querySelectorAll('[data-seconds]'))b.disabled=false
+  }
+ };
+ const more=document.getElementById('chat-more'),actions=document.getElementById('history-dialog');
+ const choices=document.getElementById('history-choices'),confirmation=document.getElementById('history-check');
+ const actionTitle=document.getElementById('history-title'),actionCopy=document.getElementById('history-copy');
+ const cancel=document.getElementById('history-cancel'),apply=document.getElementById('history-apply');
+ const actionError=document.getElementById('history-error'),dismiss=document.getElementById('history-close');
+ const restore=document.getElementById('chat-restore'),restoreList=document.getElementById('restore-rooms'),restoreError=document.getElementById('restore-error');
+ let pending=null,savingHistory=false,hiddenKeys=new Set();
+ function clearView(){
+  generation++;through=0;lastSnapshot='';log.replaceChildren();clearTimeout(readTimer);
+  requestNonce=null;stick=true;jump.hidden=true;status.textContent='';more.disabled=true;
+ }
+ function leaveDeleted(){
+  if(actions.open)actions.close();
+  if(dialog.open)dialog.close();
+  clearView();drafts.delete(room);text.value='';room='';
+  const url=new URL(location.href);url.searchParams.delete('room');history.replaceState(null,'',url);
+  showList();
+ }
+ more.onclick=()=>{
+  if(!room||!inbox?.rooms[room]||!lastSnapshot||savingHistory||resource.disabled)return;
+  pending={room,viewer:inbox.login,through,confirm:true};
+  actionTitle.textContent='Действия чата';
+  document.getElementById('history-name').textContent=names.get(room);
+  actionCopy.textContent='Изменения увидите только вы.';
+  choices.hidden=false;confirmation.hidden=true;actionError.textContent='';
+  choices.querySelector('[data-history=clear]').disabled=!through;
+  actions.showModal();
+ };
+ for(const button of choices.querySelectorAll('button'))button.onclick=()=>{
+  if(!pending)return;
+  pending.action=button.dataset.history;
+  const remove=pending.action==='delete';
+  choices.hidden=true;confirmation.hidden=false;
+  actionTitle.textContent=remove?'Удалить чат?':'Очистить историю?';
+  apply.textContent=remove?'Удалить':'Очистить';
+  actionCopy.textContent=(remove?'Чат исчезнет из вашего списка до нового сообщения. ':'Чат останется в списке. ')+
+   (pending.through?'Вы больше не увидите старые сообщения. ':'')+
+   (room==='server'?'Незавершённый запрос к боту будет отменён.':room==='general'?'У других участников история сохранится.':'У собеседника история сохранится.');
+  cancel.focus();
+ };
+ dismiss.onclick=cancel.onclick=()=>actions.close();
+ actions.addEventListener('cancel',e=>{if(savingHistory)e.preventDefault()});
+ actions.addEventListener('close',()=>{pending=null;apply.hidden=false;cancel.textContent='Отмена';scheduleRead()});
+ apply.onclick=async()=>{
+  if(!pending?.action||savingHistory)return;
+  const request=pending,current=generation;
+  savingHistory=true;dismiss.disabled=cancel.disabled=apply.disabled=true;
+  try{
+   const data=await api(request);
+   if(current!==generation)return;
+   revision++;actions.close();
+   if(request.action==='delete'){leaveDeleted();search.value=''}
+   else clearView();
+   updateInbox(data.inbox);
+   await load();
+  }catch(error){
+   if(current!==generation)return;
+   actionError.textContent=error.message;
+   if(error.changed){pending=null;apply.hidden=true;cancel.textContent='К сообщениям';await load()}
+  }finally{
+   savingHistory=false;dismiss.disabled=cancel.disabled=apply.disabled=false;
+  }
+ };
+
+ function offerRestore(key,label){
+  const button=element('button',undefined,restoreList);
+  button.type='button';button.dataset.restore=key;button.setAttribute('aria-label','Вернуть чат · '+label);
+  element('span',label,button);
+  button.insertAdjacentHTML('beforeend','<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 10l6 6m-6-6h11a7 7 0 0 1 7 7v3"/></svg>');
+  button.onclick=async()=>{
+   if(savingHistory)return;
+   const current=generation;
+   savingHistory=true;button.disabled=true;restoreError.textContent='';
+   try{
+    await api({action:'reopen',room:key,viewer:inbox.login,through:0,confirm:true});
+    if(current!==generation)return;
+    revision++;search.value='';restore.open=false;switchRoom(key);
+   }catch(error){restoreError.textContent=error.message}
+   finally{savingHistory=false;button.disabled=false}
+  };
+ }
+ function updateRoom(){
+  form.hidden=mute.hidden=more.hidden=!room;
+  more.disabled=!room||!lastSnapshot;
+  title.textContent=room?(names.get(room)||'Переписка'):'Выберите чат';title.title=title.textContent;heading();resource.hidden=room!=='server';
+  text.placeholder=room==='server'?'Введите запрос':compact.matches?'Сообщение…':'Написать сообщение…';
+  for(const b of rooms.children){
+   if((!compact.matches||opened)&&b.dataset.room===room)b.setAttribute('aria-current','page');
+   else b.removeAttribute('aria-current');
+  }
+ }
+ const page=rooms.closest('main'),root=document.documentElement;
+ const compact=matchMedia('(max-width:900px),(max-width:1024px) and (max-height:520px)');
+ const back=document.getElementById('chat-back'),jump=document.getElementById('chat-jump'),search=document.getElementById('chat-search');
+ const drafts=new Map();
+ let opened=!!(target&&room===target),stick=true,listY=0,frame=0;
+ function filterRooms(){
+  document.getElementById('chat-no-match').textContent=hiddenKeys.size&&!rooms.childElementCount?'Список чатов пуст.':rooms.childElementCount?'Ничего не найдено':'Здесь появятся личные чаты с преподавателями и администрацией.';
+  const query=search.value.toLocaleLowerCase('ru').replaceAll('ё','е').trim().split(/\s+/);
+  for(const item of rooms.children){
+   const name=item.title.toLocaleLowerCase('ru').replaceAll('ё','е');
+   item.hidden=!query.every(word=>name.includes(word));
+  }
+  document.getElementById('chat-no-match').hidden=!!rooms.querySelector('button:not([hidden])');
+ }
+ search.addEventListener('input',filterRooms);
+ function jumpState(){jump.hidden=!compact.matches||!opened||atBottom()||!log.clientHeight}
+ function fit(){
+  frame=0;
+  if(!compact.matches||!opened){text.style.removeProperty('height');return}
+  const v=window.visualViewport;
+  root.style.setProperty('--chat-visible-h',(v?.height||innerHeight)+'px');
+  root.style.setProperty('--chat-visible-y',(v?.offsetTop||0)+'px');
+  page.style.setProperty('--chat-h',(v?.height||innerHeight)+'px');
+  page.style.setProperty('--chat-y',(v?.offsetTop||0)+'px');
+  text.style.height='0px';
+  text.style.height=(text.scrollHeight+2)+'px';
+  page.style.setProperty('--chat-foot',form.offsetHeight+'px');
+  page.style.setProperty('--chat-menu-h',Math.max(58,log.clientHeight-6)+'px');
+  if(stick)log.scrollTop=log.scrollHeight;
+  jumpState();scheduleRead()
+ }
+ function fitSoon(){if(!frame)frame=requestAnimationFrame(fit)}
+ function layout(){
+  const thread=compact.matches&&opened;
+  root.classList.toggle('chat-thread',thread);
+  for(const el of document.querySelectorAll('body>header.unified-header,body>.site-footer,body>.holiday-strip'))el.inert=thread;
+  if(!compact.matches){text.style.removeProperty('height');if(stick)log.scrollTop=log.scrollHeight}
+  fitSoon();updateRoom();notify()
+ }
+ function showList(){
+  clearTimeout(readTimer);text.blur();opened=false;layout();
+  status.textContent='';
+  const toggle=document.getElementById('quick-toggle');
+  if(toggle?.getAttribute('aria-expanded')==='true')toggle.click();
+  requestAnimationFrame(()=>{
+   const selected=[...rooms.children].find(el=>el.dataset.room===room);
+   selected?.focus({preventScroll:true});
+   window.scrollTo({top:listY,behavior:'instant'})
+  })
+ }
+ function activate(key){
+  if(actions.open)actions.close();
+  if(dialog.open)dialog.close();
+  if(compact.matches&&!opened)listY=scrollY;
+  opened=true;stick=true;
+  if(room!==key){
+   drafts.set(room,text.value);text.value=drafts.get(key)||'';
+   status.textContent='';room=key;lastSnapshot='';generation++;through=0;log.replaceChildren();mute.disabled=true;
+   clearTimeout(readTimer)
+  }
+  layout();load()
+ }
+ function switchRoom(key){
+  const url=new URL(location.href);url.searchParams.set('room',key);
+  if(compact.matches&&!opened)history.pushState({chatThread:true},'',url);
+  else history.replaceState(history.state,'',url);
+  activate(key)
+ }
+ back.onclick=()=>{
+  if(history.state?.chatThread){history.back();return}
+  const url=new URL(location.href);url.searchParams.delete('room');history.replaceState(null,'',url);showList()
+ };
+ window.addEventListener('popstate',()=>{
+  if(actions.open)actions.close();
+  const key=new URL(location.href).searchParams.get('room');
+  if(key&&valid(key))activate(key);
+  else if(compact.matches)showList();
+  else activate(defaultRoom)
+ });
+ window.addEventListener('resize',fitSoon);
+ window.visualViewport?.addEventListener('resize',fitSoon);
+ window.visualViewport?.addEventListener('scroll',fitSoon);
+ compact.addEventListener('change',layout);
+ text.addEventListener('input',fitSoon);
+ text.addEventListener('focus',fitSoon);
+ log.addEventListener('scroll',()=>{stick=atBottom();jumpState()},{passive:true});
+ jump.onclick=()=>{stick=true;log.scrollTop=log.scrollHeight;jumpState();scheduleRead()};
+ form.querySelector('button[type=submit]').addEventListener('pointerdown',e=>{if(document.activeElement===text&&compact.matches)e.preventDefault()});
+ document.getElementById('sc-picker')?.addEventListener('student-open',e=>{
+  search.value='';filterRooms();switchRoom(e.detail);
+ });
+ function roomButton(key,label,avatar){
+  if(hiddenKeys.has(key)){offerRestore(key,label);return}
+  const button=element('button',undefined,rooms);if(key.startsWith('dm:')||key.startsWith('sc:'))portrait(button,key);else if(key==='server')serverAvatar(button);else button.insertAdjacentHTML('beforeend',"<span class=\"group-sign\"><svg class=\"\" viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 11a9 8 0 0 1-9 8 11 11 0 0 1-4-.8L3 20l1.5-4A8 8 0 0 1 3 11a9 8 0 1 1 18 0ZM8 10h8m-8 4h5\"/></svg></span>");
+  element('span',label,button).className='room-name';button.title=label;button.type='button';button.className='messenger-room';button.dataset.room=key;
+  const icons=element('span',undefined,button);icons.className='room-indicators';
+  icons.append(mute.querySelector('svg').cloneNode(true));
+  element('span',undefined,icons).className='room-unread';
+  button.onclick=()=>switchRoom(key);
+ }
+ async function load(){
+  const current=generation,id=++loadId,rev=revision;
+  try{
+   const data=await api();if(current!==generation||id!==loadId)return;
+   const conversations=Object.entries(data.inbox.rooms).filter(([key])=>key.startsWith('sc:')).map(([key,x])=>[key,x.name,x.avatar]);
+   hiddenKeys=new Set(Object.keys(data.inbox.rooms).filter(k=>data.inbox.rooms[k].hidden));
+   if(hiddenKeys.has(room))leaveDeleted();
+   if(!room)data.messages=[];
+   const staff=JSON.stringify([data.people,conversations,[...hiddenKeys]]);
+   if(staff!==staffKey){
+    staffKey=staff;rooms.replaceChildren();restoreList.replaceChildren();restore.hidden=!hiddenKeys.size;
+    if(!student){roomButton('general','Общий чат');roomButton('server','Сервер · личный чат')}
+    for(const [key,label,avatar] of conversations){names.set(key,label);roomButton(key,label,avatar)}
+    data.people.forEach(person=>{names.set('dm:'+person.login,person.name||person.login);roomButton('dm:'+person.login,person.name||person.login)});
+    filterRooms();updateRoom();
+    const selected=rooms.querySelector('[aria-current=page]');
+    if(!compact.matches&&selected&&rooms.scrollHeight>rooms.clientHeight)rooms.scrollTop=selected.getBoundingClientRect().top-rooms.getBoundingClientRect().top+rooms.scrollTop;
+   }
+   updateCards(data.cards);const snapshot=JSON.stringify(data.messages);if(snapshot===lastSnapshot){if(rev===revision)updateInbox(data.inbox);return}
+   const bottom=!lastSnapshot||atBottom(),previousTop=log.scrollTop;
+   lastSnapshot=snapshot;log.replaceChildren();
+   if(!data.messages.length)element('p',!room?'Выберите собеседника в списке чатов.':room==='server'?'Запросите состояние сервера кнопкой выше.':'Здесь пока нет сообщений.',log);
+   let day='';
+   data.messages.forEach(message=>{
+    const d=new Date(message.created*1000),label=d.toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric'});
+    if(label!==day){day=label;element('span',label,log).className='chat-day'}
+    const bubble=element('article',undefined,log);bubble.className='messenger-bubble'+(message.sender===data.login?' mine':'');
+    const sender=element('div',undefined,bubble);sender.className='messenger-sender';if(message.sender==='__server__'||message.sender==='__system__')serverAvatar(sender);else portrait(sender,message.sender===data.login?"self":room.startsWith("sc:")?room:"dm:"+message.sender);element('strong',message.name,sender);element('p',message.body,bubble);if(message.sender==='__server__'&&message.actions){message.actions.forEach(item=>{const action=element('button',item.action==='files'?'Открыть материалы':({delete_student:'Проверить удаление',reset_progress:'Проверить сброс',rollback_progress:'Проверить возврат',block_student:'Проверить блокировку',unblock_student:'Проверить восстановление доступа'}[item.action]||'Проверить команду'),bubble);action.type='button';action.className='server-request-action';action.onclick=()=>{if(item.action==='files')location.assign('/disk/connect');else window.dispatchEvent(new CustomEvent('site-command-request',{detail:item}))}})}const timestamp=element('time',undefined,bubble);timestamp.dateTime=d.toISOString();timestamp.title=d.toLocaleString('ru-RU');
+    element('span',timestamp.title,timestamp).className='chat-long-time';
+    element('span',d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),timestamp).className='chat-short-time';
+   });
+   through=data.messages.at(-1)?.id||0;
+   more.disabled=!room;
+   log.scrollTop=bottom?log.scrollHeight:previousTop;
+   fitSoon();if(rev===revision)updateInbox(data.inbox);else load()
+  }catch(error){
+   if(current!==generation||id!==loadId)return;
+   status.textContent=error.message;if(!staffKey){const msg=document.getElementById('chat-no-match');msg.textContent=error.message;msg.hidden=false}
+   if(room!==defaultRoom&&error.invalidRoom){
+    const url=new URL(location.href);url.searchParams.delete('room');history.replaceState(null,'',url);
+    activate(defaultRoom);if(compact.matches)showList()
+   }
+  }
+ }
+ async function send(body){
+  if(!room||savingHistory)return;
+  const selected=room,submitted=text.value;
+  if(!requestNonce||requestNonce.body!==body||requestNonce.room!==room)requestNonce={nonce:crypto.randomUUID(),body,room};
+  const button=form.querySelector('button[type=submit]');button.disabled=true;resource.disabled=true;status.textContent='';
+  try{await api(requestNonce);if(body===submitted.trim()){if(room===selected&&text.value===submitted){text.value='';stick=true;fitSoon()}else if(drafts.get(selected)===submitted)drafts.delete(selected)}requestNonce=null;await load()}
+  catch(error){status.textContent=error.message}
+  finally{button.disabled=false;resource.disabled=false}
+ }
+ form.onsubmit=e=>{e.preventDefault();if(text.value.trim())send(text.value.trim())};
+ resource.onclick=()=>send('/status');
+ text.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();form.requestSubmit()}});
+ log.addEventListener('scroll',scheduleRead,{passive:true});
+ window.addEventListener('scroll',scheduleRead,{passive:true});
+ window.addEventListener('resize',scheduleRead);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+ window.addEventListener('focus',scheduleRead);
+ layout();load();setInterval(()=>{if(!document.hidden)load()},4000);
+})();
+</script>

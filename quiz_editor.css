@@ -1,0 +1,228 @@
+#pq .qe {
+  --qe-hit:44px;
+  --qe-radius:12px;
+  scroll-margin-top:16px;
+  min-width:0
+}
+#pq .qe :is(div,nav,section,textarea,label) {min-width:0;box-sizing:border-box}
+#pq .qe[aria-busy=true] {opacity:.7;cursor:wait}
+#pq .qe .pq-row h2 {margin:0}
+#pq .qe .qe-head {display:grid;grid-template-columns:minmax(0,1fr) 132px;gap:16px}
+#pq .qe .qe-field,#pq .qe .qe-answers,#pq #qe-options {
+  display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:9px
+}
+#pq .qe .qe-field>label,#pq #qe-label {font-size:.97rem;font-weight:650;line-height:1.3}
+#pq .qe .qe-field .pq-muted {font-weight:400}
+#pq .qe .qe-field input,#pq .qe textarea {
+  display:block;width:100%!important;max-width:100%;border:1px solid var(--q-line)!important;
+  background:var(--q-surface)!important;color:var(--q-ink)!important;
+  border-radius:var(--qe-radius)!important;padding:11px 13px!important;
+  font:inherit;font-size:16px!important;font-weight:400!important;line-height:1.45!important;
+  min-height:48px;margin:0!important;box-shadow:none!important
+}
+#pq .qe textarea {resize:vertical;max-height:21rem}
+#pq .qe textarea::placeholder,#pq .qe input::placeholder {color:var(--q-note)!important;opacity:.76}
+#pq .qe textarea:focus-visible {outline:3px solid var(--q-accent)!important;outline-offset:2px}
+#pq .qe #qe-source {font-family:ui-monospace,Consolas,monospace;tab-size:2;max-height:48vh}
+#pq .qe #qe-source::placeholder {opacity:.65}
+#pq .qe .qe-format {display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;font-size:.92rem}
+#pq .qe .qe-format span {display:flex;align-items:center;gap:6px}
+#pq .qe .qe-format p {flex-basis:100%;color:var(--q-note)!important;font-size:.89rem}
+#pq .qe .qe-format p:first-of-type {border-top:1px solid var(--q-line);padding-top:11px}
+#pq .qe .qe-format b {
+  display:grid;place-items:center;font-size:1rem;border-radius:7px;background:var(--q-wash);
+  color:var(--q-accent);width:26px;height:26px
+}
+#pq .qe .qe-body {
+  display:grid;grid-template-columns:minmax(202px,27%) minmax(0,1fr);
+  align-items:start;gap:clamp(12px,2vw,20px)
+}
+#pq .qe .qe-sidebar {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;position:sticky;top:18px}
+#pq .qe #qe-outline {
+  display:grid;position:relative;grid-template-columns:minmax(0,1fr);gap:5px;
+  overflow:auto;overscroll-behavior:contain;max-height:min(60vh,570px);scrollbar-width:thin;
+  padding:5px;margin:-5px
+}
+#pq .qe #qe-outline button {
+  justify-content:flex-start;width:100%!important;gap:9px;text-align:left;
+  border-radius:var(--qe-radius)!important;padding:8px 10px!important;
+  font-size:.9rem!important;font-weight:500!important
+}
+#pq .qe #qe-outline button b {
+  display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;
+  border-radius:8px;color:var(--q-note);font-variant-numeric:tabular-nums
+}
+#pq .qe #qe-outline button span {
+  display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+}
+#pq .qe #qe-outline button[aria-current] {
+  color:var(--q-ink)!important;background:var(--q-wash)!important;
+  font-weight:650!important;border-color:var(--q-accent)!important
+}
+#pq .qe #qe-outline button[aria-current] b {color:#241703;background:var(--q-cta)}
+#pq .qe #qe-question {scroll-margin-top:14px;container-type:inline-size}
+#pq .qe .qe-media {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#pq .qe .qe-image-tools {display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#pq .qe .qe-image-tools button {padding:8px 12px!important;font-size:.9rem!important;min-height:44px!important}
+#pq .qe #qe-pick-image {color:var(--q-accent)!important}
+#pq .qe #qe-remove-image {color:var(--q-danger)!important}
+#pq .qe #qe-remove-image[hidden] {display:none!important}
+#pq .qe #qe-image-preview {
+  display:block;max-width:100%;max-height:min(38vh,280px);object-fit:contain;
+  box-sizing:border-box;justify-self:center;border:1px solid var(--q-line);border-radius:12px
+}
+#pq .qe #qe-image-preview[hidden] {display:none!important}
+#pq .qe #qe-image-note {flex:1 1 198px;line-height:1.35;font-size:.84rem}
+#pq .qe .qe-types {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#pq .qe .qe-types button {
+  gap:8px;line-height:1.22!important;font-size:.87rem!important;font-weight:600!important;
+  padding:10px 8px!important;min-height:56px!important;width:100%!important;justify-content:flex-start;
+  text-align:left;border-radius:12px!important
+}
+#pq .qe .qe-types button svg {color:var(--q-note)}
+#pq .qe .qe-types button[aria-pressed=true] {
+  background:var(--q-wash)!important;border-color:var(--q-accent)!important;color:var(--q-accent)!important
+}
+#pq .qe .qe-types button[aria-pressed=true] svg {color:currentColor}
+#pq .qe #qe-hint {font-size:.88rem;line-height:1.4;margin-top:-4px}
+#pq .qe .qe-tools {gap:6px 10px}
+#pq .qe .qe-inline {display:flex;gap:5px;margin-inline-start:auto;align-items:center}
+#pq .qe button.qe-icon {
+  width:var(--qe-hit)!important;height:var(--qe-hit)!important;
+  min-height:var(--qe-hit)!important;padding:0!important;border-radius:11px!important
+}
+#pq .qe button svg {flex:none;pointer-events:none}
+#pq .qe #qe-remove {color:var(--q-danger)!important}
+#pq .qe button.qe-icon:disabled {opacity:.35}
+#pq .qe .qe-option {
+  display:grid;grid-template-columns:var(--qe-hit) minmax(0,1fr) var(--qe-hit);
+  align-items:center;gap:8px
+}
+#pq .qe .qe-option label {
+  display:grid;place-items:center;cursor:pointer;min-height:var(--qe-hit);align-self:stretch;
+  border-radius:var(--qe-radius)
+}
+#pq .qe .qe-option label:hover {background:var(--q-wash)}
+#pq .qe .qe-option :is(input[type=radio],input[type=checkbox]) {
+  display:grid!important;place-items:center;appearance:none!important;position:static!important;
+  cursor:pointer;width:22px!important;height:22px!important;min-height:22px!important;
+  min-width:22px!important;margin:0!important;padding:0!important;
+  border:2px solid var(--q-note)!important;box-shadow:none!important;
+  opacity:1!important;transform:none!important;background:var(--q-surface)!important;
+  border-radius:6px!important
+}
+#pq .qe .qe-option input[type=radio] {border-radius:50%!important}
+#pq .qe .qe-option input:checked {border-color:var(--q-green)!important;background:var(--q-green)!important}
+#pq .qe .qe-option input:checked::before {content:"";display:block}
+#pq .qe .qe-option input[type=radio]:checked::before {
+  width:8px;height:8px;border-radius:50%;background:var(--q-surface)
+}
+#pq .qe .qe-option input[type=checkbox]:checked::before {
+  width:5px;height:10px;transform:translateY(-1px) rotate(45deg);
+  border:solid var(--q-surface);border-width:0 2.5px 2.5px 0
+}
+#pq .qe .qe-answers[data-kind=text] .qe-option {grid-template-columns:minmax(0,1fr) var(--qe-hit)}
+#pq .qe .qe-answers[data-kind=text] #qe-add-option {margin-inline-start:0!important}
+#pq .qe .qe-option:has(:checked) label,
+#pq .qe .qe-option:has(:checked) textarea {
+  background:color-mix(in srgb,var(--q-green) 8%,var(--q-surface))!important;
+  border-color:var(--q-green)!important
+}
+#pq .qe .qe-option button.qe-icon {color:var(--q-note)!important;border-color:transparent!important}
+#pq .qe .qe-option button.qe-icon:hover:not(:disabled) {
+  color:var(--q-danger)!important;border-color:currentColor!important
+}
+#pq .qe #qe-add-option,#pq .qe #qe-add {padding:9px 11px!important;gap:6px;font-size:.94rem!important}
+#pq .qe #qe-add-option {justify-self:start;margin-inline-start:calc(var(--qe-hit) + 8px)!important}
+#pq .qe .qe-actions {display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:10px}
+#pq .qe .qe-actions .pq-muted {flex:1 1 280px}
+#pq .qe .qe-travel {border-top:1px solid var(--q-line);padding-top:14px;gap:8px}
+#pq .qe .qe-travel button {padding-inline:14px!important}
+#pq .qe #qe-error {
+  grid-column:1/-1;margin:0;padding:12px 14px;font-size:.95rem;color:var(--q-danger)!important;
+  background:var(--q-surface)!important;border-left:3px solid currentColor;
+  border-radius:5px;scroll-margin-top:24px
+}
+#pq .qe :is(input,textarea)[aria-invalid=true] {border-color:var(--q-danger)!important}
+@container (max-width:460px) {
+  #pq .qe .qe-types {gap:5px}
+  #pq .qe .qe-types button {
+    flex-direction:column;text-align:center;gap:5px;
+    font-size:.8rem!important;padding:9px 3px!important
+  }
+}
+@container (max-width:260px) {
+  #pq .qe .qe-types {grid-template-columns:minmax(0,1fr)}
+  #pq .qe .qe-types button {flex-direction:row;gap:9px;padding:8px 10px!important;min-height:44px!important}
+}
+@media (max-width:740px) {
+  #pq .qe .qe-body {grid-template-columns:minmax(0,1fr)}
+  #pq .qe .qe-sidebar {position:static;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  #pq .qe #qe-outline {display:flex;max-height:none;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+  #pq .qe #qe-outline button {padding:0!important;justify-content:center;flex:none;width:44px!important}
+  #pq .qe #qe-outline button span {display:none}
+  #pq .qe #qe-outline button[aria-current] {color:#241703!important;background:var(--q-cta)!important}
+  #pq .qe .qe-head {grid-template-columns:minmax(0,1fr) 112px}
+}
+@media (max-width:540px) {
+  #pq .qe .qe-head {grid-template-columns:minmax(0,1fr);gap:12px}
+  #pq .qe .qe-head .qe-field:last-child {grid-template-columns:minmax(0,1fr) 98px;align-items:center}
+  #pq .qe .qe-sidebar {grid-template-columns:minmax(0,1fr)}
+  #pq .qe .qe-actions {display:grid;grid-template-columns:minmax(0,1fr)}
+  #pq .qe .qe-actions button,#pq .qe :is(#qe-pick,#qe-template) {width:100%!important}
+  #pq .qe #qe-question {padding:14px}
+  #pq .qe .qe-option {gap:3px}
+  #pq .qe .qe-option textarea {padding:11px 9px!important}
+  #pq .qe #qe-add-option {margin-inline-start:0!important;justify-self:stretch}
+  #pq .qe .qe-tools {font-size:.94rem}
+  #pq .qe #qe-question {--qe-hit:44px}
+  #pq .qe .qe-inline {margin:0}
+  #pq .qe .qe-image-tools {gap:8px}
+  #pq .qe .qe-image-tools button {padding:8px 9px!important}
+  #pq .qe #qe-image-note {flex:1 1 100%}
+  #pq .qe .qe-option {grid-template-columns:38px minmax(0,1fr) 44px}
+}
+
+/* Creator's local monitor. Its range needs a native track on touch screens. */
+#pq #pq-music {
+  display:grid;grid-template-columns:auto minmax(0,1fr) 4ch;align-items:center;
+  gap:clamp(8px,2vw,16px);min-width:0;padding-top:12px;border-top:1px solid var(--q-line)
+}
+#pq #pq-music:empty {display:none}
+#pq #pq-music #pq-music-toggle {
+  background:transparent!important;color:var(--q-ink)!important;border:0!important;
+  padding:0!important;justify-content:flex-start;gap:10px;text-align:left
+}
+#pq #pq-music-status {
+  display:block;color:var(--q-note);font-size:.8rem;line-height:1.4;font-weight:450;min-width:9ch
+}
+#pq #pq-music .pq-music-icon {
+  display:inline-flex;width:42px;height:42px;flex:none;align-items:center;justify-content:center;
+  gap:3px;background:var(--q-wash);color:var(--q-accent);border-radius:50%
+}
+#pq #pq-music-toggle:hover .pq-music-icon {box-shadow:0 0 0 2px var(--q-accent)}
+#pq #pq-music-toggle[aria-pressed=true] .pq-music-icon {background:var(--q-cta);color:#241703}
+#pq #pq-music-toggle[aria-pressed=true] svg,#pq #pq-music-toggle[aria-pressed=false] i {display:none}
+#pq #pq-music-toggle i {height:10px;width:3px;background:currentColor;border-radius:3px;animation:pq-level .625s ease-in-out infinite alternate}
+#pq #pq-music-toggle i:nth-child(3) {height:21px;animation-delay:-.44s}
+#pq #pq-music-toggle i:nth-child(4) {height:16px;animation-delay:-.22s}
+#pq #pq-music-toggle i:last-child {height:9px;animation-delay:-.55s}
+@keyframes pq-level {from {transform:scaleY(.35)} to {transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){#pq #pq-music-toggle i {animation:none}}
+#pq #pq-music #pq-volume {
+  justify-self:end;width:100%;max-width:218px;min-height:44px;height:44px!important;cursor:pointer;
+  padding:0!important;appearance:auto!important;accent-color:var(--q-accent);box-shadow:none!important;
+  background:transparent!important;border:none!important;border-radius:6px!important
+}
+#pq #pq-percent {font-size:.9rem;color:var(--q-note);text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:370px){
+  #pq #pq-music #pq-music-toggle {font-size:.94rem!important;gap:7px}
+  #pq #pq-music .pq-music-icon {width:36px;height:36px}
+  #pq #pq-music-status {font-size:.75rem}
+}
+
+#pq .qp-member{display:flex;align-items:center;gap:10px}
+#pq .qp-member>div{min-width:0}
+#pq .qp-mini{width:46px;height:54px;flex:none}
+#pq .qp-mini svg{width:100%;height:100%}
+#pq .qp-member .pq-muted{display:inline-block;max-width:100%}

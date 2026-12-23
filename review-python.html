@@ -1,0 +1,69 @@
+<style>
+html[data-theme=dark] body .review-execution label{color:#ebdfcd!important}html[data-theme=light] body .review-execution label{color:#282321!important}
+.review-execution{margin:18px 0 6px;padding:14px;border:1px solid #aa874c80;border-radius:12px;display:grid;gap:12px;min-width:0}
+.review-execution textarea{width:100%;min-height:60px!important;display:block;margin-top:8px;box-sizing:border-box}
+.review-execution pre{display:block;max-height:300px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;background:#15191b!important;color:#e5f7ea!important;padding:14px;border-radius:8px;margin:0}
+.review-execution pre[hidden]{display:none}
+.review-execution button{font-weight:600;white-space:normal;width:fit-content}
+</style>
+<script>
+(()=>{
+ if(!window.__COURSE_REVIEW__||window.__COURSE_COMPLETED__)return;
+ const work=window.__COURSE_INITIAL_WORK__||{};
+ const part=(type,txt)=>{const el=document.createElement(type);el.textContent=txt;return el};
+ for(const pane of document.querySelectorAll('.practice-editor[data-editor-key]')){
+  const key=pane.dataset.editorKey;
+  const items=[['Решение',work.solutions?.[key]],['Черновик',work.drafts?.[key]]].filter(([,v])=>typeof v==='string'&&v.trim());
+  const empty=!items.length;
+  if(empty){
+   const start=part('button','Открыть пробный запуск');
+   start.className='trial-empty';start.type='button';
+   const hint=part('p','У студента ещё нет кода для этого задания.');
+   pane.append(hint,start);
+   start.onclick=()=>{start.remove();hint.remove();items.push(['Пробный запуск','']);attach()};
+  }else attach();
+  function attach(){
+  const ui=part('div',''),field=part('textarea',''),label=part('label','Входные данные для input()'),out=part('pre','');
+  ui.className='review-execution';
+  field.rows=2;field.maxLength=8000;field.placeholder='По одному значению в строке';label.append(field);
+  const title=part('div',''),mode=part('select',''),scratch=part('textarea','');
+  title.className='trial-title';mode.setAttribute('aria-label','Основа временной копии');
+  title.append(part('strong',empty?'Пробный запуск':'Устный опрос'),mode);
+  items.forEach(([name],i)=>mode.add(new Option(name,String(i))));
+  mode.hidden=items.length<2;
+  const note=part('p',empty?'Введите свой пример. Он не сохранится в работе студента.':'Это временная копия. Выполнение и правки не меняют работу студента.');
+  note.className='trial-note';
+  scratch.dataset.codeLanguage='python';scratch.autocomplete='off';scratch.wrap='off';
+  scratch.rows=8;scratch.maxLength=64000;scratch.setAttribute('aria-label','Код для устного опроса');
+  const run=part('button','Запустить копию'),reset=part('button',empty?'Очистить пример':'Вернуть оригинал');
+  run.type=reset.type='button';run.className='trial-run';
+  out.setAttribute('role','status');out.hidden=true;
+  ui.append(title,note,scratch,label,run,reset,out);pane.append(ui);
+  function restore(){
+   scratch.value=items[Number(mode.value)][1];
+   field.value='';out.hidden=true;out.textContent='';
+   scratch.dispatchEvent(new CustomEvent('trial-change'))
+  }
+  restore();
+  mode.onchange=reset.onclick=restore;
+  window.addEventListener('pagehide',restore);
+  // Only the detached practice copy is editable. Never dispatch changes to the saved exercise.
+  for(const area of [scratch,field])for(const event of ['input','change'])area.addEventListener(event,e=>e.stopPropagation());
+  run.onclick=async()=>{
+    const code=scratch.value;
+    run.disabled=mode.disabled=reset.disabled=true;out.hidden=false;out.textContent='Выполняется…';
+    try{
+     const state=await fetch('/python-checks',{cache:'no-store'});if(!state.ok)throw Error('Обновите страницу для повторного входа.');
+     const {owner,revision}=await state.json();
+     if(!owner.startsWith('admin:'))throw Error('Нужен вход преподавателя.');
+     const r=await fetch('/python-checks',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner,revision,exercise:key,run:crypto.randomUUID(),action:'run',code,input:field.value})});
+     if(!r.headers.get('content-type')?.includes('application/json'))throw Error('Сервис занят. Повторите запуск позже.');
+     const data=await r.json();if(!r.ok||!data.result)throw Error(data.error||'Ошибка запуска.');
+     const result=data.result;
+     out.textContent=[result.output,result.error].filter(Boolean).join('\n')||'Программа завершилась без вывода.';
+    }catch(error){out.textContent=error.message}finally{run.disabled=mode.disabled=reset.disabled=false}
+  }
+  }
+ }
+})();
+</script>

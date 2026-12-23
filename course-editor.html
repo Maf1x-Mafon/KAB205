@@ -1,0 +1,34 @@
+<details class="profile-card" id="course-source"><summary>Редактировать содержание модуля</summary>
+<p role="status" aria-live="polite"></p>
+<div hidden><p class="format"></p>
+<label>Заменить из файла<input type="file"></label>
+<label>Содержание<textarea rows="21" spellcheck="false" style="width:100%;max-width:100%;font:14px/1.6 monospace"></textarea></label>
+<button type="button">Сохранить содержание</button>
+<button class="secondary" type="button">Скачать исходник</button></div></details>
+<script>(() => {
+const box=document.querySelector('#course-source'), area=box.querySelector('textarea'),
+ status=box.querySelector('[role=status]'),file=box.querySelector('input'),[save,download]=box.querySelectorAll('button'),
+ url=location.pathname==='/admin/module'?'/admin/courses/python/editor':location.pathname+'/editor';
+let model,loading=false;
+box.ontoggle=async()=>{
+ if(!box.open||loading||model)return;
+ loading=true;status.textContent='Загружаем материал…';
+ try{
+ const res=await fetch(url);if(!res.ok)throw Error();
+ model=await res.json();area.value=model.text;
+ file.accept=model.native||model.python?'.json':'.html,.htm';
+ box.querySelector('.format').textContent=model.python?'Тексты Python в JSON. Один список на урок. Меняйте текст внутри кавычек, сохраняя порядок и число фрагментов. Разметка и код проверок защищены.':model.native?'JSON. В каждом уроке title — название, body — абзацы, task — задание, quiz — вопрос и варианты. Первый ответ правильный. Сохраняйте порядок и типы уроков.':'HTML. Сохраните структуру и порядок уроков, чтобы не нарушить привязку работ.';
+ status.textContent='';box.querySelector('div').hidden=false;
+ }catch{status.textContent='Материал недоступен.'}finally{loading=false}
+};
+file.onchange=async()=>{if(file.files.length)area.value=await file.files[0].text()};
+download.onclick=()=>{const a=document.createElement('a');a.download='module'+(model.native||model.python?'.json':'.html');
+ a.href=URL.createObjectURL(new Blob([area.value],{type:'text/plain;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+save.onclick=async()=>{
+ save.disabled=true;status.textContent='Сохраняем…';
+ try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:area.value,version:model.version})});
+ const result=await res.json();if(!result.saved)throw Error(result.error||'Ошибка сохранения');
+ model=null;box.open=false;status.textContent='Изменения сохранены';box.querySelector('div').hidden=true;box.querySelector('summary').textContent='Содержание сохранено · Редактировать';
+ }catch(e){status.textContent=e.message}finally{save.disabled=false}
+};
+})();</script>

@@ -1,0 +1,23 @@
+<script>
+(()=>{
+let initial;
+try{if(location.hostname.endsWith(".kab205.test"))document.cookie="college_theme=; Path=/; Max-Age=0; Secure; SameSite=Lax"}catch{}
+try{initial=document.cookie.match(/(?:^|; )college_theme=(light|dark)(?:;|$)/)?.[1]||localStorage.getItem('college-theme')}catch{}
+document.documentElement.dataset.theme=initial||((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');
+function share(mode){try{if(location.hostname==='kab205.test'||location.hostname.endsWith('.kab205.test'))document.cookie='college_theme='+mode+'; Path=/; Domain=kab205.test; Max-Age=31536000; SameSite=Lax; Secure';}catch{}}
+function paint(b){
+ const dark=document.documentElement.dataset.theme==='dark',label=dark?'Включить светлую тему':'Включить тёмную тему';
+ b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>':'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>')+'</svg>';
+ b.setAttribute('aria-label',label);b.title=label;
+}
+try{localStorage.setItem('college-theme',document.documentElement.dataset.theme)}catch{}
+share(document.documentElement.dataset.theme);
+function init(){
+ if(document.getElementById('theme-toggle'))return;
+ const b=document.createElement('button');b.id='theme-toggle';b.type='button';b.className='theme-toggle';(document.querySelector('.registration-heading')||document.body).append(b);
+ b.onclick=()=>{const mode=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=mode;try{localStorage.setItem('college-theme',mode)}catch{}share(mode);paint(b);window.dispatchEvent(new CustomEvent('college-theme',{detail:mode}));};paint(b);
+}
+window.addEventListener('focus',()=>{try{const mode=document.cookie.match(/(?:^|; )college_theme=(light|dark)(?:;|$)/)?.[1];if(mode&&mode!==document.documentElement.dataset.theme){document.documentElement.dataset.theme=mode;const b=document.getElementById('theme-toggle');if(b)paint(b);window.dispatchEvent(new CustomEvent('college-theme',{detail:mode}));}}catch{}});
+document.addEventListener('DOMContentLoaded',init);
+})();
+</script>

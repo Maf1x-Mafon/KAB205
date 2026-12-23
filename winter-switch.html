@@ -1,0 +1,34 @@
+<style>
+html[data-theme] body .holiday-strip button.holiday-toggle{
+ position:absolute!important;pointer-events:auto!important;display:grid!important;place-items:center;
+ min-height:44px!important;width:44px!important;height:44px!important;min-width:44px!important;
+ padding:0!important;margin:0!important;cursor:pointer;line-height:1!important;z-index:2;
+ background:transparent!important;box-shadow:none!important;border:0!important;border-radius:50%!important;
+ transform:none!important;touch-action:manipulation
+}
+.holiday-toggle:focus-visible{outline:2px solid #efa818;outline-offset:-3px}
+.holiday-toggle svg.switch-lamp{display:block;width:44px!important;height:44px!important;overflow:visible}
+.holiday-toggle .switch-glass{transform-origin:22px 10px;transition:transform .17s ease-out}
+.holiday-toggle[aria-pressed=true] .switch-glass{filter:drop-shadow(0 1px 5px #a0bbbf88)}
+.holiday-toggle:active .switch-glass{transform:translateY(3px)}
+@media(hover:hover){.holiday-toggle:hover .switch-glass{transform:translateY(2px) scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.holiday-toggle .switch-glass{transition:none}}
+</style>
+<template id="winter-button">
+ <button class="holiday-toggle" type="button" aria-label="Подсветка гирлянды" aria-pressed="true">
+  <svg class="switch-lamp" viewBox="0 0 44 44" aria-hidden="true">
+   <defs>
+    <linearGradient id="winter-silver" x1="0" x2="1" y1="0" y2=".6">
+     <stop stop-color="#b3c0c3"/><stop offset=".52" stop-color="#79868d"/><stop offset="1" stop-color="#4d5962"/>
+    </linearGradient>
+   </defs>
+   <path d="M22 1V16" stroke="var(--wire)" stroke-width="2.1"/>
+   <g class="switch-glass">
+    <rect x="17" y="9" width="10" height="8" rx="2.4" fill="var(--shade)" stroke="var(--metal)"/>
+    <path d="M18 12H26M18 14H26" stroke="#b8bca9"/>
+    <path d="M17 16q-5 4-5 11c0 7 4 13 10 13s10-6 10-13q0-7-5-11Z" fill="url(#winter-silver)" stroke="#d4dbd9" stroke-width="1.25"/>
+    <path d="M22 21v5m-3.1-3a5.3 5.3 0 1 0 6.2 0" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+   </g>
+  </svg>
+ </button>
+</template>

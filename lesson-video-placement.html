@@ -1,0 +1,53 @@
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const lesson = document.getElementById('lesson');
+  if (!lesson) return;
+  // This renderer replaces the whole article. Pausing alone leaves the media
+  // request open until the browser evicts the old player.
+  const releaseDetached = new MutationObserver(records => {
+    for (const record of records) for (const oldPage of record.removedNodes) {
+      if (oldPage.nodeType !== 1 || oldPage.isConnected) continue;
+      for (const video of oldPage.querySelectorAll('.lesson-video video[src]')) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      }
+    }
+  });
+  releaseDetached.observe(lesson, {childList:true});
+}, {once:true});
+window.placeLessonVideos = (page, index, markup) => {
+  // Each lesson is rendered afresh. A second pending frame must not add another player.
+  if (!page.isConnected || page.querySelector('.lesson-video')) return;
+  for (const slot of page.querySelectorAll('[data-lesson-resource]')) {
+    const button = [...page.querySelectorAll('[data-out]')].find(el => el.dataset.out === slot.dataset.lessonResource);
+    if (button) slot.replaceWith(button.closest('.lesson-links') || button);
+  }
+  if (!markup) return;
+  const temp = document.createElement('template');
+  temp.innerHTML = markup;
+  const source = temp.content.querySelector('section');
+  if (!source) return;
+  const slots = [...page.querySelectorAll('[data-lesson-clip]')];
+  const title = source.querySelector('h2');
+  for (const video of source.querySelectorAll('video')) {
+    const match = video.getAttribute('src')?.match(/\/Yandex_Practicum_([\w-]+)\.mp4(?:\?|$)/);
+    const slot = match && slots.find(el => el.dataset.lessonClip === match[1]);
+    const shell = source.cloneNode(false);
+    if (title) shell.append(title.cloneNode(true));
+    const caption = video.previousElementSibling;
+    if (caption?.tagName === 'P') {
+      shell.append(caption.cloneNode(true));
+      video.setAttribute('aria-label',caption.textContent);
+    }
+    shell.append(video);
+    if (slot?.parentNode) slot.replaceWith(shell);
+    else {
+      const end = page.querySelector('[data-original-quiz], footer, .lesson-end');
+      if (end) end.before(shell);
+      else page.append(shell);
+    }
+  }
+  window.initLessonPlayers?.();
+};
+</script>
