@@ -58,4 +58,4 @@ def wardrobe(look,unlocked,staff=False):
 window.unlocks={json.dumps(unlocked)};
 QuizCloset.open({json.dumps(look)},async look=>{{await (window.staffSave||window.campus)({{look}});location.reload()}});
 </script><script>{engine}</script>
-<p class="reward-note" style="display:{'none' if staff else 'block'}">Открывайте новые вещи за достижения на сайте. Чтобы узнать условия, нажмите на вещь с замком.</p></section>"""
+<p class="reward-note" style="display:{'none' if staff else 'block'}">Открывайте новые вещи за достижения на сайте. Чтобы узнать условия, нажмите на недоступную вещь.</p></section>"""
