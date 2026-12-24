@@ -166,3 +166,18 @@ html:has(#pq #qd-closet[open]) {overflow:hidden}
   #pq #qd-closet .qd-catalog {gap:6px}
   #pq #qd-closet .qd-segments button {font-size:.85rem!important;padding-inline:3px!important}
 }
+
+/* A bounded two-row catalog keeps the preview and save controls in view. */
+#pq #qd-closet .qd-options{--qd-card:100px;--qd-gap:10px;gap:var(--qd-gap);grid-auto-rows:var(--qd-card);max-height:calc(var(--qd-card)*2 + var(--qd-gap) + 4px);overflow-y:auto;overflow-x:hidden;align-content:start;padding:2px 6px 2px 2px;scrollbar-width:thin;scrollbar-color:var(--q-accent) transparent;overscroll-behavior-y:contain;scroll-padding:2px}
+#pq #qd-closet .qd-options button,#pq #qd-closet .qd-options.qd-moves button{height:var(--qd-card)!important;min-height:var(--qd-card)!important;justify-content:center}
+#pq #qd-closet .qd-options.qd-moves{--qd-card:120px}
+#pq #qd-closet .qd-options [data-locked]{opacity:.75}
+#pq #qd-closet .qd-lock{position:absolute;bottom:5px;right:5px;font-size:14px;line-height:1;border-radius:50%;background:var(--q-surface);padding:3px}
+#pq #qd-closet .qd-options [data-locked] .qd-sample{opacity:.7}
+#pq #qd-closet .qd-options button:focus-visible{outline:2px solid var(--q-accent);outline-offset:-3px}
+#pq #qd-closet .qd-item-hint{margin:0;min-height:2.6em;font-size:12px;color:var(--q-note);line-height:1.3}
+#pq #qd-closet .qd-item-hint[hidden]{display:block!important;visibility:hidden}
+#pq #qd-closet .qd-stage{align-self:start;min-height:350px}
+#pq #qd-closet .qd-footer button{white-space:nowrap;word-break:normal;overflow-wrap:normal}
+@media(max-width:640px){#pq #qd-closet .qd-footer{display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px}#pq #qd-closet .qd-footer button{width:100%!important;min-width:0!important;min-height:44px!important}}
+@media(max-width:640px){#pq #qd-closet .qd-options{--qd-card:76px;--qd-gap:6px}#pq #qd-closet .qd-options.qd-moves{--qd-card:104px}#pq #qd-closet .qd-stage{min-height:0}}

@@ -27,7 +27,7 @@
 <div class="rack"></div>
 <dialog aria-labelledby="arcTitle"><div class="bar"><b id="arcTitle"></b><button id="restart">Заново</button><button id="pause">Пауза</button><button id="quit" aria-label="Закрыть игру">✕</button></div>
 <div class="bar" id="points"></div><div id="result" role="status"></div>
-<canvas id="field"></canvas><div id="pad" class="bar"></div><div id="hint"></div></dialog>
+<canvas id="field"></canvas><div id="pad" class="bar"></div><div id="hint"></div><p id="arcade-reward" role="status" aria-live="polite"></p></dialog>
 <script>
 (()=>{
 const $=s=>document.querySelector('#retro '+s),box=$('dialog'),field=$('#field'),ctx=field.getContext('2d'),pad=$('#pad')
@@ -37,7 +37,8 @@ const games=[
  ['Змейка','Собирайте ягоды и берегитесь стен и собственного хвоста.','Стрелки, WASD или свайпы для поворота.'],
  ['Бронепост','Защитите маяк от восьми танков. Кирпичные стены можно пробить.','Стрелки или WASD — движение · пробел — огонь. У вас три жизни.']
 ]
-const colors=['#ffc05b','#6dbbff','#50dfad','#fd857c','#bc9cff'],dirs=[[-1,0],[0,-1],[1,0],[0,1]],rand=n=>Math.floor(Math.random()*n)
+const tiers=[[150,400,900],[20,50,88],[30,80,150],[200,500,800]]
+const colors=['#ffc05b','#6dbbff','#50dfad','#fd857c','#bc9cff'],dirs=[[-1,0],[0,-1],[1,0],[0,1]],rand=n=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return Math.floor(rng/4294967296*n)}
 const key=i=>'arcade:__UID__:'+i
 function best(i){try{return Number(localStorage.getItem(key(i)))||0}catch{return 0}}
 function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
@@ -52,7 +53,7 @@ function tank(c,x,y,d,a,u=30){
 }
 games.forEach(([title,desc],i)=>{
  const b=document.createElement('button');b.className='cart';b.style.setProperty('--ink',colors[i])
- b.innerHTML='<canvas width="320" height="176"></canvas><b>'+title+'</b><span>'+desc+'</span><strong>Играть →</strong>'
+ b.innerHTML='<canvas width="320" height="176"></canvas><b>'+title+'</b><span>'+desc+'<br>Комплекты одежды за '+tiers[i].join(' / ')+' очков.</span><strong>Играть →</strong>'
  $('.rack').append(b);b.onclick=()=>start(i)
  const c=b.firstChild.getContext('2d')
  for(let x=8;x<320;x+=16)for(let y=8;y<176;y+=16)rect(c,x,y,2,2,'#354254')
@@ -62,15 +63,30 @@ games.forEach(([title,desc],i)=>{
  if(i===3){tank(c,1,1,2,colors[0],60);tank(c,3.4,1,0,colors[3],60);rect(c,155,86,12,7,'#ffe59c');for(let j of [0,1,6,7])tile(c,j+1,0,colors[4],32)}
 })
 let id,w,h,score,paused,done,step,draw,act,interval,meta,press,elapsed,last,swipe
-let frameId,clock=0,animateUntil=0
+let frameId,clock=0,animateUntil=0,rng=1,events=[],runToken='',levels=[],nextLevel=0,saving=false,queued=false,runGeneration=0
+async function arcadeApi(data){
+ const r=await fetch('/account-ui/arcade/result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const d=await r.json();if(!r.ok)throw Error(d.error||'Не удалось сохранить результат');return d
+}
+function record(event){if(events.length<24000)events.push(event);else runToken=''}
+async function saveRun(){
+ if(!runToken)return
+ if(saving){queued=true;return}
+ const token=runToken,version=runGeneration,proof=events.slice();saving=true
+ try{const d=await arcadeApi({action:'finish',token,events:proof});if(version===runGeneration&&d.unlocked.length)$('#arcade-reward').textContent='Новый комплект в гардеробе · уровень '+d.unlocked.join(', ')}
+ catch(e){if(version===runGeneration){$('#arcade-reward').textContent=e.message;nextLevel=Math.max(0,nextLevel-1)}}
+ finally{saving=false;if(queued){queued=false;saveRun()}}
+}
+function rewardProgress(){if(runToken&&nextLevel<levels.length&&score>=levels[nextLevel]){while(score>=levels[nextLevel])nextLevel++;saveRun()}}
 const mix=(a,b,t)=>a+(b-a)*t
 const ease=t=>t*t*(3-2*t)
 const phase=()=>done?1:Math.min(1,elapsed/interval)
 function info(){
  $('#points').textContent='Очки '+score+' · Рекорд '+Math.max(best(id),score)+(meta?' · '+meta:'')
+ rewardProgress();
  if(score>best(id))try{localStorage.setItem(key(id),score)}catch{}
 }
-function stop(text='Игра окончена'){done=true;press=null;$('#pause').disabled=true;$('#result').textContent=text+' · '+score+' очк.'}
+function stop(text='Игра окончена'){done=true;press=null;$('#pause').disabled=true;$('#result').textContent=text+' · '+score+' очк.';saveRun()}
 function pause(v){if(done)return;paused=v;last=performance.now();press=null;$('#pause').textContent=v?'Продолжить':'Пауза';$('#result').textContent=v?'Пауза':''}
 function paint(update=true){
  rect(ctx,0,0,w*30,h*30,'#0b141e')
@@ -79,8 +95,15 @@ function paint(update=true){
 }
 function cell(x,y,a){tile(ctx,x,y,a)}
 function label(x,y,text,a){ctx.fillStyle=a;ctx.font='bold 21px monospace';ctx.textAlign='center';ctx.fillText(text,x*30+15,y*30+22)}
-function control(k){if(!paused&&!done&&box.open){act(k);paint()}}
-function start(i){
+function control(k){if(!paused&&!done&&box.open){record(k);act(k);paint()}}
+async function start(i){
+ if(box.dataset.loading)return;box.dataset.loading="1";paused=true;cancelAnimationFrame(frameId);
+ if(runToken)await saveRun();
+ runGeneration++;runToken="";events=[];nextLevel=0;
+ $("#arcade-reward").textContent="";
+ try{const d=await arcadeApi({action:"start",game:i});runToken=d.token;rng=d.seed;levels=d.levels}
+ catch{rng=crypto.getRandomValues(new Uint32Array(1))[0];levels=[];$("#arcade-reward").textContent="Игра без сохранения наград. Войдите в аккаунт и попробуйте снова."}
+ delete box.dataset.loading;
  cancelAnimationFrame(frameId);clock=animateUntil=0;id=i;score=elapsed=0;done=paused=false;meta='';press=swipe=null;last=performance.now();pad.replaceChildren()
  $('#arcTitle').textContent=games[i][0];$('#hint').textContent=games[i][2];$('#pause').disabled=false;pause(false)
  w=[9,10,16,15][i];h=[15,10,16,15][i];field.width=w*30;field.height=h*30
@@ -159,6 +182,7 @@ function mines(){
   e.preventDefault();if(done||paused)return
   let [x,y]=coord(e),j=y*w+x
   if(!inside(x,y)||open.has(j))return
+  record((mark||e.button===2?200:100)+j)
   if(mark||e.button===2){if(flags.has(j))flags.delete(j);else if(flags.size<12)flags.add(j)}
   else if(!flags.has(j)){
    if(!bombs.size){let candidates=Array.from({length:100},(_,n)=>n).filter(n=>n!==j&&!near(j).includes(n));while(bombs.size<12)bombs.add(candidates.splice(rand(candidates.length),1)[0])}
@@ -296,9 +320,9 @@ function frame(now){
  delta=Math.max(0,Math.min(180,now-last));last=now;clock+=delta;elapsed+=delta
  if(press&&now>=press.next){press.next=now+110;control(press.k)}
  let changed=false
- while(!done&&elapsed>=interval){elapsed-=interval;step();changed=true}
+ while(!done&&elapsed>=interval){elapsed-=interval;record(5);step();changed=true}
  if(id!==1||clock-delta<animateUntil)paint(changed)
 }
-box.addEventListener('close',()=>cancelAnimationFrame(frameId))
+box.addEventListener('close',()=>{cancelAnimationFrame(frameId);saveRun()})
 })()
 </script></main>

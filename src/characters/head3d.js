@@ -3,7 +3,8 @@ window.qcHead3D = function (kit, o, motion) {
   'use strict';
   const {group, ball, box, tube} = kit;
   const head = group();
-  const covered=[1,2,3,6].includes(o.hat);
+  const extraHat=window.QuizWardrobeRewards.hat.find(x=>x.index===o.hat);
+  const covered=[1,2,3,6].includes(o.hat)||extraHat&&extraHat.style!==4;
   const both = [-1, 1];
   const skin = ['#ffcea4','#ffe3c9','#efb67e','#ce855a','#a65d43','#754036'][o.skin];
   const shade = ['#ed956f','#f0ae98','#cc794d','#a6513d','#803b35','#542a2a'][o.skin];
@@ -148,6 +149,11 @@ window.qcHead3D = function (kit, o, motion) {
   }
 
   // Raised accessories keep their silhouettes when the figure turns.
+  if(extraHat){
+    const [main,edge,light]=extraHat.colors;
+    if(extraHat.style===4){tube(head,edge,[[-40,0,0],[-34,28,0],[0,42,0],[34,28,0],[40,0,0]],4);for(const side of [-1,1]){toy(main,side*40,0,0,7,14,13);toy(light,side*45,0,3,3,9,10)}}
+    else{toy(main,0,25,0,38,18,34);toy(edge,0,17,0,39,5,35);toy(light,0,15,extraHat.style===2?22:0,extraHat.style===2?36:44,3,extraHat.style===2?18:39);box(head,light,0,27,33,12,8,2,2)}
+  }
   switch(o.hat) {
     case 1:
       toy('#e73353',0,22,-1,38,19.5,34);

@@ -75,12 +75,23 @@ function renderMedia(body,parent){
  if(student)btn(links,'Задать вопрос',questions)
  async function count(){if(document.hidden)return;try{const d=await call(),n=student?d.items.filter(x=>x.state==='in').length:d.questions.length;main.textContent=(student?'Друзья':'Вопросы')+(n?' · '+n:'')}catch{}}
  count();setInterval(count,20000);dialog.onclose=count
- const picker=btn(form,'☺',()=>{
-  const p=open('Реакции'),tabs=row(p),grid=element('div',undefined,p)
+ const picker=btn(form,'☺',()=>{if(reactions.matches(':popover-open'))reactions.hidePopover();else showReactions()})
+ const reactions=element('section',undefined,document.body);reactions.id='chat-reactions';reactions.popover='auto';reactions.setAttribute('aria-label','Эмодзи и реакции');
+ let closeTimer;
+ function showReactions(){if(form.hidden)return;clearTimeout(closeTimer);reactions.showPopover();positionReactions()}
+ function positionReactions(){if(!reactions.matches(':popover-open'))return;const r=picker.getBoundingClientRect(),h=reactions.getBoundingClientRect().height;reactions.style.left=Math.max(8,Math.min(innerWidth-reactions.offsetWidth-8,r.left))+'px';reactions.style.top=Math.max(8,r.top-h-8)+'px'}
+ function later(){if(matchMedia('(hover:hover)').matches)closeTimer=setTimeout(()=>{if(!reactions.contains(document.activeElement))reactions.hidePopover()},280)}
+ picker.onpointerenter=()=>{if(matchMedia('(hover:hover)').matches)showReactions()};picker.onpointerleave=later;reactions.onpointerenter=()=>clearTimeout(closeTimer);reactions.onpointerleave=later;
+ picker.setAttribute('aria-controls',reactions.id);picker.setAttribute('aria-expanded','false');
+ reactions.addEventListener('toggle',e=>{picker.setAttribute('aria-expanded',String(e.newState==='open'));if(e.newState==='open')positionReactions()});
+ addEventListener('resize',positionReactions);addEventListener('scroll',positionReactions,{passive:true,capture:true});
+ const watchForm=new MutationObserver(()=>{if(form.hidden)reactions.hidePopover()});watchForm.observe(form,{attributes:true,attributeFilter:['hidden']});
+ function buildReactions(){
+  const p=element('div',undefined,reactions),tabs=row(p),grid=element('div',undefined,p)
   grid.style='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:6px'
-  function media(code){const b=btn(grid,'',()=>{dialog.close();send(code)});b.style='background:transparent;padding:2px;min-width:0';renderMedia(code,b);return b}
+  function media(code){const b=btn(grid,'',()=>{reactions.hidePopover();send(code)});b.style='background:transparent;padding:2px;min-width:0';renderMedia(code,b);return b}
   const emoji=()=>{grid.replaceChildren();const r=row(grid);r.style.gridColumn='1/-1'
-   for(const c of '😀😃😁😅😂🙂😊😇🙃😉😍🤩😎🤓🧐🥳😌😴😥😮🤔🤗🙌👏👍👌✌🙏🤝💪❤💛💚💙💜🌟🔥✨🎉🏆📚💡✅')btn(r,c,()=>{text.setRangeText(c,text.selectionStart,text.selectionEnd,'end');dialog.close();text.focus();fitSoon()}).style='font-size:24px;padding:6px;background:transparent'
+   for(const c of '😀😃😁😅😂🙂😊😇🙃😉😍🤩😎🤓🧐🥳😌😴😥😮🤔🤗🙌👏👍👌✌🙏🤝💪❤💛💚💙💜🌟🔥✨🎉🏆📚💡✅')btn(r,c,()=>{text.setRangeText(c,text.selectionStart,text.selectionEnd,'end');reactions.hidePopover();text.focus();fitSoon()}).style='font-size:24px;padding:6px;background:transparent'
   }
   btn(tabs,'Эмодзи',emoji)
   btn(tabs,'Стикеры',()=>{
@@ -92,8 +103,19 @@ function renderMedia(body,parent){
   })
   if(__GIF_COUNT__)btn(tabs,'GIF',()=>{grid.replaceChildren();for(let i=0;i<__GIF_COUNT__;i++)media('[gif:'+i+']');const credit=element('a','Google · Noto Emoji · CC BY 4.0',grid);credit.href='https://googlefonts.github.io/noto-emoji-files/?view=docs';credit.target='_blank';credit.rel='noopener noreferrer';credit.style.gridColumn='1/-1'})
   emoji()
- })
- picker.title='Эмодзи, стикеры и GIF';picker.ariaLabel=picker.title;form.style.position='relative';picker.style='position:absolute;z-index:2;width:34px;height:34px;padding:0;line-height:1;font-size:23px;border-radius:50%;background:#ffb331;color:#201508'
- function place(){picker.style.left=text.offsetLeft+5+'px';picker.style.top=text.offsetTop+5+'px';text.style.setProperty('padding-left','45px','important')}
- new ResizeObserver(place).observe(text);place()
+ }
+ buildReactions();
+ picker.className='chat-emotions';picker.title='Эмодзи, стикеры и GIF';picker.ariaLabel=picker.title;
+ text.after(picker);picker.removeAttribute('style');form.classList.add('with-emotions');
+ const style=element('style',undefined,document.head);style.textContent=`
+ #messenger-compose.with-emotions{display:flex!important;align-items:flex-end!important;gap:8px!important;flex-wrap:nowrap!important}
+ #messenger-compose.with-emotions textarea{flex:1 1 0!important;min-width:0!important;padding:12px!important}
+ #messenger-compose.with-emotions .chat-emotions{position:static!important;flex:0 0 42px!important;min-width:42px!important;width:42px!important;height:42px!important;min-height:42px!important;margin:0 0 4px!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:13px!important;font-size:25px!important;background:var(--chat-input,var(--surface,#262321))!important;color:var(--chat-accent,#ffb331)!important;outline-offset:2px!important;line-height:1!important}
+ #messenger-compose.with-emotions .chat-emotions:is(:hover,[aria-expanded=true]){background:var(--chat-wash,#76552a)!important}
+ #messenger-compose.with-emotions>button[type=submit]{flex:0 0 auto!important;width:auto!important}
+ #chat-reactions{position:fixed;inset:auto;margin:0;box-sizing:border-box;width:min(350px,calc(100vw - 16px));max-height:min(350px,65dvh);overflow:auto;border:1px solid var(--chat-border,#8c7757);border-radius:18px;padding:12px;background:var(--surface,#262321);color:var(--ink,#fff4df);box-shadow:0 14px 45px #0005;font:inherit;overscroll-behavior:contain}
+ #chat-reactions::backdrop{background:transparent;pointer-events:none}
+ #chat-reactions select{border-radius:12px;color:inherit;background:var(--surface,#262321);border:1px solid var(--chat-border,#8c7757)}
+ @media(max-width:480px){#messenger-compose.with-emotions{gap:4px!important}#messenger-compose.with-emotions>button[type=submit]{padding-inline:10px!important}}
+ `;
 })()

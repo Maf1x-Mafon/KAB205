@@ -10,12 +10,15 @@ window.qcBody3D = function qcBody3D(kit, o, motion) {
     ['#ff8536','#cd452c','#ffc563'],['#ffd343','#f59026','#fff292'],
     ['#314679','#202c52','#6482b4'],['#fb729c','#c43769','#ffabc3'],
     ['#30354f','#171f34','#baee69'],['#fff6e5','#a9b2ce','#334d89'],['#11cdb0','#075f60','#afffed'],['#efac21','#965610','#fff5bb'],['#eaa7ad','#aa546a','#fff3e4'],['#723955','#462039','#edaac2'],["#66cdb0", "#287a66", "#d5fff0"],["#ae355b", "#622240", "#ffb8cc"],["#d5e7f5", "#6b8eac", "#ffffff"],["#ffd25a", "#bf7d20", "#fff4b0"],["#a68add", "#64508f", "#e2d4ff"],["#ece5f1", "#a49ab6", "#ffffff"],["#4f4b91", "#27234d", "#b4acff"],["#508c60", "#254e36", "#bfe9b3"],["#ee8e43", "#a64c22", "#ffe1aa"],["#83c6de", "#3d738f", "#e0faff"],["#e5797d", "#96414d", "#ffe2d2"],["#e9b9da", "#9f7197", "#fff2ff"],["#b28b72", "#675044", "#ead3ba"],["#414a5f", "#202836", "#a8c5e5"],["#ddd95c", "#8c9134", "#fffbb5"],["#3db49c", "#216f67", "#b2f5d7"],["#7365ac", "#403765", "#d0c2f4"],["#cdb686", "#8f744c", "#fff3cf"],["#53c6c8", "#26797f", "#c8ffff"],["#9e4960", "#5e2b40", "#f6adc1"],["#33dbbc", "#1c7262", "#b3f9ec"], ["#db8b33", "#72491c", "#f9d8b3"], ["#5a33db", "#301c72", "#c3b3f9"], ["#3cdb33", "#21721c", "#b7f9b3"], ["#db336d", "#721c3a", "#f9b3cb"], ["#339edb", "#1c5372", "#b3e0f9"], ["#cfdb33", "#6c721c", "#f4f9b3"], ["#b533db", "#5f1c72", "#e9b3f9"], ["#33db84", "#1c7246", "#b3f9d5"], ["#db5333", "#722d1c", "#f9c0b3"], ["#3344db", "#1c2572", "#b3baf9"], ["#75db33", "#3e721c", "#cef9b3"], ["#db33a6", "#721c57", "#f9b3e3"], ["#33d7db", "#1c7072", "#b3f7f9"], ["#dbae33", "#725b1c", "#f9e6b3"], ["#7d33db", "#421c72", "#d1b3f9"], ["#33db4c", "#1c7229", "#b3f9bd"], ["#db334b", "#721c28", "#f9b3bd"], ["#337cdb", "#1c4172", "#b3d1f9"], ["#addb33", "#5a721c", "#e6f9b3"], ["#d733db", "#701c72", "#f7b3f9"], ["#33dba6", "#1c7257", "#b3f9e3"], ["#db7533", "#723e1c", "#f9ceb3"], ["#4433db", "#251c72", "#bab3f9"], ["#52db33", "#2c721c", "#c0f9b3"], ["#db3383", "#721c45", "#f9b3d4"], ["#33b4db", "#1c5e72", "#b3e9f9"], ["#dbd033", "#726c1c", "#f9f4b3"], ["#9f33db", "#531c72", "#e0b3f9"], ["#33db6e", "#1c723a", "#b3f9cb"], ["#db3d33", "#72211c", "#f9b7b3"]
+    ,...window.QuizWardrobeRewards.top.map(x=>x.colors)
   ][o.top];
   const [cloth, seam] = [
     ['#39456d','#222745'],['#558ee2','#345eaa'],['#8ca069','#526643'],
-    ['#363449','#202038'],['#c799f0','#8755bb'],['#39786b','#164a46'],['#302848','#baff38'],['#343a83','#7af3e4'],['#faf0e2','#dcc3cc'],['#343046','#211c32']
+    ['#363449','#202038'],['#c799f0','#8755bb'],['#39786b','#164a46'],['#302848','#baff38'],['#343a83','#7af3e4'],['#faf0e2','#dcc3cc'],['#343046','#211c32'],...window.QuizWardrobeRewards.pants.map(x=>x.colors.slice(0,2))
   ][o.pants];
-  const shoe = ['#fff9e9','#344b84','#ff5756','#4ec894','#fe92b0','#65d6fe','#ff7246','#f5b718','#ca8b23','#a63857','#31293d'][o.shoes];
+  const shoe = ['#fff9e9','#344b84','#ff5756','#4ec894','#fe92b0','#65d6fe','#ff7246','#f5b718','#ca8b23','#a63857','#31293d',...window.QuizWardrobeRewards.shoes.map(x=>x.colors[0])][o.shoes];
+  const gameTop=window.QuizWardrobeRewards.top.find(x=>x.index===o.top);
+  const styles=Object.fromEntries(['top','pants','shoes'].map(part=>[part,window.QuizWardrobeRewards[part].find(x=>x.index===o[part])?.style??o[part]]));o={...o,...styles};
   const cream = '#fffaf1', ink = '#2b2039';
   const sides = [-1,1];
   function band(parent, color, y, w, h, d) {
@@ -202,6 +205,14 @@ window.qcBody3D = function qcBody3D(kit, o, motion) {
       }
       ball(body,'#eb5559',0,51,16.2,3.1,3.3,2.4);
       break;
+  }
+  if(gameTop){
+    box(body,dark,9,47,17,14,16,2,2);
+    const game=Math.floor((gameTop.reward-600)/3),a=light;
+    if(game===0)for(const [x,y] of [[5,44],[10,44],[10,49],[10,54]])box(body,a,x,y,18.5,4,4,1.4,.4);
+    if(game===1){box(body,a,9,48,18.5,8,8,1.4,1,.785);ball(body,cream,9,48,20,1.7,1.7,1)}
+    if(game===2){tube(body,a,[[4,44,19],[12,44,19],[12,49,19],[6,49,19],[6,54,19],[13,54,19]],1.5);ball(body,ink,13,54,20,.7,.7,.7)}
+    if(game===3)for(const y of [44,50])tube(body,a,[[4,y+3,19],[9,y,19],[14,y+3,19]],1.3);
   }
   return {body,armL:arm(-1),armR:arm(1),legL:leg(-1),legR:leg(1)};
 };

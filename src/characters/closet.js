@@ -130,7 +130,7 @@
           <div class="qd-gender" role="group" aria-label="Пол персонажа"><button type="button" data-gender="0">Мужской</button><button type="button" data-gender="1">Женский</button></div>
           <div class="qd-parts" role="group" aria-label="Что изменить"></div>
           <div class="qd-description" role="status"></div>
-          <div class="qd-options" role="group"></div>
+          <div class="qd-options" role="group" tabindex="0" aria-label="Каталог вещей. Прокрутите, чтобы увидеть больше"></div><p class="qd-item-hint" role="status" hidden></p>
         </div>
       </div>
       <div class="qd-footer">
@@ -157,7 +157,7 @@
         const list = art.options[part];
         const count = document.createElement('span');
         count.textContent = (draft[part] + 1) + ' / ' + list.length;
-        description.textContent = (part === 'color' ? 'Цвет волос · ' : '') + list[draft[part]];
+        description.textContent = parts[part][0];
         if (part === 'color' && draft.hair === 7) description.textContent += ' (без волос цвет не виден)';
         description.append(count);
       }
@@ -171,7 +171,8 @@
       choices.setAttribute('aria-label', podium ? 'Анимация на подиуме' : part === 'color' ? 'Цвет волос' : parts[part][0]);
       choices.classList.toggle('qd-moves', podium);
       choices.classList.toggle('qd-four', podium || part === 'glasses');
-      choices.replaceChildren();
+      choices.replaceChildren();choices.scrollTop=0;
+      const hint=find('.qd-item-hint');hint.hidden=true;
       const items = podium ? (window.staffKit?staffKit.moves.map(k=>[k,moves[k]]):Object.entries(moves)) : Object.entries(art.options[part]);
       for (const [value, label] of items) {
         const btn = document.createElement('button');
@@ -192,12 +193,12 @@
         btn.append(artBox);
         if (podium) btn.append(label);
         btn.insertAdjacentHTML('beforeend', '<span class="qd-check">' + check + '</span>');
-        const basic=part==='top'&&+value>=1&&+value<=7?110+(+value):part==='pants'&&+value>=1&&+value<=4?130+(+value):part==='shoes'&&+value>=1&&+value<=4?140+(+value):part==='hat'&&+value>0?150+(+value):part==='glasses'&&+value>0?160+(+value):0;const id=window.staffKit?0:basic?basic:part==='top'&&+value>=32?400+(+value)-32:part==='top'&&+value>=12?100+(+value)-12:part==='top'&&+value<10?+value:part==='pants'&&+value>=5&&+value<8?5+(+value):part==='shoes'&&+value>=5&&+value<9?10+(+value):0;
+        const basic=part==='top'&&+value>=1&&+value<=7?110+(+value):part==='pants'&&+value>=1&&+value<=4?130+(+value):part==='shoes'&&+value>=1&&+value<=4?140+(+value):part==='hat'&&+value>0?150+(+value):part==='glasses'&&+value>0?160+(+value):0;const gameItem=window.QuizWardrobeRewards?.[part]?.find(x=>x.index===+value);const id=window.staffKit?0:gameItem?gameItem.reward:basic?basic:part==='top'&&+value>=32?400+(+value)-32:part==='top'&&+value>=12?100+(+value)-12:part==='top'&&+value<10?+value:part==='pants'&&+value>=5&&+value<8?5+(+value):part==='shoes'&&+value>=5&&+value<9?10+(+value):0;
         const level={"8": 5, "15": 8, "10": 10, "9": 15, "16": 18, "11": 20, "17": 25, "12": 30}[id];
-        const goals={100:'Повесьте игрушку на ёлку',101:'Смените тон кожи и сохраните',102:'Сохраните своего персонажа',103:'Пройдите 1 урок',104:'Пройдите 2 урока',105:'Пройдите 3 урока',106:'Пройдите 5 уроков',107:'Пройдите 10 уроков'};for(let j=0;j<12;j++)goals[108+j]=[0,1,2,3,5,8,10,12,15,20,25,30][j]===0?"Сохраните своего персонажа":"Пройдите "+[0,1,2,3,5,8,10,12,15,20,25,30][j]+" уроков";if(basic){const step=(+value);goals[basic]=step===1?'Сохраните своего персонажа':step===2?'Смените тон кожи и сохраните':step===3?'Повесьте игрушку на ёлку':step===4?'Пройдите 1 урок':step===5?'Пройдите 2 урока':step===6?'Пройдите 3 урока':'Пройдите 5 уроков'}["Добавьте друга", "Присоединитесь к квизу", "Пройдите 7 уроков", "Пройдите 16 уроков", "Откройте гардероб в праздник «Новый год»", "Откройте гардероб в праздник «Рождество»", "Откройте гардероб в праздник «Старый Новый год»", "Откройте гардероб в праздник «Крещение»", "Откройте гардероб в праздник «День студента»", "Откройте гардероб в праздник «День святого Валентина»", "Откройте гардероб в праздник «День защитника Отечества»", "Откройте гардероб в праздник «8 Марта»", "Откройте гардероб в праздник «Масленица»", "Откройте гардероб в праздник «Весеннее равноденствие»", "Откройте гардероб в праздник «День смеха»", "Откройте гардероб в праздник «День космонавтики»", "Откройте гардероб в праздник «Вербное воскресенье»", "Откройте гардероб в праздник «Пасха»", "Откройте гардероб в праздник «Праздник Весны и Труда»", "Откройте гардероб в праздник «День Победы»", "Откройте гардероб в праздник «День славянской письменности и культуры»", "Откройте гардероб в праздник «Последний звонок»", "Откройте гардероб в праздник «День защиты детей»", "Откройте гардероб в праздник «День России»", "Откройте гардероб в праздник «Троица»", "Откройте гардероб в праздник «Иван Купала»", "Откройте гардероб в праздник «День семьи, любви и верности»", "Откройте гардероб в праздник «День знаний»", "Откройте гардероб в праздник «День учителя»", "Откройте гардероб в праздник «Хеллоуин»", "Откройте гардероб в праздник «День народного единства»"].forEach((g,i)=>goals[400+i]=g);const goal=goals[id]||(id===18?'От преподавателя':level+' уроков');if((goals[id]||id===18||level)&&!window.unlocks?.includes(id)){
+        const goals={100:'Повесьте игрушку на ёлку',101:'Смените тон кожи и сохраните',102:'Сохраните своего персонажа',103:'Пройдите 1 урок',104:'Пройдите 2 урока',105:'Пройдите 3 урока',106:'Пройдите 5 уроков',107:'Пройдите 10 уроков'};for(let j=0;j<12;j++)goals[108+j]=[0,1,2,3,5,8,10,12,15,20,25,30][j]===0?"Сохраните своего персонажа":"Пройдите "+[0,1,2,3,5,8,10,12,15,20,25,30][j]+" уроков";if(basic){const step=(+value);goals[basic]=step===1?'Сохраните своего персонажа':step===2?'Смените тон кожи и сохраните':step===3?'Повесьте игрушку на ёлку':step===4?'Пройдите 1 урок':step===5?'Пройдите 2 урока':step===6?'Пройдите 3 урока':'Пройдите 5 уроков'}["Добавьте друга", "Присоединитесь к квизу", "Пройдите 7 уроков", "Пройдите 16 уроков", "Откройте гардероб в праздник «Новый год»", "Откройте гардероб в праздник «Рождество»", "Откройте гардероб в праздник «Старый Новый год»", "Откройте гардероб в праздник «Крещение»", "Откройте гардероб в праздник «День студента»", "Откройте гардероб в праздник «День святого Валентина»", "Откройте гардероб в праздник «День защитника Отечества»", "Откройте гардероб в праздник «8 Марта»", "Откройте гардероб в праздник «Масленица»", "Откройте гардероб в праздник «Весеннее равноденствие»", "Откройте гардероб в праздник «День смеха»", "Откройте гардероб в праздник «День космонавтики»", "Откройте гардероб в праздник «Вербное воскресенье»", "Откройте гардероб в праздник «Пасха»", "Откройте гардероб в праздник «Праздник Весны и Труда»", "Откройте гардероб в праздник «День Победы»", "Откройте гардероб в праздник «День славянской письменности и культуры»", "Откройте гардероб в праздник «Последний звонок»", "Откройте гардероб в праздник «День защиты детей»", "Откройте гардероб в праздник «День России»", "Откройте гардероб в праздник «Троица»", "Откройте гардероб в праздник «Иван Купала»", "Откройте гардероб в праздник «День семьи, любви и верности»", "Откройте гардероб в праздник «День знаний»", "Откройте гардероб в праздник «День учителя»", "Откройте гардероб в праздник «Хеллоуин»", "Откройте гардероб в праздник «День народного единства»"].forEach((g,i)=>goals[400+i]=g);if(gameItem)goals[id]=gameItem.goal;const goal=goals[id]||(id===18?'От преподавателя':level+' уроков');if((goals[id]||id===18||level)&&!window.unlocks?.includes(id)){
           btn.title=label+' · '+goal;
           btn.setAttribute('aria-label',btn.title);
-          btn.dataset.locked="1";btn.disabled=true;btn.append('🔒 '+goal);btn.style.opacity='.65'
+          btn.dataset.locked='1';btn.setAttribute('aria-disabled','true');const lock=document.createElement('span');lock.className='qd-lock';lock.textContent='🔒';lock.ariaHidden='true';btn.append(lock)
         }
         choices.append(btn);
       }
@@ -233,9 +234,14 @@
       selected[segment] = btn.dataset.part;
       displayChoices();
     };
+    const hint=find('.qd-item-hint');
+    const describe=btn=>{if(!btn)return;hint.textContent=btn.title;hint.hidden=false};
+    choices.onpointerover=e=>{if(e.pointerType==='mouse')describe(e.target.closest('button'))};
+    choices.onfocusin=e=>describe(e.target.closest('button'));
     choices.onclick = e => {
       const btn = e.target.closest('[data-value]');
       if (!btn || saving) return;
+      describe(btn);if(btn.dataset.locked)return;
       const part = selected[segment];
       draft[part] = part === 'motion' ? btn.dataset.value : Number(btn.dataset.value);
       error.hidden = true;
@@ -270,7 +276,7 @@
         if (current !== dialog) return;
         saving = false;
         dialog.removeAttribute('aria-busy');
-        for (const btn of dialog.querySelectorAll('button')) btn.disabled = !!btn.dataset.locked;
+        for (const btn of dialog.querySelectorAll('button')) btn.disabled = false;
         save.innerHTML = check + 'Сохранить';
         error.textContent = err?.message || 'Не удалось сохранить образ. Попробуйте ещё раз.';
         error.hidden = false;

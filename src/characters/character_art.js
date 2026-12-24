@@ -1,5 +1,7 @@
 (() => {
   'use strict';
+  const rewardItems={"top":[{"index":63,"name":"Куртка · Кубики","colors":["#a788ed","#51407d","#e4d7ff"],"style":1,"reward":600,"goal":"Кварталы · 150 очков"},{"index":64,"name":"Куртка · Техно","colors":["#4ba9ce","#20536b","#b6ecff"],"style":0,"reward":601,"goal":"Кварталы · 400 очков"},{"index":65,"name":"Куртка · Архитектор","colors":["#f5ba4a","#815b23","#fff0ad"],"style":4,"reward":602,"goal":"Кварталы · 900 очков"},{"index":66,"name":"Куртка · Разведчик","colors":["#9cb575","#4e6432","#e1efb8"],"style":1,"reward":603,"goal":"Сапёр · 20 очков"},{"index":67,"name":"Куртка · Сигнал","colors":["#dc884c","#793e24","#ffddaa"],"style":0,"reward":604,"goal":"Сапёр · 50 очков"},{"index":68,"name":"Куртка · Эксперт","colors":["#c8d6df","#596a79","#faffff"],"style":4,"reward":605,"goal":"Сапёр · 88 очков"},{"index":69,"name":"Куртка · Ягоды","colors":["#e16783","#813049","#ffd0df"],"style":1,"reward":606,"goal":"Змейка · 30 очков"},{"index":70,"name":"Куртка · Тайга","colors":["#35ad85","#1b5b4b","#acf0d4"],"style":0,"reward":607,"goal":"Змейка · 80 очков"},{"index":71,"name":"Куртка · Питон","colors":["#257585","#143f54","#73e4e6"],"style":4,"reward":608,"goal":"Змейка · 150 очков"},{"index":72,"name":"Куртка · Кадет","colors":["#6685bd","#334865","#c5dcff"],"style":1,"reward":609,"goal":"Бронепост · 200 очков"},{"index":73,"name":"Куртка · Патруль","colors":["#887ea1","#484156","#e5daf5"],"style":0,"reward":610,"goal":"Бронепост · 500 очков"},{"index":74,"name":"Куртка · Командир","colors":["#c1a04e","#6a5421","#fff0ad"],"style":4,"reward":611,"goal":"Бронепост · 800 очков"}],"pants":[{"index":10,"name":"Брюки · Кубики","colors":["#a788ed","#51407d","#e4d7ff"],"style":2,"reward":600,"goal":"Кварталы · 150 очков"},{"index":11,"name":"Брюки · Техно","colors":["#4ba9ce","#20536b","#b6ecff"],"style":3,"reward":601,"goal":"Кварталы · 400 очков"},{"index":12,"name":"Юбка · Архитектор","colors":["#f5ba4a","#815b23","#fff0ad"],"style":8,"reward":602,"goal":"Кварталы · 900 очков"},{"index":13,"name":"Брюки · Разведчик","colors":["#9cb575","#4e6432","#e1efb8"],"style":2,"reward":603,"goal":"Сапёр · 20 очков"},{"index":14,"name":"Брюки · Сигнал","colors":["#dc884c","#793e24","#ffddaa"],"style":3,"reward":604,"goal":"Сапёр · 50 очков"},{"index":15,"name":"Юбка · Эксперт","colors":["#c8d6df","#596a79","#faffff"],"style":8,"reward":605,"goal":"Сапёр · 88 очков"},{"index":16,"name":"Брюки · Ягоды","colors":["#e16783","#813049","#ffd0df"],"style":2,"reward":606,"goal":"Змейка · 30 очков"},{"index":17,"name":"Брюки · Тайга","colors":["#35ad85","#1b5b4b","#acf0d4"],"style":3,"reward":607,"goal":"Змейка · 80 очков"},{"index":18,"name":"Юбка · Питон","colors":["#257585","#143f54","#73e4e6"],"style":8,"reward":608,"goal":"Змейка · 150 очков"},{"index":19,"name":"Брюки · Кадет","colors":["#6685bd","#334865","#c5dcff"],"style":2,"reward":609,"goal":"Бронепост · 200 очков"},{"index":20,"name":"Брюки · Патруль","colors":["#887ea1","#484156","#e5daf5"],"style":3,"reward":610,"goal":"Бронепост · 500 очков"},{"index":21,"name":"Юбка · Командир","colors":["#c1a04e","#6a5421","#fff0ad"],"style":8,"reward":611,"goal":"Бронепост · 800 очков"}],"shoes":[{"index":11,"name":"Ботинки · Кубики","colors":["#a788ed","#51407d","#e4d7ff"],"style":0,"reward":600,"goal":"Кварталы · 150 очков"},{"index":12,"name":"Ботинки · Техно","colors":["#4ba9ce","#20536b","#b6ecff"],"style":10,"reward":601,"goal":"Кварталы · 400 очков"},{"index":13,"name":"Ботинки · Архитектор","colors":["#f5ba4a","#815b23","#fff0ad"],"style":9,"reward":602,"goal":"Кварталы · 900 очков"},{"index":14,"name":"Ботинки · Разведчик","colors":["#9cb575","#4e6432","#e1efb8"],"style":0,"reward":603,"goal":"Сапёр · 20 очков"},{"index":15,"name":"Ботинки · Сигнал","colors":["#dc884c","#793e24","#ffddaa"],"style":10,"reward":604,"goal":"Сапёр · 50 очков"},{"index":16,"name":"Ботинки · Эксперт","colors":["#c8d6df","#596a79","#faffff"],"style":9,"reward":605,"goal":"Сапёр · 88 очков"},{"index":17,"name":"Ботинки · Ягоды","colors":["#e16783","#813049","#ffd0df"],"style":0,"reward":606,"goal":"Змейка · 30 очков"},{"index":18,"name":"Ботинки · Тайга","colors":["#35ad85","#1b5b4b","#acf0d4"],"style":10,"reward":607,"goal":"Змейка · 80 очков"},{"index":19,"name":"Ботинки · Питон","colors":["#257585","#143f54","#73e4e6"],"style":9,"reward":608,"goal":"Змейка · 150 очков"},{"index":20,"name":"Ботинки · Кадет","colors":["#6685bd","#334865","#c5dcff"],"style":0,"reward":609,"goal":"Бронепост · 200 очков"},{"index":21,"name":"Ботинки · Патруль","colors":["#887ea1","#484156","#e5daf5"],"style":10,"reward":610,"goal":"Бронепост · 500 очков"},{"index":22,"name":"Ботинки · Командир","colors":["#c1a04e","#6a5421","#fff0ad"],"style":9,"reward":611,"goal":"Бронепост · 800 очков"}],"hat":[{"index":7,"name":"Шапка · Кубики","colors":["#a788ed","#51407d","#e4d7ff"],"style":2,"reward":600,"goal":"Кварталы · 150 очков"},{"index":8,"name":"Наушники · Техно","colors":["#4ba9ce","#20536b","#b6ecff"],"style":4,"reward":601,"goal":"Кварталы · 400 очков"},{"index":9,"name":"Шапка · Архитектор","colors":["#f5ba4a","#815b23","#fff0ad"],"style":3,"reward":602,"goal":"Кварталы · 900 очков"},{"index":10,"name":"Шапка · Разведчик","colors":["#9cb575","#4e6432","#e1efb8"],"style":2,"reward":603,"goal":"Сапёр · 20 очков"},{"index":11,"name":"Наушники · Сигнал","colors":["#dc884c","#793e24","#ffddaa"],"style":4,"reward":604,"goal":"Сапёр · 50 очков"},{"index":12,"name":"Шапка · Эксперт","colors":["#c8d6df","#596a79","#faffff"],"style":3,"reward":605,"goal":"Сапёр · 88 очков"},{"index":13,"name":"Шапка · Ягоды","colors":["#e16783","#813049","#ffd0df"],"style":2,"reward":606,"goal":"Змейка · 30 очков"},{"index":14,"name":"Наушники · Тайга","colors":["#35ad85","#1b5b4b","#acf0d4"],"style":4,"reward":607,"goal":"Змейка · 80 очков"},{"index":15,"name":"Шапка · Питон","colors":["#257585","#143f54","#73e4e6"],"style":3,"reward":608,"goal":"Змейка · 150 очков"},{"index":16,"name":"Шапка · Кадет","colors":["#6685bd","#334865","#c5dcff"],"style":2,"reward":609,"goal":"Бронепост · 200 очков"},{"index":17,"name":"Наушники · Патруль","colors":["#887ea1","#484156","#e5daf5"],"style":4,"reward":610,"goal":"Бронепост · 500 очков"},{"index":18,"name":"Шапка · Командир","colors":["#c1a04e","#6a5421","#fff0ad"],"style":3,"reward":611,"goal":"Бронепост · 800 очков"}]};
+  window.QuizWardrobeRewards=rewardItems;
   const options = {
     skin: ['Персик', 'Фарфор', 'Мёд', 'Бронза', 'Каштан', 'Какао'],
     hair: ['Чёлка', 'Каре', 'Кудри', 'На бок', 'Два пучка', 'Волны', 'Ирокез', 'Без волос','Две косы','Высокий хвост'],
@@ -10,6 +12,7 @@
     hat: ['Без шапки', 'Помпон', 'Кепка', 'Панама', 'Наушники', 'Корона', 'Лягушка'],
     glasses: ['Без очков', 'Круглые', 'Квадратные', 'Солнечные']
   };
+  if(!window.staffKit)for(const [part,items] of Object.entries(rewardItems)) options[part].push(...items.map(x=>x.name));
   if(window.staffKit){options.top=staffKit.names;options.pants.splice(5,3);options.shoes.splice(5,4)}
   const skins = [
     ['#ffcea4','#ed956f'],['#ffe3c9','#f0ae98'],['#efb67e','#cc794d'],
@@ -29,6 +32,7 @@
   const pants = [['#39456d','#222745'],['#558ee2','#345eaa'],['#8ca069','#526643'],
     ['#363449','#202038'],['#c799f0','#8755bb'],['#39786b','#164a46'],['#302848','#baff38'],['#343a83','#7af3e4'],['#faf0e2','#dcc3cc'],['#343046','#211c32']];
   const shoes = ['#fff9e9','#344b84','#ff5756','#4ec894','#fe92b0','#65d6fe','#ff7246','#f5b718','#ca8b23','#a63857','#31293d'];
+  jackets.push(...rewardItems.top.map(x=>x.colors));pants.push(...rewardItems.pants.map(x=>x.colors.slice(0,2)));shoes.push(...rewardItems.shoes.map(x=>x.colors[0]));
   const ink = '#2b2039', white = '#fffaf1';
   // All path data and paint values come from our own fixed palettes.
   // No IDs, duplicate SVG definitions or user-supplied markup in a crowded lobby.
@@ -46,7 +50,7 @@
 
   function legs(o) {if(window.staffKit)o={...o,pants:o.pants>=5?o.pants+3:o.pants,shoes:o.shoes>=5?o.shoes+4:o.shoes};
     const [base, dark] = pants[o.pants];
-    const shoe = shoes[o.shoes];
+    const shoe = shoes[o.shoes];const clothing=rewardItems.pants.find(x=>x.index===o.pants),footwear=rewardItems.shoes.find(x=>x.index===o.shoes);o={...o,pants:clothing?.style??o.pants,shoes:footwear?.style??o.shoes};
     const trim = [
       line('M45 128h16', '#7080a3', 2.5),
       line('M44 129h16', '#a7d7ff', 4) + line('M47 118v7', '#a7d7ff', 1.5),
@@ -95,14 +99,15 @@
     ];
     if(o.top===10)return body+path('M49 84H79L64 99Z',light)+shape('M53 87L64 91L75 87V97L64 94L53 97Z',dark)+oval(64,92,3,3,'#ffc75b');
     if(o.top===11)return body+path('M51 84H77L64 102Z',light)+line('M64 102V116',dark,3)+[103,109,115].map(y=>oval(64,y,2,2,white)).join('');
-    return body + parts[({...{12:0,13:1,14:2,15:3,16:4,17:5,18:0,19:1,20:4,21:5,22:6,23:7,24:0,25:1,26:2,27:3,28:4,29:5,30:6,31:7,32:0,33:1,34:2,35:3,36:4,37:5,38:6,39:7,40:0,41:1,42:2,43:3,44:4,45:5,46:6,47:7,48:0,49:1,50:2,51:3,52:4,53:5,54:6,55:7,56:0,57:1,58:2,59:3,60:4,61:5,62:6},8:0,9:6})[o.top]??o.top]();
+    const reward=rewardItems.top.find(x=>x.index===o.top);const game=reward?Math.floor((reward.reward-600)/3):-1;const badge=game<0?'':shape('M70 91H83V110H70Z',dark)+[path('M73 105H80V101H76V94H73Z',light),path('M76 95L81 100L76 105L71 100Z',light),line('M73 105H80V101H74V97H80',light,2.4),line('M73 96L77 99L81 96M73 102L77 105L81 102',light,2.1)][game];
+    return body + badge + parts[({...{12:0,13:1,14:2,15:3,16:4,17:5,18:0,19:1,20:4,21:5,22:6,23:7,24:0,25:1,26:2,27:3,28:4,29:5,30:6,31:7,32:0,33:1,34:2,35:3,36:4,37:5,38:6,39:7,40:0,41:1,42:2,43:3,44:4,45:5,46:6,47:7,48:0,49:1,50:2,51:3,52:4,53:5,54:6,55:7,56:0,57:1,58:2,59:3,60:4,61:5,62:6,63:1,64:0,65:4,66:1,67:0,68:4,69:1,70:0,71:4,72:1,73:0,74:4},8:0,9:6})[o.top]??o.top]();
   }
 
   function arms(o) {
     const [skin,shade] = skins[o.skin];
     const [base,dark,light] = window.staffKit?staffKit.colors[o.top]:jackets[o.top];
-    const sleeve = window.staffKit?base:[base,white,base,'#ffecc2',base,base,base,base,base,base,base,base][o.top<12?o.top:{12:0,13:1,14:2,15:3,16:4,17:5,18:0,19:1,20:4,21:5,22:6,23:7,24:0,25:1,26:2,27:3,28:4,29:5,30:6,31:7,32:0,33:1,34:2,35:3,36:4,37:5,38:6,39:7,40:0,41:1,42:2,43:3,44:4,45:5,46:6,47:7,48:0,49:1,50:2,51:3,52:4,53:5,54:6,55:7,56:0,57:1,58:2,59:3,60:4,61:5,62:6}[o.top]];
-    const cuff = [dark,base,dark,base,light,dark,light,light,dark,light,light,light][o.top<12?o.top:{12:0,13:1,14:2,15:3,16:4,17:5,18:0,19:1,20:4,21:5,22:6,23:7,24:0,25:1,26:2,27:3,28:4,29:5,30:6,31:7,32:0,33:1,34:2,35:3,36:4,37:5,38:6,39:7,40:0,41:1,42:2,43:3,44:4,45:5,46:6,47:7,48:0,49:1,50:2,51:3,52:4,53:5,54:6,55:7,56:0,57:1,58:2,59:3,60:4,61:5,62:6}[o.top]];
+    const sleeve = window.staffKit?base:[base,white,base,'#ffecc2',base,base,base,base,base,base,base,base][o.top<12?o.top:{12:0,13:1,14:2,15:3,16:4,17:5,18:0,19:1,20:4,21:5,22:6,23:7,24:0,25:1,26:2,27:3,28:4,29:5,30:6,31:7,32:0,33:1,34:2,35:3,36:4,37:5,38:6,39:7,40:0,41:1,42:2,43:3,44:4,45:5,46:6,47:7,48:0,49:1,50:2,51:3,52:4,53:5,54:6,55:7,56:0,57:1,58:2,59:3,60:4,61:5,62:6,63:1,64:0,65:4,66:1,67:0,68:4,69:1,70:0,71:4,72:1,73:0,74:4}[o.top]];
+    const cuff = [dark,base,dark,base,light,dark,light,light,dark,light,light,light][o.top<12?o.top:{12:0,13:1,14:2,15:3,16:4,17:5,18:0,19:1,20:4,21:5,22:6,23:7,24:0,25:1,26:2,27:3,28:4,29:5,30:6,31:7,32:0,33:1,34:2,35:3,36:4,37:5,38:6,39:7,40:0,41:1,42:2,43:3,44:4,45:5,46:6,47:7,48:0,49:1,50:2,51:3,52:4,53:5,54:6,55:7,56:0,57:1,58:2,59:3,60:4,61:5,62:6,63:1,64:0,65:4,66:1,67:0,68:4,69:1,70:0,71:4,72:1,73:0,74:4}[o.top]];
     const arm = shape('M27 108Q22 115 27 120Q32 124 38 119Q42 114 37 110Z',skin)
       + line('M28 118Q32 120 35 117',shade,2)
       + shape('M46 85Q38 82 34 89L25 105Q22 110 28 112L35 115Q39 116 41 110L48 96Q51 89 46 85Z',sleeve)
@@ -172,6 +177,9 @@
   }
 
   function hat(o) {
+    const item=rewardItems.hat.find(x=>x.index===o.hat);
+    if(item){const paint=hat({...o,hat:item.style}),old=item.style===2?['#3276e9','#79bbff']:item.style===4?['#7461c2','#433478']:['#ffd343','#e68e21'];return paint.replace(/#[\da-fA-F]{6}/g,c=>{if(['#2b2039','#fffaf1'].includes(c))return c;return item.colors[c===old[1]?2:0]})}
+
     switch(o.hat) {
       case 1: return oval(64,11,10,9,white,ink)
         + shape('M22 39Q24 9 64 9Q104 9 106 39Z','#ea4257')

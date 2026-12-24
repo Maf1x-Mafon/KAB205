@@ -13,6 +13,8 @@ import admin_domain
 
 def setup():
     with p.database() as db:
+        import arcade
+        arcade.setup(db)
         db.execute('CREATE TABLE IF NOT EXISTS site_returns(ticket TEXT PRIMARY KEY,kind TEXT,subject TEXT,destination TEXT,expires INTEGER,session_expires INTEGER,agent TEXT)')
 
 def destination(who,key):
@@ -59,6 +61,9 @@ def header(who,env):
 
 def route(env,start):
     path=env.get('PATH_INFO','');host=env.get('HTTP_HOST','').split(':')[0]
+    if path=='/account-ui/arcade/result':
+        import arcade,management
+        return arcade.route(env,start,management.student(env) if not management.identity(env) and host in ('kab205.test','www.kab205.test') else None)
     if path=='/account-ui/arcade':
         import management
         student=management.student(env)

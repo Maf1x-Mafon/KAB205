@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from quiz_format import Invalid
 
-COUNTS = dict(skin=6, hair=10, color=6, top=63, pants=10, shoes=11, hat=7, glasses=4)
+COUNTS = dict(skin=6, hair=10, color=6, top=75, pants=22, shoes=23, hat=19, glasses=4)
 MOTIONS = ('dance','wave','jump','cheer','sway','float')
 
 
@@ -40,7 +40,7 @@ def costume(uid, raw=None):
             pass
     # A consistent initial look for accounts with no saved choices yet.
     seed=hashlib.blake2s(('quiz-cast-v1-'+str(uid)).encode()).digest()
-    look={k:seed[i]%(8 if k=="top" else 5 if k in ("pants","shoes") else 8 if k=="hair" else n) for i,(k,n) in enumerate(COUNTS.items())}
+    look={k:seed[i]%(8 if k=="top" else 5 if k in ("pants","shoes") else 8 if k=="hair" else 7 if k=="hat" else n) for i,(k,n) in enumerate(COUNTS.items())}
     if seed[9]%2: look['hat']=0
     if seed[10]%3: look['glasses']=0
     return dict(look,motion=MOTIONS[seed[8]%len(MOTIONS)])
@@ -52,7 +52,16 @@ def current(db, uid):
 
 
 LEVELS={8: 5, 15: 8, 10: 10, 9: 15, 16: 18, 11: 20, 17: 25, 12: 30}
+@lru_cache(maxsize=1)
+def game_items():
+    return json.loads((Path(__file__).parent/'wardrobe_items.json').read_text())
+
+def game_reward(part,value):
+    return next((x['reward'] for x in game_items().get(part,[]) if x['index']==value),None)
+
 def reward_item(part,value):
+    item=game_reward(part,value)
+    if item:return item
     if part=='top' and 1<=value<=7:return 110+value
     if part=='pants' and 1<=value<=4:return 130+value
     if part=='shoes' and 1<=value<=4:return 140+value
@@ -83,6 +92,7 @@ def unlocked(db,uid):
     if db.execute('SELECT 1 FROM prompt_entries WHERE account=? LIMIT 1',(uid,)).fetchone():extra.add(401)
     if n>=7:extra.add(402)
     if n>=16:extra.add(403)
+    extra.update(600+i for i in range(12) if 'arcade:'+str(i//3)+':'+str(i%3) in goals)
     old=current(db,uid)
     extra.update(reward_item(k,v) for k,v in old.items() if reward_item(k,v))
     if 'save' in goals:extra.update([111,131,141,151,161])
@@ -102,7 +112,7 @@ def save(db, uid, look, now):
     db.execute("insert or ignore into wardrobe_achievements values(?,?,?)",(uid,'save',now))
     needed={look[k]+offset for k,offset,limit in [('top',0,8),('pants',5,5),('shoes',10,5)] if limit<=look[k]<{"top":10,"pants":8,"shoes":9}[k]}
     needed.update(reward_item(k,v) for k,v in look.items() if reward_item(k,v))
-    if look['top']>=12:needed.add((400+look["top"]-32 if look["top"]>=32 else 100+look["top"]-12))
+    if 12<=look['top']<63:needed.add((400+look["top"]-32 if look["top"]>=32 else 100+look["top"]-12))
     if needed and not needed.issubset(unlocked(db,uid)):raise Invalid('Эта награда пока закрыта.')
     value=json.dumps(checked(look),separators=(',',':'))
     db.execute("""INSERT INTO quiz_characters(account,costume,updated) VALUES(?,?,?)
