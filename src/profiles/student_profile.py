@@ -107,6 +107,23 @@ def progress_page(start,who,query=''):
   target=count if count in available else next((j for j in available if j>count),available[-1])
   caption='Посмотреть работу' if count>=len(names) else 'Продолжить обучение' if count else 'Перейти к модулю'
   action=f'<a class="button" href="{link}#lesson-{target}">{caption}</a>'
+ head+="""
+<style>
+.catalog ol.lesson-checklist>li:is(.current,.done,.locked){
+ display:grid!important;grid-template-columns:20px minmax(0,1fr) auto!important;
+ align-items:center;gap:5px 10px;padding:14px 4px!important;text-align:left
+}
+.catalog ol.lesson-checklist>li>span{grid-column:2;grid-row:1;text-align:left;min-width:0}
+.catalog ol.lesson-checklist>li>small{grid-column:3;justify-self:end;color:inherit;opacity:.8}
+.catalog ol.lesson-checklist>li::before{grid-column:1;grid-row:1;justify-self:center}
+.catalog ol.lesson-checklist>li.locked::before{position:static!important;transform:none}
+.catalog ol.lesson-checklist>li.done::before{color:var(--text);font-weight:700}
+.catalog ol.lesson-checklist .lesson-format{display:flex;width:fit-content;margin:4px 0 0}
+@media(max-width:600px){
+ .catalog ol.lesson-checklist>li:is(.current,.done,.locked){grid-template-columns:18px minmax(0,1fr)!important}
+ .catalog ol.lesson-checklist>li>small{grid-column:2;justify-self:start}
+}
+</style>"""
  out=head+f'<a href="/my-progress">← Все модули</a><section class="progress-overview"><div class="progress-ring" style="--pct:{percent}%"><strong>{percent}%</strong></div><div><h2>{html.escape(title)}</h2><p>{count} из {len(names)} уроков завершено</p>{action}</div></section><details class="group" open><summary>Прогресс по урокам</summary><ol class="lesson-checklist">'
  formats=exercise_time.lesson_formats(choice,len(names))
  for i,name in enumerate(names):
