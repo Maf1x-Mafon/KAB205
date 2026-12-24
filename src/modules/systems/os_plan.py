@@ -109,3 +109,69 @@ ORDER=[DESKTOP,SERVER,EXAM]
 
 
 PLANS[EXAM]=PLANS[EXAM][:5]+PLANS[EXAM][10:]+PLANS[EXAM][5:10]
+# Preserve the original prompts for submitted work. Lesson numbers stay stable.
+LEGACY_SERVER = PLANS[SERVER][:11]
+def server_unit(k,title,theory,task,quiz,steps=()):
+ row=dict(LEGACY_SERVER[k],title=title,body=theory.split('|'),task=task,quiz=quiz.split('|'),server_lab=True)
+ if steps:row['commands']=[s.split('|') for s in steps]
+ PLANS[SERVER][k]=row
+
+server_unit(0,'Аудит сервера перед изменениями',
+ 'В одной консоли можно обслуживать несколько узлов. Перед изменениями сверьте имя машины и выпуск ОС с заявкой. На стенде ожидается SRV25.|В PowerShell команда Get-ComputerInfo показывает сведения об ОС. Get-WindowsFeature выводит роли и компоненты серверной системы. Состояние Available означает, что роль можно установить.|Запишите исходное состояние до начала работ. Так можно отличить ранее установленную роль от результата своих действий.',
+ 'Перейдите в PowerShell. Проверьте выпуск ОС, затем получите список ролей и отдельно проверьте состояние DNS.',
+ 'Что означает Available для роли DNS?|Роль доступна для установки|Служба отвечает на запросы|Роль установлена',[
+ 'Get-ComputerInfo|CsName : SRV25\nWindowsProductName : Windows Server 2025',
+ 'Get-WindowsFeature|FS-FileServer   Installed\nDNS   Available\nWeb-Server   Available',
+ 'Get-WindowsFeature DNS|DNS Server   Available'])
+server_unit(1,'Общие ресурсы и пути UNC',
+ r'Локальный путь D:\Reports имеет смысл на сервере. Клиенту нужен сетевой путь \\SRV25\Reports. Первое имя обозначает сервер, второе — опубликованный ресурс.|Одна папка может публиковаться под другим именем. Команда Get-SmbShare показывает соответствие имени ресурса и каталога на диске.|Если пользователь открывает сервер, но не видит папку, проверьте имя публикации и разрешения ресурса. Не сообщайте пользователю букву локального диска вместо сетевого пути.',
+ '',r'Как обратиться к ресурсу Reports на SRV25 с другого компьютера?|\\SRV25\Reports|D:\Reports|\\Reports\SRV25')
+server_unit(2,'Публикация папки по SMB',
+ r'Отделу нужен общий каталог для чтения отчётов. На сервере уже установлен файловый сервис, создана группа Readers и подготовлен диск D:.|Создайте каталог через New-Item с параметрами -Path и -ItemType Directory. Затем укажите в New-SmbShare имя через -Name, каталог через -Path и группу через -ReadAccess.|Проверьте публикацию командой Get-SmbShare -Name с именем ресурса. На стенде группа уже имеет права чтения на самом диске.',
+ r'В PowerShell создайте D:\Reports, опубликуйте его под именем Reports с чтением для Readers и проверьте путь ресурса.',
+ 'Какой параметр даёт группе право чтения ресурса?|ReadAccess|FullAccess|ChangeAccess',[
+ r'New-Item -Path D:\Reports -ItemType Directory|Directory D:\Reports',
+ r'New-SmbShare -Name Reports -Path D:\Reports -ReadAccess Readers|Reports   D:\Reports',
+ r'Get-SmbShare -Name Reports|Name : Reports   Path : D:\Reports'])
+server_unit(3,'Права SMB и NTFS',
+ 'Для доступа по сети проверяются два уровня разрешений. Первый относится к общему ресурсу SMB, второй — к файлам и каталогам NTFS.|Если по SMB разрешено изменение, а NTFS позволяет только чтение, записать файл по сети не получится. При локальном доступе проверка SMB не участвует.|Для диагностики определите группы пользователя, затем сравните разрешения на обоих уровнях. Учитывайте явные запреты и наследование.',
+ '','SMB разрешает изменение, NTFS только чтение. Что доступно по сети?|Чтение|Изменение|Управление разрешениями')
+server_unit(4,'Делегирование доступа к отчётам',
+ 'На отдельном стенде ресурс Reports уже опубликован. Группа Editors должна обновлять файлы, но не управлять разрешениями. На диске ей уже разрешено изменение.|Получите текущие записи через Get-SmbShareAccess -Name Reports. Для добавления разрешения используйте Grant-SmbShareAccess с параметрами -Name, -AccountName и -AccessRight.|Выберите уровень Change. Подтверждение на стенде моделируется автоматически. Повторный запрос списка позволяет убедиться, что Readers сохранила чтение.',
+ 'В PowerShell проверьте разрешения Reports, добавьте группе Editors право Change и повторно прочитайте список.',
+ 'Почему для редактирования выбран Change?|Достаточно для изменения файлов|Даёт только просмотр|Назначает администратора сервера',[
+ 'Get-SmbShareAccess -Name Reports|Readers   Allow   Read',
+ 'Grant-SmbShareAccess -Name Reports -AccountName Editors -AccessRight Change|Editors   Allow   Change',
+ 'Get-SmbShareAccess -Name Reports|Readers   Allow   Read\nEditors   Allow   Change'])
+server_unit(5,'Роли сервера и зависимости',
+ 'Роль описывает задачу сервера. Например, Web-Server предоставляет IIS, а DNS отвечает за разрешение имён. Компоненты дополняют возможности системы.|Вместе с ролью могут устанавливаться зависимости. Параметр -IncludeManagementTools добавляет средства управления. Для установки нужны соответствующие права.|После установки проверьте Success и RestartNeeded. Перезапуск рабочего сервера планируют с учётом подключённых клиентов.',
+ '','Как узнать, требуется ли перезагрузка после установки роли?|Проверить RestartNeeded|Прочитать имя сервера|Проверить букву диска')
+server_unit(6,'Развёртывание веб-сервера IIS',
+ 'На чистом сервере подготовьте службу для внутреннего сайта. Имя роли IIS в Server Manager — Web-Server.|Сначала запросите Get-WindowsFeature Web-Server. Для установки используйте Install-WindowsFeature Web-Server -IncludeManagementTools. Затем снова получите состояние роли.|Служба публикации называется W3SVC. Проверьте её через Get-Service W3SVC. Работающая служба сама по себе не подтверждает доступность сайта с другого компьютера.',
+ 'В PowerShell проверьте роль Web-Server, установите её со средствами управления, подтвердите установку и проверьте службу W3SVC.',
+ 'Какая служба отвечает за публикацию веб-сайтов IIS?|W3SVC|Spooler|sshd',[
+ 'Get-WindowsFeature Web-Server|Web-Server   Available',
+ 'Install-WindowsFeature Web-Server -IncludeManagementTools|Success : True   RestartNeeded : No',
+ 'Get-WindowsFeature Web-Server|Web-Server   Installed',
+ 'Get-Service W3SVC|Running   W3SVC'])
+server_unit(7,'Зоны DNS и записи узлов',
+ 'Внутреннее имя portal.lab.test состоит из имени узла portal и зоны lab.test. Сервер зоны хранит её записи и отвечает за их содержимое.|Запись A связывает имя с IPv4, AAAA — с IPv6. CNAME задаёт псевдоним другого имени. Время TTL определяет, как долго ответ может оставаться в кэше.|При переносе сайта запросите запись у сервера зоны напрямую и сравните с ответом клиентского резолвера. Разница может объясняться кэшем.',
+ '','Какой тип записи нужен для IPv4 веб-сервера?|A|AAAA|CNAME')
+server_unit(8,'Регистрация сайта в DNS',
+ 'На учебном DNS-сервере 192.0.2.10 уже создана зона lab.test. Веб-сервер использует адрес 192.0.2.20.|Проверьте зону через Get-DnsServerZone -Name. Для новой записи используйте Add-DnsServerResourceRecordA с параметрами -ZoneName, -Name и -IPv4Address. Внутри зоны укажите короткое имя.|Команда Resolve-DnsName с полным именем и параметром -Server позволяет направить запрос конкретному серверу. Сверьте адрес в ответе с заявкой.',
+ 'В PowerShell проверьте зону lab.test, добавьте запись portal для 192.0.2.20 и запросите portal.lab.test у 192.0.2.10.',
+ 'Какой адрес должен вернуть запрос portal.lab.test?|192.0.2.20|192.0.2.10|192.0.2.1',[
+ 'Get-DnsServerZone -Name lab.test|lab.test   Primary',
+ 'Add-DnsServerResourceRecordA -ZoneName lab.test -Name portal -IPv4Address 192.0.2.20|OK',
+ 'Resolve-DnsName portal.lab.test -Server 192.0.2.10|portal.lab.test   A   192.0.2.20'])
+server_unit(9,'Диагностика по журналам событий',
+ 'Журнал System содержит события служб и драйверов. Application помогает искать ошибки приложений. Security содержит события аудита при соответствующих настройках.|Get-WinEvent -LogName System -MaxEvents 5 возвращает последние пять записей. Сопоставьте время сбоя, источник, идентификатор события и текст сообщения.|Не устраняйте причину по одному номеру события. Сначала подтвердите состояние службы, затем проверьте результат исправления со стороны клиента.',
+ '','Где начать поиск событий диспетчера служб?|System|История браузера|Таблица маршрутов')
+server_unit(10,'Восстановление внутреннего сайта',
+ 'Сайт открывался до остановки W3SVC. На учебном стенде IIS установлен, привязка HTTP уже настроена, а запуск службы согласован.|Прочитайте пять последних событий System через Get-WinEvent. Проверьте W3SVC командой Get-Service и запустите её через Start-Service.|Проверьте ответ приложения командой Invoke-WebRequest http://localhost -UseBasicParsing. Код 200 подтверждает локальный ответ сайта. Внешний доступ проверяют отдельно.',
+ 'В PowerShell запросите пять последних событий System, проверьте W3SVC, запустите службу и проверьте локальный сайт через HTTP.',
+ 'Что подтверждает StatusCode 200 при локальной проверке?|Сайт ответил на запрос с сервера|Сайт доступен из любой сети|DNS обновился у всех клиентов',[
+ 'Get-WinEvent -LogName System -MaxEvents 5|Последнее событие: Service Control Manager   7036   W3SVC stopped',
+ 'Get-Service W3SVC|Stopped   W3SVC',
+ 'Start-Service W3SVC|OK',
+ 'Invoke-WebRequest http://localhost -UseBasicParsing|StatusCode : 200   Content : Portal'])

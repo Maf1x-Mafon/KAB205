@@ -13,6 +13,8 @@ def run(row,history):
  lin=sys==2
  required=[] if not row['task'] else 'role forest domain created password enabled verified'.split() if k==12 else (unix[k//2-1] if lin else goals[k]).split()
  if sys==1 and k==6:required.insert(1,'zip')
+ scenario=row.get('commands',[])
+ if scenario:required=list(range(len(scenario)))
  got=set()
  stack=['bash' if lin else 'cmd']
  parents=[]
@@ -29,6 +31,7 @@ def run(row,history):
  def names():
   if lin:return (BASH+' adduser apt-get hostname').split()
   if stack[-1]=='cmd':return (CMD+' md').split()
+  if scenario:return list(dict.fromkeys([c.split()[0] for c,_ in scenario]+['help','exit','cls']))
   return (PS if k==12 else PS[PS.index('Get-ComputerInfo'):]).split()
  def mark(key,msg='OK'):
   got.add(key)
@@ -58,6 +61,21 @@ def run(row,history):
    stack.pop()
    path=parents.pop()
    return mark('back','CMD') if len(stack)==1 and 'pwd' in got else stack[-1]
+  if scenario and ps:
+   def signature(s):
+    parts=s.lower().split()
+    if len(parts)>1 and parts[1]=='-name' and parts[0] in ('get-service','start-service','get-windowsfeature','install-windowsfeature','resolve-dnsname'):parts.pop(1)
+    if len(parts)>1 and parts[1]=='-uri' and parts[0]=='invoke-webrequest':parts.pop(1)
+    if len(parts)>2 and len(parts)%2==1 and all(x.startswith('-') for x in parts[1::2]):
+     return parts[0],sorted(zip(parts[1::2],parts[2::2]))
+    return parts
+   step=len(got.intersection(required))
+   if step<len(scenario) and signature(cmd)==signature(scenario[step][0]):
+    return mark(step,scenario[step][1])
+   for previous,output in reversed(scenario[:step]):
+    if signature(previous)==signature(cmd):return output
+   if cmd.split()[0] in [c.split()[0].lower() for c,_ in scenario]:
+    return 'Проверьте параметры и порядок действий. Откройте подсказку к текущему шагу.'
   if cmd=='whoami' and 'forest' in got:return row['domain'].split('.')[0]+'\\administrator'
   if cmd=='whoami':return mark('identity' if lin else 'user','root' if lin else host.lower()+'\\administrator')
   if cmd=='hostname':return host

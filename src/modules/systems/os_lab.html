@@ -413,7 +413,12 @@ function page(a){
  }
  $('tag').textContent=(C.exam?C.systems[i]:'ОП.01')+'   /   '+(i+1)+'   /   '+lessonFormat(i).textContent;
  $('heading').textContent=C.titles[i];$('theory').replaceChildren();
- if(a.body.length){let v=elem('video','');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=base+'/film/'+i;v.setAttribute('aria-label',C.titles[i]);$('theory').append(v,...a.body.map(x=>elem('p',x)))}
+ if(a.body.length){let v=elem('video','');v.controls=true;v.playsInline=true;v.preload='metadata';v.src=base+'/film/'+i;v.setAttribute('aria-label',C.titles[i]);const paragraphs=a.body.map(x=>elem('p',x));
+ if(a.serverLab){
+  const extra=elem('details','');extra.append(elem('summary','Дополнительное видео по основам Windows'),v);
+  v.preload='none';v.setAttribute('aria-label','Основы Windows');
+  $('theory').append(...paragraphs,extra)
+ }else $('theory').append(v,...paragraphs)}
  $('labtask').hidden=!a.task;$('task').textContent=a.task;
  $('question').textContent=a.quiz;dock();$('cmd').value='';scrollTo(0,0)
 }

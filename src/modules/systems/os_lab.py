@@ -10,6 +10,15 @@ from functools import lru_cache
 def _missions():
  return json.loads((p.ROOT/'win_missions.json').read_text())
 
+def for_work(rows,work):
+ from os_plan import LEGACY_SERVER
+ if not rows[0].get('server_lab'):return rows
+ old=work.get('previous_server_lessons')
+ if old is None:
+  old=[i for i in range(len(LEGACY_SERVER)) if str(i) in work.get('answers',{}) or i<work.get('completed',0)]
+  work['previous_server_lessons']=old
+ return [dict(LEGACY_SERVER[i],title="Архив · "+LEGACY_SERVER[i]["title"]) if i in old and i<len(LEGACY_SERVER) else row for i,row in enumerate(rows)]
+
 def _game_slots(key):
  if key not in (DESKTOP,SERVER):return {}
  prefix='pc' if key==DESKTOP else 'srv'
@@ -59,6 +68,9 @@ def page(env,start,active,course,account,profile,tail,review,snapshot):
      token=finish_step.ready(json.loads(row[1]),account,key,size,rev)
      if token and lesson_grants.available(policy,size-1,size-1):
       return finish_step.material(start,account,key,size,rev,token,course['title'])
+   if key==SERVER and (student or review):
+    prior=snapshot or db.execute('select payload from extra_work where course=? and account=?',(key,account)).fetchone()
+    if prior:rows=for_work(rows,json.loads(prior[0]))
   seed=dict(guard=guard,key=key,games=list(_game_slots(key)),exam=exam,staff=staff,review=bool(review),person=profile,title=course['title'],uid=account,rev=rev,
     titles=[r['title'] for r in rows],systems=[SYSTEMS[r['sys']] for r in rows],practice=[bool(r['task']) for r in rows])
   body=(p.ROOT/'os_lab.html').read_text().replace('__LAB__',json.dumps(seed).replace('<','\\u003c'))
@@ -115,6 +127,7 @@ def page(env,start,active,course,account,profile,tail,review,snapshot):
   if not available:return deny('Доступ закрыт преподавателем')
   if i<0:i=min(n,size-1) if min(n,size-1) in available else available[0]
   if i not in available:return reply(dict(error='Урок закрыт',closed=True),'409 Conflict')
+  if key==SERVER and (student or review):rows=for_work(rows,w)
   t=rows[i];logs=w.setdefault('terminal',[[] for _ in rows]);answers=w.setdefault('answers',{});idx=str(i)
   changed=False;starttime=w.get('start',0)
   if exam and student and n<size:
@@ -216,6 +229,6 @@ def page(env,start,active,course,account,profile,tail,review,snapshot):
   last=max([v['last_edit'] for name,v in w.get('__exercise_times',{}).items() if name.startswith(idx+'-')]+[0])
   slot=_game_slots(key).get(i)
   game=_missions()[slot] if slot and (staff or i<n or idx in answers) else None
-  return reply(dict(**clock,game=game,i=i,available=available,studentAvailable=student_available,body=t['body'],task=t['task'],quiz=t['quiz'][0],options=[t['quiz'][j+1] for j in order],
+  return reply(dict(**clock,game=game,i=i,serverLab=t.get('server_lab',False),available=available,studentAvailable=student_available,body=t['body'],task=t['task'],quiz=t['quiz'][0],options=[t['quiz'][j+1] for j in order],
    selected=answers.get(idx),message=message,sim=sim,history=logs[i],remaining=remaining,edited=last,editable=editable,canResume=can_resume,lockedAt=lock if can_resume else None))
 

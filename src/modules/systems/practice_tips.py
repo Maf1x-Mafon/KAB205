@@ -176,6 +176,8 @@ def lesson_hints(row, exam):
     system, k = row['sys'], row['k']
     if exam:
         return EXAM.get((system, k), '')
+    if row.get('commands'):
+        return ['@psВведите «'+command+'».' for command,_ in row['commands']]
     hints = WINDOWS.get(k, [])[:]
     if k == 6 and system == 1:
         hints.insert(1, ZIP)
