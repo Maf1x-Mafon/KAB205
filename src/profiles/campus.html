@@ -34,7 +34,7 @@ const bar=document.createElement('button'), menu=document.createElement('div');
 bar.type='button';bar.id='presence-toggle';bar.innerHTML='<i class="cdot"></i>';
 menu.id='presence-list';menu.setAttribute('popover','auto');menu.setAttribute('role','group');menu.setAttribute('aria-label','Статус');
 bar.setAttribute('aria-controls',menu.id);bar.setAttribute('aria-expanded','false');
-if(link){
+if(link&&!document.querySelector('iframe.course-frame')){
  const wrap=document.createElement('span');wrap.id='status-anchor';link.before(wrap);wrap.append(link,bar);document.body.append(menu);
  const position=()=>{const r=bar.getBoundingClientRect(),h=menu.offsetHeight;
  menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,r.right-menu.offsetWidth+12))+'px';

@@ -421,7 +421,7 @@ html[data-theme] body:is(.student-frame,.staff-frame)>span.module-save-indicator
 html[data-theme] body:is(.student-lesson,.staff-lesson) .module-home-link{right:70px!important;top:27px!important;margin:0!important}
 html[data-theme] body:is(:is(.student-lesson,.staff-lesson),:is(.student-frame,.staff-frame))>button#theme-toggle{
  position:fixed!important;top:calc(var(--frame-offset,0px) + 27px)!important;
- right:12px!important;left:auto!important;bottom:auto!important;z-index:21002!important;
+ right:var(--lesson-theme-right,12px)!important;left:auto!important;bottom:auto!important;z-index:21002!important;
  box-sizing:border-box!important;width:44px!important;height:44px!important;min-height:44px!important;min-width:44px!important;margin:0!important
 }
 html[data-theme] body:is(.student-lesson,.staff-lesson) :is(main,#layout>main){scroll-padding-top:86px}
@@ -821,6 +821,11 @@ html[data-theme] body.staff-portal main.catalog>a[href="/admin/students"]{min-he
    if(window.ResizeObserver)new ResizeObserver(update).observe(course);
    window.addEventListener('resize',update);
    window.addEventListener('message',e=>{
+    if(e.source===course.contentWindow&&e.data?.type==='lesson-toolbar'){
+     const gap=e.data.right;
+     if(Number.isFinite(gap)&&gap>=12&&gap<=44)document.body.style.setProperty('--lesson-theme-right',gap+'px');
+     return;
+    }
     if(e.source!==course.contentWindow || e.data?.type!=='student-panel' || typeof e.data.open!=='boolean')return;
     document.body.classList.toggle('drawer-active',e.data.open);
    });
@@ -884,6 +889,14 @@ html[data-theme] body.staff-portal main.catalog>a[href="/admin/students"]{min-he
   const isStudent=window.__COURSE_ACCOUNT_ID__||(seed?.account_id&&!seed.review&&!seed.adminOwn);
   document.body.classList.add(isStudent?'student-lesson':'staff-lesson');
   if(parent!==window){
+   const alignToolbar=()=>{
+    const home=document.querySelector('.module-home-link');
+    if(home?.offsetWidth)parent.postMessage({type:'lesson-toolbar',right:innerWidth-home.getBoundingClientRect().right-56},location.origin);
+   };
+   window.addEventListener('load',alignToolbar);
+   window.addEventListener('resize',alignToolbar);
+   if(window.ResizeObserver)new ResizeObserver(alignToolbar).observe(document.documentElement);
+   alignToolbar();
    new MutationObserver(()=>parent.postMessage({type:'student-panel',open:document.body.classList.contains('drawer-open')},location.origin))
     .observe(document.body,{attributes:true,attributeFilter:['class']});
   }
