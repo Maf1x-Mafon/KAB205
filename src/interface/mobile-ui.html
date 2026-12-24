@@ -814,6 +814,7 @@ html[data-theme] body.staff-portal main.catalog>a[href="/admin/students"]{min-he
    if(theme&&links)links.prepend(theme);
   }
   if(course){
+   if(theme&&theme.parentElement!==document.body)document.body.append(theme);
    document.body.classList.add(user?'student-frame':'staff-frame');
    const update=()=>document.body.style.setProperty('--frame-offset',Math.max(0,course.getBoundingClientRect().top)+'px');
    update();

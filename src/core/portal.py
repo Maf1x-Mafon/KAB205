@@ -230,7 +230,8 @@ def page(title, body, *, module=False, staff_appearance=False, placeholder=False
         body+=(ROOT/"progress-slider.html").read_text()
     winter_icon='<main class="auth winter-entry">' in body
     if module:
-        body+=appearance.decor(module=True)
+        if '<iframe class="course-frame"' not in body:
+            body+=appearance.decor(module=True)
     elif ('<header class="admin-header unified-header"' in body or '<header class="admin-header">' in body):
         ribbon=appearance.decor(cards='class="admin-module-grid"' in body or 'class="catalog student-dashboard"' in body)
         winter_icon=bool(ribbon) and 'data-festival' not in ribbon
