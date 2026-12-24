@@ -75,11 +75,21 @@ def save_identity(login, name):
             raise ValueError
 
 def identity_form(name):
-    return """<form class="profile-card" id="staff-identity">
+    return """<style>
+#staff-identity.profile-card{display:flex!important;flex-direction:column;align-items:stretch;gap:14px;width:100%%;max-width:none;box-sizing:border-box}
+#staff-identity :is(h2,label,input,button,p){margin:0;text-align:left;min-width:0}
+#staff-identity label{display:grid;gap:7px}
+#staff-identity input{width:100%%;box-sizing:border-box}
+#staff-identity .name-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#staff-identity .name-actions button{min-height:44px;text-align:center;white-space:normal}
+#staff-identity #short-name{background:transparent!important;color:inherit!important;border:1px solid var(--border,#9876);box-shadow:none}
+#staff-identity [role=status]:empty{display:none}
+@media(max-width:600px){#staff-identity .name-actions button{width:100%%}}
+</style><form class="profile-card" id="staff-identity">
     <h2>Имя на сайте</h2>
     <label>Фамилия, имя и отчество или только имя и отчество
     <input name="display" required autocomplete="name" maxlength="160" value="%s"></label>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px">
+    <div class="name-actions">
     <button type="button" class="secondary" id="short-name">Оставить имя и отчество</button>
     <button>Сохранить имя</button></div><p role="status"></p></form>
     <script>(()=>{const f=document.getElementById('staff-identity'),i=f.elements.display,

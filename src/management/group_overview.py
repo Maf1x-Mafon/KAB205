@@ -25,7 +25,7 @@ def render(start,group,selected=''):
   saved_work.update({(r[0],r[1]) for r in db.execute('SELECT w.account,w.course,CASE WHEN w.course=? THEN w.payload END FROM extra_work w JOIN accounts a ON a.id=w.account JOIN roster r ON r.id=a.roster_id WHERE r.group_code=?',(academic.LINUX,group)) if r[1]!=academic.LINUX or linux_checks.has_work(r[2])})
  registered=sum(r['account_id'] is not None for r in people)
  blocked=sum(bool(r['blocked']) for r in people)
- out=m.navbar()+lesson_grants.ACTION_STYLE+'<style>.compact-student li:has(.lesson-access-link){display:flex;flex-wrap:wrap;align-items:center;gap:10px}.compact-student li:has(.lesson-access-link)>strong{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}.compact-student :is(.password-shortcut,.lesson-access-link){font-size:15px;min-height:44px;white-space:normal} .compact-student .summary-actions{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:12px 0}.compact-student .summary-actions a{display:inline-flex!important;justify-content:center;align-items:center;text-align:center;min-height:44px;margin:0!important}@media(max-width:600px){.compact-student .summary-actions>a{width:100%}}</style>'+f'<main class="catalog"><a class="button group-back" href="/admin">← Управление</a><h1>Сводка группы {html.escape(group)}</h1><p>{academic.badge(group)}</p><p>Ученики: {len(people)} · Аутентифицированы: {registered} · Заблокированы: {blocked}</p><p>Прогресс показан по всем модулям группы.</p><section class="profile-card"><h2>Завершение модулей</h2>'
+ out=m.navbar()+lesson_grants.ACTION_STYLE+'<style>.compact-student li:has(.lesson-access-link){display:flex;flex-wrap:wrap;align-items:center;gap:10px}.compact-student li:has(.lesson-access-link)>strong{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}.compact-student :is(.password-shortcut,.lesson-access-link){font-size:15px;min-height:44px;white-space:normal} .compact-student .summary-actions{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:12px 0}.compact-student .summary-actions a{display:inline-flex!important;justify-content:center;align-items:center;text-align:center;min-height:44px;margin:0!important}@media(max-width:600px){.compact-student .summary-actions>a{width:100%}}</style>'+f'<main class="catalog group-report"><a class="button group-back" href="/admin">← Управление</a><h1>Сводка группы {html.escape(group)}</h1><p>{academic.badge(group)}</p><p>Ученики: {len(people)} · Аутентифицированы: {registered} · Заблокированы: {blocked}</p><p>Прогресс показан по всем модулям группы.</p><div class="group-filter"><label for="group-query">Поиск по ФИО</label><input id="group-query" type="search" placeholder="Введите фамилию, имя или отчество" autocomplete="off"><button type="button" class="secondary" id="clear-query">Сбросить</button><span id="group-matches" role="status"></span></div><section class="profile-card"><h2>Завершение модулей</h2>'
  for ident,title,lessons,published in modules:
   count=sum(r['account_id'] is not None and lessons>0 and progress.get((r['account_id'],ident),0)>=lessons for r in people)
   analytics='/admin/module' if ident=='python' else '/admin/courses/'+quote(ident,safe='')
@@ -55,6 +55,13 @@ def render(start,group,selected=''):
  .catalog .group-course-line.cohort-module:has(.group-lesson-link)>a.group-lesson-link{grid-area:1/4/3/5}
 }
 #lesson-access{margin-block:18px}
+.group-report>.profile-card,.group-report>.group-students-compact{width:100%;max-width:none;box-sizing:border-box}
+.group-filter{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;margin:20px 0}
+.group-filter label,.group-filter span{grid-column:1/-1}
+.group-filter input,.group-filter button{box-sizing:border-box;min-width:0;min-height:46px;margin:0}
+.group-filter input{width:100%;font-size:16px}
+.group-filter span:empty,.group-report .compact-student[hidden],.group-report.searching>.profile-card{display:none!important}
+@media(max-width:520px){.group-filter{grid-template-columns:minmax(0,1fr)}}
 </style>'''
  if manage_lessons and selected in {m[0] for m in modules if m[3]}:
   out+=lesson_grants.panel(None,None,selected,group)
@@ -82,6 +89,26 @@ def render(start,group,selected=''):
    if published and account is not None:out+=lesson_grants.link(person['id'],ident)
    out+='</li>'
   out+='</ul></details>'
+ out+=r'''<script>
+(()=>{
+ const input=document.getElementById('group-query'),report=input.closest('main');
+ const normalize=s=>s.toLowerCase().replace(/ё/g,'е').trim();
+ const rows=Array.from(report.querySelectorAll('details.compact-student'),el=>[el,normalize(el.querySelector('.student-summary-name strong').textContent)]);
+ function filter(){
+   const terms=normalize(input.value).split(/\s+/).filter(Boolean);
+   let count=0;
+   for(const [el,name] of rows){
+     el.hidden=!terms.every(word=>name.includes(word));
+     if(!el.hidden) count++;
+   }
+   report.classList.toggle('searching',terms.length>0);
+   document.getElementById('group-matches').textContent=terms.length?(count?'Найдено '+count+' из '+rows.length:'Никого не найдено'):'';
+ }
+ input.oninput=filter;
+ document.getElementById('clear-query').onclick=()=>{input.value='';filter();input.focus()};
+ filter();
+})();
+</script>'''
  return p.response(start,p.page('Сводка группы '+group,out+'</section></main>'))
 
 
