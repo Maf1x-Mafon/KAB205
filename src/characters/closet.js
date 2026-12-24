@@ -21,6 +21,15 @@
     sections.podium[0]='Анимации';parts.top[0]='Костюм';
     Object.assign(moves,{excellent:'Отлично',dismiss:'Отчислен'});
   }
+  function rewardFor(part,value) {
+    const basic=part==='top'&&+value>=1&&+value<=7?110+(+value):part==='pants'&&+value>=1&&+value<=4?130+(+value):part==='shoes'&&+value>=1&&+value<=4?140+(+value):part==='hat'&&+value>0?150+(+value):part==='glasses'&&+value>0?160+(+value):0;
+    const gameItem=window.QuizWardrobeRewards?.[part]?.find(x=>x.index===+value);
+    const id=window.staffKit?0:gameItem?gameItem.reward:basic?basic:part==='top'&&+value>=32?400+(+value)-32:part==='top'&&+value>=12?100+(+value)-12:part==='top'&&+value<10?+value:part==='pants'&&+value>=5&&+value<8?5+(+value):part==='shoes'&&+value>=5&&+value<9?10+(+value):0;
+    return {basic,gameItem,id};
+  }
+  function available(id) {
+    return !id || window.unlocks?.includes(id);
+  }
   const icon = path => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
   const check = icon('M5 12l4 4 10-10');
@@ -193,9 +202,9 @@
         btn.append(artBox);
         if (podium) btn.append(label);
         btn.insertAdjacentHTML('beforeend', '<span class="qd-check">' + check + '</span>');
-        const basic=part==='top'&&+value>=1&&+value<=7?110+(+value):part==='pants'&&+value>=1&&+value<=4?130+(+value):part==='shoes'&&+value>=1&&+value<=4?140+(+value):part==='hat'&&+value>0?150+(+value):part==='glasses'&&+value>0?160+(+value):0;const gameItem=window.QuizWardrobeRewards?.[part]?.find(x=>x.index===+value);const id=window.staffKit?0:gameItem?gameItem.reward:basic?basic:part==='top'&&+value>=32?400+(+value)-32:part==='top'&&+value>=12?100+(+value)-12:part==='top'&&+value<10?+value:part==='pants'&&+value>=5&&+value<8?5+(+value):part==='shoes'&&+value>=5&&+value<9?10+(+value):0;
+        const {basic,gameItem,id}=rewardFor(part,value);
         const level={"8": 5, "15": 8, "10": 10, "9": 15, "16": 18, "11": 20, "17": 25, "12": 30}[id];
-        const goals={100:'Повесьте игрушку на ёлку',101:'Смените тон кожи и сохраните',102:'Сохраните своего персонажа',103:'Пройдите 1 урок',104:'Пройдите 2 урока',105:'Пройдите 3 урока',106:'Пройдите 5 уроков',107:'Пройдите 10 уроков'};for(let j=0;j<12;j++)goals[108+j]=[0,1,2,3,5,8,10,12,15,20,25,30][j]===0?"Сохраните своего персонажа":"Пройдите "+[0,1,2,3,5,8,10,12,15,20,25,30][j]+" уроков";if(basic){const step=(+value);goals[basic]=step===1?'Сохраните своего персонажа':step===2?'Смените тон кожи и сохраните':step===3?'Повесьте игрушку на ёлку':step===4?'Пройдите 1 урок':step===5?'Пройдите 2 урока':step===6?'Пройдите 3 урока':'Пройдите 5 уроков'}["Добавьте друга", "Присоединитесь к квизу", "Пройдите 7 уроков", "Пройдите 16 уроков", "Откройте гардероб в праздник «Новый год»", "Откройте гардероб в праздник «Рождество»", "Откройте гардероб в праздник «Старый Новый год»", "Откройте гардероб в праздник «Крещение»", "Откройте гардероб в праздник «День студента»", "Откройте гардероб в праздник «День святого Валентина»", "Откройте гардероб в праздник «День защитника Отечества»", "Откройте гардероб в праздник «8 Марта»", "Откройте гардероб в праздник «Масленица»", "Откройте гардероб в праздник «Весеннее равноденствие»", "Откройте гардероб в праздник «День смеха»", "Откройте гардероб в праздник «День космонавтики»", "Откройте гардероб в праздник «Вербное воскресенье»", "Откройте гардероб в праздник «Пасха»", "Откройте гардероб в праздник «Праздник Весны и Труда»", "Откройте гардероб в праздник «День Победы»", "Откройте гардероб в праздник «День славянской письменности и культуры»", "Откройте гардероб в праздник «Последний звонок»", "Откройте гардероб в праздник «День защиты детей»", "Откройте гардероб в праздник «День России»", "Откройте гардероб в праздник «Троица»", "Откройте гардероб в праздник «Иван Купала»", "Откройте гардероб в праздник «День семьи, любви и верности»", "Откройте гардероб в праздник «День знаний»", "Откройте гардероб в праздник «День учителя»", "Откройте гардероб в праздник «Хеллоуин»", "Откройте гардероб в праздник «День народного единства»"].forEach((g,i)=>goals[400+i]=g);if(gameItem)goals[id]=gameItem.goal;const goal=goals[id]||(id===18?'От преподавателя':level+' уроков');if((goals[id]||id===18||level)&&!window.unlocks?.includes(id)){
+        const goals={100:'Повесьте игрушку на ёлку',101:'Смените тон кожи и сохраните',102:'Сохраните своего персонажа',103:'Пройдите 1 урок',104:'Пройдите 2 урока',105:'Пройдите 3 урока',106:'Пройдите 5 уроков',107:'Пройдите 10 уроков'};for(let j=0;j<12;j++)goals[108+j]=[0,1,2,3,5,8,10,12,15,20,25,30][j]===0?"Сохраните своего персонажа":"Пройдите "+[0,1,2,3,5,8,10,12,15,20,25,30][j]+" уроков";if(basic){const step=(+value);goals[basic]=step===1?'Сохраните своего персонажа':step===2?'Смените тон кожи и сохраните':step===3?'Повесьте игрушку на ёлку':step===4?'Пройдите 1 урок':step===5?'Пройдите 2 урока':step===6?'Пройдите 3 урока':'Пройдите 5 уроков'}["Добавьте друга", "Присоединитесь к квизу", "Пройдите 7 уроков", "Пройдите 16 уроков", "Откройте гардероб в праздник «Новый год»", "Откройте гардероб в праздник «Рождество»", "Откройте гардероб в праздник «Старый Новый год»", "Откройте гардероб в праздник «Крещение»", "Откройте гардероб в праздник «День студента»", "Откройте гардероб в праздник «День святого Валентина»", "Откройте гардероб в праздник «День защитника Отечества»", "Откройте гардероб в праздник «8 Марта»", "Откройте гардероб в праздник «Масленица»", "Откройте гардероб в праздник «Весеннее равноденствие»", "Откройте гардероб в праздник «День смеха»", "Откройте гардероб в праздник «День космонавтики»", "Откройте гардероб в праздник «Вербное воскресенье»", "Откройте гардероб в праздник «Пасха»", "Откройте гардероб в праздник «Праздник Весны и Труда»", "Откройте гардероб в праздник «День Победы»", "Откройте гардероб в праздник «День славянской письменности и культуры»", "Откройте гардероб в праздник «Последний звонок»", "Откройте гардероб в праздник «День защиты детей»", "Откройте гардероб в праздник «День России»", "Откройте гардероб в праздник «Троица»", "Откройте гардероб в праздник «Иван Купала»", "Откройте гардероб в праздник «День семьи, любви и верности»", "Откройте гардероб в праздник «День знаний»", "Откройте гардероб в праздник «День учителя»", "Откройте гардероб в праздник «Хеллоуин»", "Откройте гардероб в праздник «День народного единства»"].forEach((g,i)=>goals[400+i]=g);if(gameItem)goals[id]=gameItem.goal;const goal=goals[id]||(id===18?'От преподавателя':level+' уроков');if(!available(id)){
           btn.title=label+' · '+goal;
           btn.setAttribute('aria-label',btn.title);
           btn.dataset.locked='1';btn.setAttribute('aria-disabled','true');const lock=document.createElement('span');lock.className='qd-lock';lock.textContent='🔒';lock.ariaHidden='true';btn.append(lock)
@@ -249,7 +258,11 @@
     };
     find('.qd-roll').onclick = () => {
       if (saving) return;
-      for (const key of Object.keys(parts)) draft[key] = window.staffKit?Math.floor(Math.random()*art.options[key].length):(['top','pants','shoes','hat','glasses'].includes(key)?0:Math.floor(Math.random()*art.options[key].length));
+      for (const key of Object.keys(parts)) {
+        const choices = Object.keys(art.options[key]).map(Number).filter(value =>
+          value !== draft[key] && available(rewardFor(key,value).id));
+        if (choices.length) draft[key] = choices[Math.floor(Math.random()*choices.length)];
+      }
       error.hidden = true;
       displayChoices();
     };
