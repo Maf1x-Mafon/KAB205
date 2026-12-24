@@ -6,7 +6,7 @@ from pathlib import Path
 from quiz_format import Invalid
 
 COUNTS = dict(skin=6, hair=10, color=6, top=75, pants=22, shoes=23, hat=19, glasses=4)
-MOTIONS = ('dance','wave','jump','cheer','sway','float')
+MOTIONS = ('dance','wave','jump','cheer','sway','float','flip','spin','star')
 
 
 def setup(db):

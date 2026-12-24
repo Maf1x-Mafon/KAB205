@@ -2,7 +2,7 @@
   'use strict';
   const esc = window.PQ.escape;
   const moves = [
-    ['dance', 'Танец'], ['wave', 'Привет'], ['jump', 'Прыжок'], ['cheer', 'Победа'],['sway','Качание'],['float','Полёт']
+    ['dance', 'Танец'], ['wave', 'Привет'], ['jump', 'Прыжок'], ['cheer', 'Победа'],['sway','Качание'],['float','Полёт'],['flip','Сальто'],['spin','Пируэт'],['star','Звезда']
   ];
   const icon = path => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;

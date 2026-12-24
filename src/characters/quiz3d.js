@@ -102,7 +102,13 @@
    const rig=group();
    const {head,eyes}=window.qcHead3D(kit,look,mode);
    const {body,armL,armR,legL,legR}=window.qcBody3D(kit,look,mode);
-   rig.add(body,head);
+   const pivot=group();
+   pivot.add(body,head);
+   pivot.position.y=-70;
+   const center=group();
+   center.position.y=70;
+   center.add(pivot);
+   rig.add(center);
    head.position.set(0,98,0);
    const arms=[armL,armR],legs=[legL,legR];
    const base=arms.map(a=>a.rotation.z);
@@ -126,7 +132,7 @@
        leg.rotation.z=side*(.16*flight+(dancing ? .14:.02));
        leg.rotation.x=dancing ? .42*side*cycle:.26*flight;
      }
-     if(mode==='sway'||mode==='float'){
+     if(mode==='float'){
        const glide=mode==='float',phase=t*Math.PI*2/(glide?3.6:2.4);
        const swing=Math.sin(phase),beat=Math.cos(phase*2),rise=(1-Math.cos(phase))*.5;
        const air=rise*rise*(3-2*rise);
@@ -149,6 +155,43 @@
          leg.rotation.z=side*(glide?.055+.20*air:.03+.20*step);
          leg.rotation.x=glide?air*(.36+side*.42*Math.cos(phase*2)):-.55*step;
          leg.position.y=32+(glide?air*(2+side*1.8*swing):step*3);
+       }
+     }
+     if(mode==='sway'){
+       const p=t*Math.PI/1.45, weight=Math.sin(p);
+       rig.position.set(4*weight,-1.7*Math.cos(p)**2,0);
+       rig.rotation.set(0,angle+.16*Math.sin(p-.35),-.072*weight);
+       body.rotation.z=0;
+       head.position.x=0;
+       head.rotation.set(.035*Math.cos(2*p),.13*Math.sin(p-.45),.09*Math.sin(p-.65));
+       legs.forEach((leg,i)=>{
+         const side=i?1:-1, free=Math.max(0,-side*weight)**2;
+         leg.rotation.set(-.42*free,0,.13*weight+side*.12*free);
+         leg.position.y=32+4*free;
+         arms[i].rotation.z=base[i]+side*(.42+.37*side*Math.sin(p-.62));
+         arms[i].rotation.x=-.42+.32*side*Math.cos(p);
+       });
+     }
+     if(['flip','spin','star'].includes(mode)){
+       const flip=mode==='flip',spin=mode==='spin';
+       const phase=(t%2.8)/2.8;
+       const u=THREE.MathUtils.clamp((phase-.18)/.48,0,1);
+       const arc=4*u*(1-u), tuck=Math.sin(Math.PI*u)**2;
+       const dip=(start,len)=>Math.sin(Math.PI*THREE.MathUtils.clamp((phase-start)/len,0,1))**2;
+       const bend=dip(0,.18)+.76*dip(.66,.16);
+       const turn=2*Math.PI*u*u*(3-2*u);
+       rig.position.y=(flip?16:9)*arc-6*bend;
+       rig.rotation.y=angle+(spin?turn:0);
+       center.rotation.x=flip?-turn:0;
+       center.scale.setScalar(1-(flip?.26:.10)*arc);
+       center.scale.y*=1-.09*bend;
+       head.rotation.x=.18*bend+.24*tuck;
+       for(let i=0;i<2;i++){
+         const side=i?1:-1;
+         arms[i].rotation.z=base[i]+side*arc*(flip?.62:spin?(i?1.95:.86):1.66);
+         arms[i].rotation.x=.64*bend-(flip?1.28:.35)*tuck;
+         legs[i].rotation.x=-.38*bend+(flip?-1.38:spin&&i?.98:0)*arc;
+         legs[i].rotation.z=side*arc*(flip?.21:spin?.14:.74);
        }
      }
      if(press)press(t);

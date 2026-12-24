@@ -2,7 +2,12 @@ const mascots=Array.from('🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷�
 const captions=['Привет!','Спасибо!','Ура!','Согласен!','Всё получится','До встречи!','Отлично!','Уже в пути']
 function renderMedia(body,parent){
  const s=/^\[sticker:(\d{1,2}):([0-7])\]$/.exec(body),g=/^\[gif:(\d{1,2})\]$/.exec(body)
- if(g&&+g[1]<__GIF_COUNT__){const img=element('img',undefined,parent);img.src='/messenger/gif/'+Number(g[1]);img.alt='GIF';img.loading='lazy';img.style='width:min(126px,100%);aspect-ratio:1';return}
+ if(g&&+g[1]<__GIF_COUNT__){if(parent.classList.contains('messenger-bubble')){
+   parent.style.width='fit-content';
+   parent.style.maxWidth='min(88%,260px)';
+   parent.style.textAlign='left';
+  }
+  const img=element('img',undefined,parent);img.width=126;img.height=126;img.src='/messenger/gif/'+Number(g[1]);img.alt='GIF';img.loading='lazy';img.style='display:block;margin:6px auto;width:min(126px,100%);height:auto;aspect-ratio:1';return}
  if(!s)return element('p',body,parent)
  const card=element('span',undefined,parent)
  card.style='display:grid;place-items:center;padding:8px;border-radius:20px;color:white;font-weight:700;background:hsl('+s[1]*137+' 45% 33%)'

@@ -2,7 +2,7 @@ import base64,io,json,re,html
 from functools import lru_cache
 from PIL import Image
 import portal as p,quiz_cast,owner_accounts
-extras=dict(gender=2,pants=7,shoes=7,hat=7,move=8)
+extras=dict(gender=2,pants=7,shoes=7,hat=7,move=11)
 sizes=dict(suit=8,skin=6,hair=10,color=6,glasses=4,stamp=2)
 names=['Чёрный смокинг · Красный галстук','Белый смокинг · Бабочка','Классика · Графит','Классика · Бежевый','Колледж · Светлый','Колледж · Тёмный','Жакет · Пудра','Жакет · Ежевика']
 def setup(db):
@@ -53,7 +53,7 @@ def api(env,start,who):
 def editor(info):
  import campus
  o=get(info['login'])
- moves=['excellent','dismiss','dance','wave','jump','cheer','sway','float']
+ moves=['excellent','dismiss','dance','wave','jump','cheer','sway','float','flip','spin','star']
  look={k:o.get(k,0) for k in ['skin','hair','color','glasses','hat','shoes','pants']}
  look.update(gender=o.get('gender',0),top=o['suit'],motion=moves[o.get('move',o['stamp'])])
  config='window.staffKit='+json.dumps(dict(names=names,moves=moves,badge=badge()),ensure_ascii=False)+';'+(p.ROOT/'staff-kit.js').read_text()

@@ -32,10 +32,10 @@
 (()=>{
 const $=s=>document.querySelector('#retro '+s),box=$('dialog'),field=$('#field'),ctx=field.getContext('2d'),pad=$('#pad')
 const games=[
- ['Кварталы','Собирайте целые ряды и квадраты 3 × 3 из падающих фигур.','← → движение · ↑ поворот · ↓ быстрее · пробел — сбросить фигуру'],
- ['Сапёр','Откройте все безопасные клетки. На поле 12 мин.','Число показывает мины рядом. Флаг — правой кнопкой или переключателем.'],
+ ['Кварталы','Собирайте целые ряды и квадраты 3 × 3 из падающих фигур. Темп постепенно растёт.','← → движение · ↑ поворот · ↓ быстрее · пробел — сбросить фигуру'],
+ ['Сапёр','Откройте все безопасные клетки. Новые поля без конца, от 12 до 30 мин.','Число показывает мины рядом. Флаг — правой кнопкой или переключателем.'],
  ['Змейка','Собирайте ягоды и берегитесь стен и собственного хвоста.','Стрелки, WASD или свайпы для поворота.'],
- ['Бронепост','Защитите маяк от восьми танков. Кирпичные стены можно пробить.','Стрелки или WASD — движение · пробел — огонь. У вас три жизни.']
+ ['Бронепост','Защитите маяк от волн по восемь танков. Кирпичные стены можно пробить.','Стрелки или WASD — движение · пробел — огонь. У вас три жизни.']
 ]
 const tiers=[[150,400,900],[20,50,88],[30,80,150],[200,500,800]]
 const colors=['#ffc05b','#6dbbff','#50dfad','#fd857c','#bc9cff'],dirs=[[-1,0],[0,-1],[1,0],[0,1]],rand=n=>{rng=(Math.imul(rng,1664525)+1013904223)>>>0;return Math.floor(rng/4294967296*n)}
@@ -121,11 +121,12 @@ async function start(i){
 }
 function blocks(){
  const shapes=[[[0,0],[1,0],[2,0]],[[0,0],[0,1],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[0,1],[1,1],[2,1],[2,0]],[[1,0],[0,1],[1,1],[2,1],[1,2]]]
- let vx,vy,angle=0,grid=Array(w*h).fill(null),x,y,p,a;interval=590
+ let drops=0,vx,vy,angle=0,grid=Array(w*h).fill(null),x,y,p,a;interval=590
  const fits=(X,Y,s=p)=>s.every(([u,v])=>X+u>=0&&X+u<w&&Y+v<h&&!grid[(Y+v)*w+X+u])
  function spawn(){vx=x=3;vy=y=0;angle=0;a=rand(5);p=shapes[a];if(!fits(x,y))stop()}
  spawn()
  step=()=>{
+  interval=Math.max(140,590-2*++drops);meta="Темп ×"+(590/interval).toFixed(1)
   if(fits(x,y+1)){y++;return}
   for(let [u,v] of p)grid[(v+y)*w+x+u]=colors[a]
   const clear=new Set()
@@ -140,7 +141,7 @@ function blocks(){
    clear.forEach(j=>grid[j]=null)
    for(let u=0;u<w;u++){let bottom=h-1;for(let v=h-1;v>=0;v--){let j=v*w+u;if(grid[j]){let z=grid[j];grid[j]=null;grid[bottom--*w+u]=z}}}
   }
-  score+=5+clear.size*10;interval=Math.max(150,590-score/4);spawn()
+  score+=5+clear.size*10;spawn()
  }
  act=k=>{
   if(k===0||k===2){if(fits(x+k-1,y))x+=k-1}
@@ -169,7 +170,7 @@ function coord(e){
 }
 const inside=(x,y)=>x>=0&&x<w&&y>=0&&y<h
 function mines(){
- let revealed=new Map(),bombs=new Set(),flags=new Set(),open=new Set(),mark=false
+ let level=1,limit=12,bank=0,revealed=new Map(),bombs=new Set(),flags=new Set(),open=new Set(),mark=false
  interval=Infinity;step=()=>{}
  const near=j=>{
   let cells=[]
@@ -183,20 +184,25 @@ function mines(){
   let [x,y]=coord(e),j=y*w+x
   if(!inside(x,y)||open.has(j))return
   record((mark||e.button===2?200:100)+j)
-  if(mark||e.button===2){if(flags.has(j))flags.delete(j);else if(flags.size<12)flags.add(j)}
+  if(mark||e.button===2){if(flags.has(j))flags.delete(j);else if(flags.size<limit)flags.add(j)}
   else if(!flags.has(j)){
-   if(!bombs.size){let candidates=Array.from({length:100},(_,n)=>n).filter(n=>n!==j&&!near(j).includes(n));while(bombs.size<12)bombs.add(candidates.splice(rand(candidates.length),1)[0])}
+   if(!bombs.size){let candidates=Array.from({length:100},(_,n)=>n).filter(n=>n!==j&&!near(j).includes(n));while(bombs.size<limit)bombs.add(candidates.splice(rand(candidates.length),1)[0])}
    if(bombs.has(j))stop('Подрыв')
    else{
     let q=[j]
     while(q.length){let n=q.pop();if(open.has(n)||flags.has(n))continue;open.add(n);revealed.set(n,clock+Math.hypot(n%w-x,Math.floor(n/w)-y)*13);animateUntil=clock+340;if(!count(n))q.push(...near(n))}
-    score=open.size;if(score===88)stop('Поле очищено')
+    score=bank+open.size
+    if(open.size===100-limit){
+     bank=score;level++;limit=Math.min(30,limit+1)
+     bombs.clear();flags.clear();open.clear();revealed.clear()
+     mark=false;pad.firstChild.setAttribute('aria-pressed','false')
+    }
    }
   }
   paint()
  }
  draw=()=>{
-  meta='⚑ '+(12-flags.size)
+  meta='Ур. '+level+' · ⚑ '+(limit-flags.size)
   for(let j=0;j<100;j++){
    let x=j%w,y=Math.floor(j/w)
    if(done&&bombs.has(j))label(x,y,'✹',colors[3])
@@ -274,26 +280,32 @@ function battle(){
   if(base(s.x,s.y)){if(!s.friend)stop('Маяк потерян');return true}
   if(!s.friend&&at(hero,s.x,s.y)){if(--hp<=0)stop();return true}
   let n=enemies.findIndex(e=>at(e,s.x,s.y))
-  if(s.friend&&n>=0){enemies.splice(n,1);score+=100;if(score===800)stop('Маяк защищён');return true}
+  if(s.friend&&n>=0){enemies.splice(n,1);score+=100;return true}
   return false
  }
  act=k=>{if(k<4)move(hero,k);else if(tick>=cool){shots.push({...hero,friend:true});cool=tick+3}}
  step=()=>{
+  const wave=Math.floor(score/800)
   tick++
   shots=shots.filter(s=>{
    if(done||hit(s))return false
    s.x+=dirs[s.d][0];s.y+=dirs[s.d][1];return !hit(s)
   })
   if(done)return
+  if(Math.floor(score/800)>wave){
+   shots=[];hp=Math.min(3,hp+1);spawn();spawn()
+   interval=Math.max(70,110-4*(wave+1))
+   return
+  }
   if(tick%4===0)for(let e of enemies){
    let aim=e.x===hero.x?e.y<hero.y?3:1:e.y===hero.y?e.x<hero.x?2:0:e.y<11?3:e.x<7?2:e.x>7?0:3
    let dir=rand(5)?aim:rand(4)
    if(!move(e,dir)||!rand(3))shots.push({...e})
   }
-  if(tick%14===0&&enemies.length<Math.min(3,8-score/100))spawn()
+  if(tick%Math.max(6,14-wave)===0&&enemies.length<Math.min(3+Math.floor(wave/2),6,8-score%800/100))spawn()
  }
  draw=()=>{
-  meta='♥ '+hp+' · '+score/100+'/8'
+  meta='♥ '+hp+' · Волна '+(1+Math.floor(score/800))+' · '+score%800/100+'/8'
   walls.forEach(j=>{cell(j%w,Math.floor(j/w),'#9d5f49');rect(ctx,j%w*30,Math.floor(j/w)*30+14,30,2,'#38282a')})
   label(7,14,'✦',colors[0]);tank(ctx,...pose(hero),colors[2])
   enemies.forEach(e=>tank(ctx,...pose(e),colors[3]))

@@ -5,7 +5,7 @@
     appearance: ['Внешность', 'skin', 'hair', 'color', 'glasses'],
     podium: ['Подиум', 'motion']
   };
-  const moves = {dance: 'Танец', wave: 'Приветствие', jump: 'Прыжок', cheer: 'Победа',sway:'Качание',float:'Полёт'};
+  const moves = {dance: 'Танец', wave: 'Приветствие', jump: 'Прыжок', cheer: 'Победа',sway:'Качание',float:'Полёт',flip:'Сальто',spin:'Пируэт',star:'Звезда'};
   // Thumbnails use the same illustrated layers and palette as the large preview.
   const parts = {
     top: ['Верх', '18 74 92 54', 'M8 4l-6 4 3 5 3-2v10h8V11l3 2 3-5-6-4a4 4 0 0 1-8 0Z'],

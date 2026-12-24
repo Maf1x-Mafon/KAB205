@@ -223,7 +223,7 @@
     return group('spark',pair(path('M11 36L14 44L20 46L14 49L11 57L8 49L2 46L8 44Z','#ffd351','#955022',1.4)));
   }
   function draw(input, mode = 'idle') {
-    const motion = ['excellent','dismiss','idle','happy','sad','dance','wave','jump','cheer','sway','float'].includes(mode) ? mode : 'idle';
+    const motion = ['excellent','dismiss','idle','happy','sad','dance','wave','jump','cheer','sway','float','flip','spin','star'].includes(mode) ? mode : 'idle';
     const o = normalize(input);
     const [back,front] = hair(o);
     const head = group('head',face(o,motion==='excellent'?'happy':motion==='dismiss'?'sad':motion)+front+eyewear(o)+hat(o)+effects(motion));

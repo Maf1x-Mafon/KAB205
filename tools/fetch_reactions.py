@@ -5,7 +5,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 # Indices are stored in messages. Append only, never reorder.
-SYMBOLS = "😀😃😄🤣🙂😉😍🤩😎🥳😴👏👍👋🙌💪🔥💯✨⭐🐱🐣🐼🚀"
+SYMBOLS = "😀😃😄🤣🙂😉😍🤩😎🥳😴👏👍👋🙌💪🔥💯✨⭐🐱🐣🐼🚀😁😆😅😂😊😇🙃🥰😘😋😜🤪😝🤗🤭🤫🤔🫡🤐🤨😐😑😶😏😒🙄😬🤥😌😔🤤😷🤒🤕🥶🥸🤓😕🙁😯😲😳😦😧😨😢😭😱😖😣😞😩😫🥱😤😡😠🤯😺😸😹😻😼😽🙀😿😾💖💗💓💞💕💫💥🎉🎊"
 out = Path(__file__).resolve().parents[1] / "dist" / "reactions.json"
 if not out.parent.is_dir():
     raise SystemExit("Сначала выполните python build.py")

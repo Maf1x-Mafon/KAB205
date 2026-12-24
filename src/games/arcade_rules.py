@@ -15,7 +15,7 @@ def replay(game,seed,events):
         return seed*n//4294967296
     if game==0:
         shapes=[[(0,0),(1,0),(2,0)],[(0,0),(0,1),(1,1)],[(0,0),(1,0),(0,1),(1,1)],[(0,0),(0,1),(1,1),(2,1),(2,0)],[(1,0),(0,1),(1,1),(2,1),(1,2)]]
-        grid=set()
+        grid=set();drops=0
         x,y=3,0
         p=shapes[rand(5)].copy()
         def fits(X,Y,piece):return all(0<=X+u<9 and Y+v<15 and (X+u,Y+v) not in grid for u,v in piece)
@@ -41,7 +41,7 @@ def replay(game,seed,events):
             p=shapes[rand(5)].copy()
             done=not fits(x,y,p)
     elif game==1:
-        opened=set();bombs=set();flags=set()
+        bank=0;limit=12;opened=set();bombs=set();flags=set()
         def near(j):return [v*10+u for u in range(j%10-1,j%10+2) for v in range(j//10-1,j//10+2) if 0<=u<10 and 0<=v<10 and v*10+u!=j]
     elif game==2:
         body=[(7,8),(6,8),(5,8)];direction=2;queue=[];fruit=(11,8)
@@ -71,12 +71,12 @@ def replay(game,seed,events):
                 hp-=1;done=hp<=0;return True
             enemy=next((e for e in enemies if at(e,u,v)),None)
             if s.get('friend') and enemy:
-                enemies.remove(enemy);score+=100;done=score==800;return True
+                enemies.remove(enemy);score+=100;return True
             return False
     for event in events:
         if done:raise ValueError('Партия уже закончилась')
         if game==0:
-            if event==5:duration+=max(150,590-score/4);fall()
+            if event==5:duration+=max(140,590-2*drops);drops+=1;fall()
             elif event in (0,2):
                 if fits(x+event-1,y,p):x+=event-1
             elif event==1:
@@ -84,6 +84,7 @@ def replay(game,seed,events):
                 for off in (0,-1,1,-2,2):
                     if fits(x+off,y,q):p=q;x+=off;break
             elif event in (3,4):
+                drops+=1
                 if event==4:
                     while fits(x,y+1,p):y+=1
                 fall()
@@ -93,12 +94,12 @@ def replay(game,seed,events):
             if j in opened:continue
             if event>=200:
                 if j in flags:flags.remove(j)
-                elif len(flags)<12:flags.add(j)
+                elif len(flags)<limit:flags.add(j)
                 continue
             if j in flags:continue
             if not bombs:
                 candidates=[n for n in range(100) if n!=j and n not in near(j)]
-                while len(bombs)<12:bombs.add(candidates.pop(rand(len(candidates))))
+                while len(bombs)<limit:bombs.add(candidates.pop(rand(len(candidates))))
             if j in bombs:done=True
             else:
                 q=[j]
@@ -107,7 +108,10 @@ def replay(game,seed,events):
                     if n in opened or n in flags:continue
                     opened.add(n)
                     if not any(k in bombs for k in near(n)):q.extend(near(n))
-                score=len(opened);done=score==88
+                score=bank+len(opened)
+                if len(opened)==100-limit:
+                    bank=score;limit=min(30,limit+1)
+                    bombs.clear();flags.clear();opened.clear()
         elif game==2:
             if event!=5:
                 prev=queue[-1] if queue else direction
@@ -129,7 +133,8 @@ def replay(game,seed,events):
                 if event<4:move(hero,event)
                 elif tick>=cool:shots.append(dict(hero,friend=True));cool=tick+3
                 continue
-            tick+=1;duration+=110
+            wave=score//800
+            tick+=1;duration+=max(70,110-4*wave)
             kept=[]
             for shot in shots:
                 if done or hit(shot):continue
@@ -137,10 +142,13 @@ def replay(game,seed,events):
                 if not hit(shot):kept.append(shot)
             shots=kept
             if done:continue
+            if score//800>wave:
+                shots.clear();hp=min(3,hp+1);spawn();spawn()
+                continue
             if tick%4==0:
                 for e in enemies:
                     aim=(3 if e['y']<hero['y'] else 1) if e['x']==hero['x'] else (2 if e['x']<hero['x'] else 0) if e['y']==hero['y'] else 3 if e['y']<11 else 2 if e['x']<7 else 0 if e['x']>7 else 3
                     d=aim if rand(5) else rand(4)
                     if not move(e,d) or not rand(3):shots.append(e.copy())
-            if tick%14==0 and len(enemies)<min(3,8-score//100):spawn()
+            if tick%max(6,14-wave)==0 and len(enemies)<min(3+wave//2,6,8-score%800//100):spawn()
     return score,duration

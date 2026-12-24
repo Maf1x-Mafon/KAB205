@@ -229,13 +229,15 @@ def page(title, body, *, module=False, staff_appearance=False, placeholder=False
     if 'class="group-course-line"' in body:
         body+=(ROOT/"progress-slider.html").read_text()
     winter_icon='<main class="auth winter-entry">' in body
-    if not module and ('<header class="admin-header unified-header"' in body or '<header class="admin-header">' in body):
+    if module:
+        body+=appearance.decor(module=True)
+    elif ('<header class="admin-header unified-header"' in body or '<header class="admin-header">' in body):
         ribbon=appearance.decor(cards='class="admin-module-grid"' in body or 'class="catalog student-dashboard"' in body)
         winter_icon=bool(ribbon) and 'data-festival' not in ribbon
         body+=ribbon
 
     initial_css=body_attrs=''
-    if any(marker in body for marker in ('class="year-grid"', 'class="admin-module-grid"', 'class="catalog student-dashboard"')):
+    if '<header class="admin-header unified-header"' in body or any(marker in body for marker in ('class="year-grid"', 'class="admin-module-grid"', 'class="catalog student-dashboard"')):
         initial_css,body,theme,body_attrs=portal_render.catalog(body,theme)
     return f"""<!doctype html>
 <html lang="ru"><head><meta charset="utf-8">{theme}

@@ -60,6 +60,14 @@ svg.qc-art {
 @keyframes qc-lift {0%,15%,76%,100%{transform:rotate(5deg)}42%{transform:rotate(103deg)}}
 @keyframes qc-cheer {50%{transform:rotate(45deg)}}
 @media(prefers-reduced-motion:no-preference){
+ .qc-flip .qc-body,.qc-spin .qc-body,.qc-star .qc-body{transform-origin:64px 76px;animation:ac-flip 2.8s infinite}
+.qc-spin .qc-body{animation-name:ac-spin}
+.qc-star .qc-body{animation-name:ac-star}
+.qc-star .qc-arm{animation:ac-open 2.8s infinite}
+@keyframes ac-flip{9%{transform:translateY(5px) scaleY(.92)}18%{transform:none}42%{transform:translateY(-13px) scale(.75) rotate(-180deg)}66%{transform:rotate(-360deg)}74%{transform:translateY(4px) rotate(-360deg) scaleY(.94)}82%,100%{transform:rotate(-360deg)}}
+@keyframes ac-spin{18%{transform:none}42%{transform:translateY(-8px) scaleX(-1)}66%{transform:none}}
+@keyframes ac-star{18%,66%{transform:none}42%{transform:translateY(-9px) scale(.94)}}
+@keyframes ac-open{18%,66%{transform:none}42%{transform:rotate(85deg)}}
 .qc-sway .qc-body{animation:qs-shift 2.4s ease-in-out infinite}
 .qc-sway .qc-arm{animation:qs-sweep 2.4s ease-in-out -.14s infinite}
 .qc-sway .qc-head{animation:qs-nod 2.4s ease-in-out -.12s infinite}

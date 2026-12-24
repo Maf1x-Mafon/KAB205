@@ -15,7 +15,7 @@ from quiz_format import Invalid, validate, parse, dump, normalize_answer
 TITLE = 'Создание качественного промпта и декомпозиция рассуждений'
 STUDENT = '/prompt-quiz'
 HOST = '/admin/prompt-quiz'
-ENGINE='/character-3d.v12.js'
+ENGINE='/character-3d.v13.js'
 ROUTES = (HOST, HOST+'/state', STUDENT, STUDENT+'/state', STUDENT+'/events', HOST+ENGINE, STUDENT+ENGINE)
 BUILTIN = dict(id=0,revision=1,title=TITLE,minutes=15,questions=QUESTIONS)
 
