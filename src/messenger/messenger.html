@@ -285,6 +285,19 @@ html[data-theme] #history-dialog #history-apply:hover{background:#9c2d1b!importa
 html[data-theme] #restore-rooms button{display:flex;align-items:center;justify-content:space-between;width:100%;min-width:0;background:transparent!important;color:inherit!important;border:1px solid var(--border,#836b4a)!important;border-radius:11px;font:600 14px/1.35 system-ui}
 #restore-rooms svg{flex:none}
 html[data-theme] #restore-rooms button:hover{background:#db9b3124!important}
+@media (min-width:1025px), (min-width:901px) and (min-height:521px){
+ html[data-theme] body:has(>main.messenger-page){
+  display:flex;flex-direction:column;min-height:100dvh;box-sizing:border-box
+ }
+ html[data-theme] body>main.messenger-page{
+  display:grid!important;grid-template-columns:clamp(280px,23vw,370px) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;flex:1 0 280px!important;
+  width:100%!important;max-width:none!important;height:auto!important;min-height:0!important;
+  padding:0 clamp(12px,1.4vw,28px)!important;margin:10px 0!important;gap:14px
+ }
+ html[data-theme] body>main.messenger-page>.messenger-sidebar{min-height:0;overflow:auto!important}
+ html[data-theme] body>main.messenger-page>.messenger-conversation{min-height:0}
+}
 @media(min-width:901px) and (max-width:1150px){
  html[data-theme] .messenger-heading :is(#resource-request,#chat-mute)>span{display:none}
  html[data-theme] #resource-request .mobile-resource{display:block}
