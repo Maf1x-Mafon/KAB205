@@ -208,6 +208,8 @@ from functools import lru_cache
 def _lab_plan(path,mtime,size):
  from pathlib import Path
  s=Path(path).read_text()
+ rows=studio_rows(s)
+ if rows:return {i:('project',0) for i,row in enumerate(rows) if row.get('type')=='practice'}
  result={}
  if 'pandas-lab' in s:
   tasks=json.JSONDecoder().raw_decode(s.split('const tasks=',1)[1])[0] if 'const tasks=' in s else {}
@@ -247,6 +249,10 @@ def lesson_formats(course,total):
  if course in ('a689d32dd5571574','de2e8fc5d1ac63c6'):
   return ['test' if i else 'book' for i in range(total)]
  try:
+  if course!='python':
+   import courses
+   rows=studio_file(courses.source_path(course))
+   if rows:return [lesson.get('type','book') for lesson in rows]
   return ['practice' if practice(course,i) else 'book' for i in range(total)]
  except (OSError,UnicodeError,ValueError):
   # An unavailable source must not make the progress page unavailable.
@@ -333,3 +339,20 @@ def early_submission(db,account,course,index,previous,start):
  remaining=max(0,row[0]+PRACTICE_MS-time.time_ns()//1_000_000)
  return response(start,{'error':'Дождитесь окончания отсчёта. Прогресс сохранён.','remaining':remaining},
                  '422 Unprocessable Entity',[('X-Practice-Gate','1')])
+
+def studio_rows(source):
+ marker='<script id="studio-data" type="application/json">'
+ if marker not in source:return []
+ return json.loads(source.split(marker,1)[1].split('</script>',1)[0])['lessons']
+
+
+def studio_file(path):
+ if not path.is_file():return []
+ info=path.stat()
+ return _studio_file(path,info.st_mtime_ns,info.st_size)
+
+@lru_cache(maxsize=8)
+def _studio_file(path,mtime,size):
+ with path.open('rb') as stream:
+  if b'<!-- KAB205 Studio -->' not in stream.read(256):return []
+ return studio_rows(path.read_text())

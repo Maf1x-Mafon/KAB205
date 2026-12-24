@@ -1,0 +1,148 @@
+<section id="studio">
+<style>
+#studio{--edge:#a98c604d;display:grid;gap:16px;margin:16px 0 32px;min-width:0}
+#studio *{box-sizing:border-box;min-width:0}
+#studio .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#studio .tools button{margin:0;min-height:42px;padding:10px 15px}
+#studio .panel{border:1px solid var(--edge);border-radius:18px;padding:clamp(14px,2vw,26px);background:var(--surface,#967f5110);display:grid;gap:16px}
+#studio .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+#studio label{display:grid;gap:6px;align-content:start;font-size:14px;font-weight:650}
+#studio :is(input,textarea,select){width:100%;max-width:100%;padding:12px;margin:0;border:1px solid #a6885766;border-radius:10px;font:400 16px/1.4 system-ui;color:inherit;background:#9684590e}
+#studio textarea{resize:vertical}
+#studio :is(h2,p){margin:0}
+#studio .wide{grid-column:1/-1}
+#studio .index{font-size:12px;color:var(--accent,#bd6c30);font-weight:bold;letter-spacing:.09em}
+#studio [hidden]{display:none!important}
+#studio dialog{width:96vw;height:94dvh;padding:12px;max-width:none;border-radius:16px;border:1px solid var(--edge);background:var(--surface,#242526)}
+#studio iframe{display:block;width:100%;height:calc(100% - 60px);border:0}
+#studio output{font-weight:650;overflow-wrap:anywhere}
+@media(max-width:680px){#studio .fields{grid-template-columns:minmax(0,1fr)}#studio .tools>*{flex:1 1 130px}}
+</style>
+<div class="tools"><button type="button" id="blank">Скачать пустой шаблон</button><button type="button" class="secondary" id="upload">Загрузить JSON</button><input hidden type="file" accept=".json" id="importFile"><button type="button" class="secondary" id="draft">Скачать черновик</button></div>
+<p>Заполните форму или загрузите шаблон. Черновик сохраняет уроки, вопросы и настройки тренажёров. После импорта проверьте дисциплину и доступ.</p>
+<div class="panel"><div class="index">01 · ПРОГРАММА</div><div class="fields" id="meta">__PICKER__</div></div>
+<div class="panel"><div class="index">02 · СОДЕРЖАНИЕ</div><div class="tools"><select aria-label="Выберите урок" id="pick"></select><button id="add">+ Урок</button><button class="secondary" id="clone">Копия</button><button class="secondary" id="up">↑ Выше</button><button class="secondary" id="down">↓ Ниже</button><button class="secondary" id="removeLesson">Удалить</button></div>
+<div class="fields" id="editor"></div></div>
+<output role="status" id="feedback"></output>
+<div class="tools"><button class="secondary" id="preview">Посмотреть модуль</button><button id="publish">Создать модуль</button></div>
+<dialog id="demo"><button id="closeDemo">Закрыть просмотр</button><iframe sandbox="allow-scripts" title="Предпросмотр модуля"></iframe></dialog>
+<script>
+(()=>{
+const root=document.getElementById('studio'),el=id=>root.querySelector('#'+id);
+const fields=[
+ ['block','Раздел'],['title','Название урока *'],['type','Тип урока',{book:'Методический',practice:'Практический',test:'Тестирование'}],
+ ['text','Материал урока *',7],['example','Пример кода',3],['image','Изображение · путь на сайте'],['video','Видео · путь на сайте'],['task','Задание',3],['hint','Подсказка',2],
+ ['engine','Инструмент',{text:'Письменный ответ',javascript:'JavaScript · console.log',terminal:'Эмулятор команд',custom:'Свой компилятор или эмулятор'}],
+ ['toolName','Название инструмента'],['start','Стартовый код или команды',3],['program','Программа',6],['expected','Ожидаемый вывод для проверки',2],
+ ['question','Контрольный вопрос',2],['options','Варианты по одному на строку. Для свободного ответа оставьте пустым',3],['answer','Правильный ответ']];
+const blank=()=>Object.fromEntries(fields.map(([key,,type])=>[key,typeof type==='object'?Object.keys(type)[0]:'']));
+const empty=()=>({version:1,title:'',description:'',subject:'',lessons:[blank()]});
+let model=empty(),index=0,revision,editing=new URLSearchParams(location.search).get('edit');
+const subject=root.querySelector('[name=subject]');
+const info=s=>{el('feedback').textContent=s};
+function field(parent,key,name,type,object){
+ const label=document.createElement('label'),caption=document.createElement('span');caption.textContent=name;label.append(caption);
+ const input=document.createElement(typeof type==='object'?'select':type?'textarea':'input');
+ if(type&&typeof type==='object')for(const [val,title] of Object.entries(type))input.add(new Option(title,val));
+ else if(type){input.rows=type;label.className='wide'}
+ input.value=object[key];input.dataset.field=key;
+ input.oninput=()=>{object[key]=input.value;if(key==='title'&&parent===el('editor'))el('pick').selectedOptions[0].textContent=(index+1)+' · '+input.value};
+ if(key==='type'||key==='engine')input.onchange=()=>{object[key]=input.value;draw()};
+ label.append(input);parent.append(label);return label
+}
+const publication={access:'0'};
+function meta(){
+ subject.value=model.subject;
+ el('meta').querySelectorAll('label.generated').forEach(n=>n.remove());
+ for(const args of [['title','Название модуля *',0,model],['description','Описание',3,model],['access','Доступ',{0:'Скрыт до публикации',1:'Опубликовать'},publication]]){
+ const label=field(el('meta'),...args);label.classList.add('generated');label.hidden=!!editing}
+ subject.closest('label').hidden=!!editing;
+ el('publish').textContent=editing?'Сохранить уроки':'Создать модуль'
+}
+subject.onchange=()=>model.subject=subject.value;
+function draw(){
+ const r=model.lessons[index],practice=r.type==='practice';
+ el('pick').replaceChildren(...model.lessons.map((v,i)=>new Option((i+1)+' · '+(v.title||'Новый урок'),i)));el('pick').value=index;
+ el('editor').replaceChildren();
+ for(let [key,title,type] of fields){
+ if(!practice&&['engine','start','program','toolName','expected'].includes(key))continue;
+ if(key==='expected'&&r.engine==='text')continue;
+ if(key==='program'){
+  if(!['terminal','custom'].includes(r.engine))continue;
+  title=r.engine==='terminal'?'Сценарий терминала · одна пара на строку, например hostname => SRV25':'Обработчик JS · функция compile(source) возвращает текст результата. Можно вставить код или выбрать файл .js';
+ }
+ const label=field(el('editor'),key,title,type,r);
+ if(key==='program'&&r.engine==='custom'){
+ const file=document.createElement('input');file.type='file';file.accept='.js';file.onchange=async()=>{if(file.files[0])label.querySelector('textarea').value=r.program=await file.files[0].text()};label.after(file)}
+ }
+ el('up').disabled=!index;el('down').disabled=index===model.lessons.length-1;el('removeLesson').disabled=model.lessons.length===1;
+}
+el('pick').onchange=e=>{index=+e.target.value;draw()};
+el('add').onclick=()=>{model.lessons.splice(++index,0,blank());draw()};
+el('clone').onclick=()=>{const copy={...model.lessons[index]};model.lessons.splice(++index,0,copy);draw()};
+for(const [key,d] of [['up',-1],['down',1]])el(key).onclick=()=>{const a=model.lessons;[a[index],a[index+d]]=[a[index+d],a[index]];index+=d;draw()};
+el('removeLesson').onclick=()=>{if(confirm('Удалить урок из черновика?')){model.lessons.splice(index,1);index=Math.max(0,index-1);draw()}};
+function download(data,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+el('blank').onclick=()=>download(empty(),'KAB205-template');
+el('draft').onclick=()=>download(model,'KAB205-module');
+el('upload').onclick=()=>el('importFile').click();
+function restore(data){
+ if(data?.version!==1||!Array.isArray(data.lessons)||!data.lessons.length||data.lessons.length>200||['title','description','subject'].some(k=>typeof data[k]!=='string'))throw Error('Нужен шаблон KAB205 версии 1 с 1–200 уроками.');
+ const rows=data.lessons.map((item,i)=>{
+ const r=blank();for(const [k,,type] of fields){
+ if(typeof item?.[k]!=='string'||typeof type==='object'&&!Object.hasOwn(type,item[k]))throw Error('Урок '+(i+1)+'. Проверьте поле '+k);r[k]=item[k]}return r});
+ model={version:1,title:data.title,description:data.description,subject:data.subject,lessons:rows};index=0;publication.access='0';meta();draw();info('Загружено уроков — '+rows.length)
+}
+el('importFile').onchange=async e=>{try{const f=e.target.files[0];if(f){if(f.size>8000000)throw Error('Максимум 8 МБ');restore(JSON.parse((await f.text()).replace(/^\uFEFF/,'')))}}catch(err){info(err.message)}finally{e.target.value=''}};
+const template=__RUNTIME__,style=__STYLE__;
+function generate(){
+ const spec=structuredClone(model);
+ if(new Blob([JSON.stringify(spec,null,2)]).size>8000000)throw Error('Максимальный объём шаблона — 8 МБ.');
+ if(!spec.title.trim()||spec.title.length>120||spec.description.length>2000||spec.lessons.length>200)throw Error('Укажите название до 120 символов, описание до 2000 и не более 200 уроков.');
+ for(const [i,r] of spec.lessons.entries()){
+ const fail=msg=>{index=i;draw();throw Error('Урок '+(i+1)+'. '+msg)};
+ if(!r.title.trim()||!r.text.trim())fail('Заполните название и материал.');
+ for(const k of ['image','video'])if(r[k]&&!/^\/[\w.%-][\w.\/%?=&-]*$/.test(r[k]))fail('Укажите путь на сайте, начинающийся с /');
+ if(r.type==='practice'){
+ if(!r.task.trim())fail('Добавьте задание.');
+ if(r.engine==='terminal'&&(!r.program.trim()||r.program.trim().split('\n').some(l=>!/^.+=>.+$/.test(l))))fail('Проверьте пары команда => ответ.');
+ if(r.engine==='custom'&&!r.program.includes('compile'))fail('Добавьте функцию compile(source).')
+ }
+ if(r.type!=='practice'||r.engine==='text')r.expected='';
+ r.question=r.question.trim();r.answer=r.answer.trim();r.options=r.options.split('\n').map(x=>x.trim()).filter(Boolean).join('\n');
+ if(r.type==='test'||r.question||r.options||r.answer){
+ if(!r.question||!r.answer)fail('Заполните вопрос и правильный ответ.');
+ const opts=r.options.split('\n');if(r.options&&(new Set(opts).size!==opts.length||opts.length<2||!opts.includes(r.answer)))fail('Нужны разные варианты и правильный ответ из списка.')
+ }}
+ const encode=x=>JSON.stringify(x).replaceAll('<','\\u003c');
+ return template.replace('__TITLES__',()=>encode(spec.lessons.map(r=>({title:r.title})))).replace('__DATA__',()=>encode(spec))
+}
+el('preview').onclick=()=>{try{
+ const source=generate();
+ el('demo').querySelector('iframe').srcdoc=source.replace('<head>',()=>'<head><meta http-equiv="Content-Security-Policy" content="default-src \'none\';script-src \'unsafe-inline\';style-src \'unsafe-inline\';worker-src blob:;img-src \'self\';media-src \'self\'">'+style);
+ el('demo').showModal()
+}catch(e){info(e.message)}};
+el('closeDemo').onclick=()=>el('demo').close();
+el('demo').onclose=()=>el('demo').querySelector('iframe').srcdoc='';
+const endpoint='/admin/courses/'+editing+'/editor';
+el('publish').onclick=async()=>{
+ try{
+ const html=generate();if(!editing&&!subject.value)throw Error('Выберите дисциплину.');
+ if(editing&&!revision)throw Error('Перезагрузите исходный модуль.');
+ el('publish').disabled=true;
+ const body=editing?{version:revision,text:html}:{title:model.title,description:model.description,subject:subject.value,visible:publication.access==='1',html};
+ const response=await fetch(editing?endpoint:location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const result=await response.json().catch(()=>({}));if(!response.ok)throw Error(result.error||'Не удалось сохранить модуль. Проверьте размер и доступ.');
+ location.assign(result.url||'/admin/courses/'+editing+'?view=settings')
+ }catch(e){info(e.message);el('publish').disabled=false}
+};
+meta();draw();
+if(editing)fetch(endpoint).then(r=>r.json()).then(v=>{
+ const part=v.text.split('<script id="studio-data" type="application/json">')[1]?.split('<\/script>')[0];
+ if(!part)throw Error('Этот модуль использует редактор HTML.');
+ restore(JSON.parse(part));revision=v.version
+}).catch(e=>info(e.message));
+})();
+</script></section>

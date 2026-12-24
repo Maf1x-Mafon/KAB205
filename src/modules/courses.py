@@ -164,6 +164,7 @@ def dispatch(env,start,active):
    return p.response(start,json.dumps({'description':student_tools.description(title,d.get('html',''))},ensure_ascii=False),content_type='application/json')
   except (ValueError,TypeError):return message(start,'Введите название модуля')
  if path=='/admin/courses/new':
+  if academic.role(active) not in academic.GROUP_MANAGERS:return message(start,'Недостаточно прав','403 Forbidden')
   if method=='GET':
    body=m.navbar()+'''<main class="catalog"><h1>Добавить модуль</h1><form id="course-create" method="post">
    <label>Название<input name="title" required maxlength="120"></label><label>Описание<textarea name="description" rows="3" maxlength="2000"></textarea></label>
@@ -184,6 +185,10 @@ document.getElementById('course-create').addEventListener('submit',async e=>{
    const v=await r.json();location.href=v.url;
    }catch(err){o.textContent=err.message;b.disabled=false;}});</script>'''
    body=body.replace('<label>Название',academic.picker()+'<label>Название',1)
+   def embed(filename):
+    return json.dumps((p.ROOT/filename).read_text(),ensure_ascii=False).replace('<',r'\u003c')
+   studio=(p.ROOT/'study-builder.html').read_text().replace('__PICKER__',academic.picker()).replace('__RUNTIME__',embed('study-template.html')).replace('__STYLE__',embed('study-shell.html'))
+   body=body.replace('</form></main>','</form></details></main>',1).replace('<form id="course-create"',studio+'<details><summary>Импорт готовой HTML-страницы</summary><form id="course-create"',1)
    return p.response(start,p.page('Добавить модуль',body))
   if method!='POST':return message(start,'Недопустимый запрос','405 Method Not Allowed')
   target=None
@@ -257,6 +262,8 @@ document.getElementById('course-create').addEventListener('submit',async e=>{
     with p.database() as db:
      subject=db.execute('SELECT subject FROM syllabus WHERE module=?',(ident,)).fetchone()
     out=out.replace('<label>Название',academic.picker(subject[0] if subject else None)+'<label>Название',1)
+   if source_path(ident).is_file() and '<!-- KAB205 Studio -->' in module_media.source_text(source_path(ident))[:256]:
+    out=out.replace('</main>',f'<a class="button" href="/admin/courses/new?edit={ident}">Открыть конструктор</a></main>',1)
    out=out.replace('</main>',(p.ROOT/'course-editor.html').read_text()+card_design.editor(ident)+'</main>',1)
    return p.response(start,p.page('Настройка модуля',out))
   n=max(0,course['lessons'])
@@ -359,6 +366,15 @@ document.getElementById('course-create').addEventListener('submit',async e=>{
     if prerequisite_in(db,who[0],ident):return message(start,'Сначала завершите предыдущие модули','403 Forbidden')
     import exercise_time
     if count>prev:
+     rows=exercise_time.studio_file(source_path(ident))
+     if rows:
+      lesson=rows[prev]
+      values=d.get('aiWorkStorage') or {}
+      for key,field in [('answer','answer'),('expected','result')]:
+       required=lesson.get(key,'').strip()
+       actual=values.get(f'lesson-{prev}.{field}','').strip()
+       if required and (required.lower()!=actual.lower() if key=='answer' else required!=actual):
+        return message(start,'Проверьте ответ и результат выполнения.','422 Unprocessable Entity')
      problem=exercise_time.practice_error(db,who[0],ident,prev,d,check_time=False)
      if problem:return p.response(start,problem,'422 Unprocessable Entity',headers=[('X-Practice-Gate','1')])
      early=exercise_time.early_submission(db,who[0],ident,prev,prev,start)
@@ -506,6 +522,8 @@ document.documentElement.dataset.theme=courseSeed.theme||(matchMedia('(prefers-c
   if not active:
    end=module_completion.LOCKED if completed_review else module_completion.NOTE
    source=source.replace('</body>',end+'</body>',1)
+  if '<script id="studio-data" type="application/json">' in source:policy+='; worker-src blob:'
+  source=source.replace('</body>',(p.ROOT/'study-shell.html').read_text()+'</body>',1)
   return p.response(start,source,headers=[('Content-Security-Policy',policy)])
  # Outer frame owns server communication, never the uploaded HTML.
  query=urlencode({k:v[0] for k,v in params.items()});src='/modules/custom/'+ident+'/content'+('?' + query if query else '')

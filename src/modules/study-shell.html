@@ -1,0 +1,64 @@
+<style>
+:root{--study-edge:#dfd4c4;--study-bg:#fffaf1;--study-card:#fff;--study-ink:#221c16;--study-gold:#ad5209;--study-tint:#fff0d4;--study-label:#106357;--study-tag:#d9f4ed}
+:root[data-theme=dark]{--study-edge:#383d40;--study-bg:#131516;--study-card:#1c2023;--study-ink:#f4efe7;--study-gold:#ffb329;--study-tint:#31281b;--study-label:#92eee1;--study-tag:#103d39}
+html body :is(#os #sheet,#layout>main#lesson, :is(article,section).lesson-page:not([hidden]),.studio-card){
+ box-sizing:border-box;border:1px solid var(--study-edge)!important;border-radius:20px!important;background:var(--study-card)!important;color:var(--study-ink)!important;
+ padding:clamp(16px,3.3vw,44px)!important;line-height:1.65;min-width:0;overflow-wrap:anywhere}
+html body :is(#os #heading, :is(article,section).lesson-page>h2:first-of-type,#lesson>h1,.studio-card h1){font:800 clamp(26px,3vw,40px)/1.16 "Segoe UI",system-ui;letter-spacing:-.03em;color:var(--study-ink);margin:16px 0 24px}
+html body :is(.study-label,#os #tag){display:inline-flex;align-items:center;gap:7px;background:var(--study-tag);border-radius:8px;padding:6px 10px;color:var(--study-label);font:650 13px/1.4 system-ui}
+html body :is(.subject-line,.study-banner){border:1px solid #bc873a66;border-radius:12px;background:var(--study-tint);color:var(--study-ink);padding:12px 16px;margin-bottom:14px;overflow-wrap:anywhere}
+html body :is(.study-search,#os .study-search){display:grid;gap:7px;font:650 14px/1.4 system-ui;color:#fff1db;margin:16px 0}
+html body .study-search input{background:#151412;color:white;border:1px solid #725839;border-radius:11px;padding:12px;width:100%;min-width:0;box-sizing:border-box;font:400 15px system-ui}
+html body .study-search input::placeholder{color:#baafa0}
+html body :is(#os #lessons,#layout,nav,aside) .study-filtered{display:none!important}
+html body :is(.studio-next,.lesson-page button.lesson-complete,#os #next){border-radius:12px;background:#f4a922;color:#23190b;padding:12px 18px;font-weight:700;border:0;min-height:44px}
+@media(min-width:768px){
+ html body :is(body>nav[aria-label="Оглавление"],#layout>nav,.layout>aside,nav.study-nav,#os #rail){background:#151412!important;color:#f7eee0!important;border-radius:0!important;border:0!important;border-right:3px solid #453520!important}
+ html body :is(body>nav[aria-label="Оглавление"],#layout>nav,.layout>aside,nav.study-nav,#os #rail) :is(a,button:not(.primary),summary,#person-name,#person-group){color:#f7eee0!important}
+ html body :is(body>nav[aria-label="Оглавление"],#layout>nav,.layout>aside,nav.study-nav,#os #rail) :is(h2,strong.study-title){color:#ffb329!important}
+ html body :is(body>nav[aria-label="Оглавление"],#layout>nav,.layout>aside,nav.study-nav,#os #rail) :is(a,button):is(:hover,.current,[aria-current=page]){background:#43321d!important;color:#ffc463!important}
+}
+@media(min-width:901px){
+ html body #os{padding:0 0 30px!important;background:var(--study-bg)}
+ html body #os .topline{padding:24px 22px 10px;margin:0;max-width:none;background:var(--study-card)}
+ html body #os #layout{grid-template-columns:clamp(260px,23vw,350px) minmax(0,1fr);gap:0;max-width:none}
+ html body #os #rail{top:0;max-height:100dvh;height:100dvh;padding:18px;--paper:#151412;--ink:#f7eee0;--quiet:#ebc481;--edge:#594329}
+ html body #os #rail #identity{padding:14px;margin:0 0 16px;border-radius:12px;background:#241f17;border:1px solid #594329}
+ html body #os #menu{padding:0;border:none;background:transparent;overflow:auto}
+ html body #os #lessons button{background:transparent;color:#fff0da;border-color:transparent}
+ html body #os #lessons button.current{background:#46331b;border-color:#d68c23}
+ html body #os #sheet{min-width:0;margin:20px clamp(14px,3vw,48px)}
+}
+.studio #moduleTitle,.study-title{display:block;color:#ffb329;font:750 21px/1.35 system-ui;margin:0 0 18px}
+.studio #person{background:#241f17;padding:14px;border-radius:12px;border:1px solid #594329;color:#fff2df;font-weight:600}
+.studio a.study-filtered{display:none!important}
+.studio .study-nav a{border-radius:10px;margin:4px 0}
+.studio .study-nav a[aria-current=page]{background:#43321d!important}
+.studio #pages article[hidden]{display:none!important}
+.study-search input:focus-visible{outline:2px solid #fab335}
+</style>
+<script>
+(()=>{
+ const setup=()=>{
+ const os=document.getElementById('os'),nav=document.querySelector('#os #rail,body>nav[aria-label="Оглавление"],#layout>nav,.layout>aside');
+ if(!nav)return;
+ const box=nav.querySelector('#lessons,#toc,nav')||nav;
+ if(os&&!nav.querySelector('.study-title')){
+ const title=document.createElement('strong');title.className='study-title';title.textContent=os.querySelector('.topline strong')?.textContent||'Уроки';nav.prepend(title);
+ const caption=os.querySelector('#caption');
+ if(caption)new MutationObserver(()=>title.textContent=caption.textContent).observe(caption,{childList:true,subtree:true});
+ }
+ if(!nav.querySelector('input[type=search],input[placeholder*="тем"],input[placeholder*="Поиск"],.study-search')){
+ const label=document.createElement('label');label.className='study-search';label.textContent='Поиск уроков';
+ const field=document.createElement('input');field.type='search';field.placeholder='Название или тема';label.append(field);
+ if(box===nav){const first=nav.querySelector('h2,a[href^="#lesson"]');if(first)first.before(label);else nav.prepend(label)}else box.before(label);
+ const filter=()=>{const q=field.value.toLowerCase().trim().replaceAll('ё','е');
+ for(const el of box.querySelectorAll('a[href^="#"],button:not(.lesson-access-button),[data-lesson-hash]')){
+ if(box===nav&&!el.matches('[data-lesson-hash],a[href^="#lesson"],[data-index]'))continue;
+ el.classList.toggle('study-filtered',!!q&&!el.textContent.toLowerCase().replaceAll('ё','е').includes(q))}};
+ field.oninput=filter;new MutationObserver(filter).observe(box,{childList:true,subtree:true});
+ }
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+})();
+</script>

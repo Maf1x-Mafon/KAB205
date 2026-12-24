@@ -1,0 +1,127 @@
+<!doctype html><!-- KAB205 Studio --><html lang="ru" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Учебный модуль</title>
+<style>
+*{box-sizing:border-box}body.studio{margin:0;display:grid;grid-template-columns:285px minmax(0,1fr);font:16px/1.55 system-ui;background:var(--study-bg)!important;color:var(--study-ink)!important}
+.studio>nav.study-nav{position:sticky;top:0;height:100dvh;overflow:auto;background:#151412;color:white;padding:24px 18px}
+.studio .study-nav a{display:block;padding:10px;color:#fff2df;text-decoration:none;font-size:15px}
+.studio .study-nav a[aria-disabled=true]{opacity:.56;cursor:not-allowed}
+.studio .study-nav small{display:block;font-size:12px;color:#8adcca}
+.studio .study-nav h2{font-size:13px;color:#f4bb64;margin:22px 0 6px}
+.studio main{min-width:0;margin:0;padding:clamp(12px,3vw,46px);max-width:none}
+.studio-bar{display:flex;justify-content:flex-end;gap:8px;margin-bottom:16px}
+.studio button{background:#f6ad26;color:#21170a;border:none;padding:12px 17px;font:650 15px system-ui;border-radius:12px;cursor:pointer}
+.studio button:disabled{opacity:.6;cursor:default}
+.studio textarea,.studio input[type=text]{display:block;width:100%;padding:14px;border:1px solid #897354;border-radius:12px;background:var(--study-bg);color:inherit;font-size:16px;margin:10px 0}
+.studio textarea,.studio pre{background:#131619;color:#f1f5eb;font:15px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;border-radius:12px}
+.studio .copy{white-space:pre-wrap}.studio label{display:block;margin:8px 0}.studio footer{margin-top:22px}
+.studio [hidden]{display:none!important}.studio img,.studio video{max-width:100%;max-height:420px;border-radius:14px}
+.studio details{margin:14px 0;padding:12px;background:var(--study-tint);border-radius:12px}
+@media(max-width:767px){html body.studio{display:block!important}.studio>nav.study-nav{position:relative!important;width:100%!important;height:auto!important;max-height:45dvh;overflow:auto}.studio main{padding:12px!important}}
+</style></head><body class="studio"><nav class="study-nav"><strong id="moduleTitle"></strong><div class="work-profile" id="person"></div><p id="counter"></p><label class="study-search">Поиск уроков<input type="search" id="findLesson" placeholder="Название или тема"></label><div id="outline"></div></nav><main><div class="studio-bar"><button id="homeBtn">К модулям</button><button aria-label="Сменить тему" id="colorBtn">◐</button></div><div class="study-banner" id="intro"></div><div id="pages"></div></main>
+<script id="studio-data" type="application/json">__DATA__</script>
+<script>
+(()=>{
+window.__KAB_AI_WORK__=true;
+const lessons=__TITLES__;
+const get=id=>document.getElementById(id),spec=JSON.parse(get('studio-data').textContent);
+const seed=window.courseSeed||{adminOwn:true,work:{completed:0},profile:{name:'Предпросмотр'}},work=seed.work;
+const preview=seed.adminOwn,locked=seed.readOnly||seed.review||seed.completedReview;
+let done=work.completed||0,index=-1;
+const fields=work.aiWorkStorage ||= {};
+const can=i=>i>=0&&i<lessons.length&&(preview||seed.review||window.lessonAllowed(i,done));
+const put=(el,tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;el.append(n);return n};
+get('moduleTitle').textContent=seed.title||spec.title;
+get('intro').textContent=spec.description||spec.title;
+get('person').textContent=[seed.profile.name,seed.profile.group].filter(Boolean).join(' · ');
+get('homeBtn').onclick=()=>{if(window.courseSeed)parent.postMessage({type:'course-home'},'*')};
+get('colorBtn').onclick=()=>document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';
+const save=()=>{if(!preview&&!locked)parent.postMessage({type:'course-save',work,finish:done===lessons.length},'*')};
+const entries=[];let block='';
+spec.lessons.forEach((r,i)=>{
+ if(r.block&&r.block!==block)put(get('outline'),'h2',block=r.block);
+ const name=String(i+1).padStart(2,'0')+'  '+r.title;
+ const a=put(get('outline'),'a',name);a.href='#lesson-'+i;a.dataset.lessonHash=a.hash;
+ const kind={book:'Методический урок',practice:'Практический урок',test:'Тестирование'}[r.type];
+ const sub=put(a,'small',kind,'lesson-format');
+ a.onclick=e=>{e.preventDefault();if(can(i))show(i)};
+ const page=put(get('pages'),'article','','studio-card lesson-page');page.id='lesson-'+i;page.hidden=true;
+ put(page,'span',kind,'study-label lesson-format-heading');put(page,'h1',r.title);
+ put(page,'p',r.text,'copy');
+ for(const k of ['image','video'])if(r[k]){const m=put(page,k==='image'?'img':'video');m.src=r[k];m.alt=r.title;m.controls=true;m.preload='none'}
+ if(r.example)put(page,'pre',r.example);
+ if(r.task)put(page,'h3',r.task);
+ if(r.hint){const hint=put(page,'details');put(hint,'summary','Подсказка');put(hint,'p',r.hint,'copy')}
+ const prefix='lesson-'+i+'.';
+ let input,output,run;
+ if(r.type==='practice'){
+  const label=put(page,'label',r.toolName||'Ваше решение');
+  input=put(label,'textarea');input.rows=7;input.spellcheck=false;input.value=fields[prefix+'draft']??r.start;
+  input.oninput=()=>{fields[prefix+'draft']=input.value;delete fields[prefix+'result'];if(output)output.textContent='';save()};
+  if(r.engine!=='text'){
+   run=put(page,'button',r.engine==='terminal'?'Выполнить команды':'Запустить');
+   output=put(page,'pre',fields[prefix+'result']||'Здесь появится результат');output.role='status';
+   run.onclick=()=>{
+    const code=input.value;if(!code.trim())return;
+    const print=v=>{if(input.value!==code)return;output.textContent=String(v).slice(0,8000);fields[prefix+'result']=output.textContent;save()};
+    if(r.engine==='terminal'){
+     const map=new Map(r.program.split('\n').map(l=>l.split('=>').map(x=>x.trim())));
+     print(code.trim().split('\n').map(l=>map.get(l.trim())??'Неизвестная команда').join('\n'));return
+    }
+    let worker,url,timeout;
+    const stop=()=>{clearTimeout(timeout);worker?.terminate();if(url)URL.revokeObjectURL(url);run.disabled=false};
+    try{
+     const js=r.engine==='javascript'?'const lines=[];const console={log:(...args)=>lines.push(args.join(" "))};\n'+code+'\n;postMessage(lines.join("\\n"))':'onmessage=async e=>postMessage(String(await compile(e.data)));\n'+r.program;
+     url=URL.createObjectURL(new Blob([js],{type:'text/javascript'}));worker=new Worker(url);run.disabled=true;
+     worker.onmessage=e=>{stop();print(e.data)};
+     worker.onerror=e=>{stop();output.textContent=e.message||'Проверьте код'};
+     timeout=setTimeout(()=>{stop();output.textContent='Превышено время выполнения'},4000);
+     if(r.engine==='custom')worker.postMessage(code)
+    }catch(e){stop();output.textContent=e.message}
+   };
+  }
+ }
+ let answer;
+ if(r.question){
+  put(page,'h3',r.question);
+  if(r.options){r.options.split('\n').forEach(v=>{const label=put(page,'label');const b=put(label,'input');b.type='radio';b.name='q'+i;b.checked=fields[prefix+'answer']===v;b.onchange=()=>{fields[prefix+'answer']=v;save()};label.append(' '+v)})}
+  else{answer=put(page,'input');answer.type='text';answer.placeholder='Введите ответ';answer.value=fields[prefix+'answer']||'';answer.oninput=()=>{fields[prefix+'answer']=answer.value;save()}}
+ }
+ const note=put(page,'p');note.role='status';
+ const next=put(put(page,'footer'),'button','Завершить урок','lesson-complete studio-next');
+ next.onclick=()=>{
+  if(locked||!can(i))return;
+  if(i<done)return show(i+1);
+  if(!preview&&i!==done){note.textContent='Сначала завершите предыдущие уроки.';return}
+  if(input){
+   if(!input.value.trim()){note.textContent='Заполните решение.';return}
+   fields[prefix+'draft']=input.value;
+   if(r.expected&&(fields[prefix+'result']||'').trim()!==r.expected.trim()){note.textContent='Проверьте результат выполнения.';return}
+  }
+  if(r.question&&(fields[prefix+'answer']||'').trim().toLowerCase()!==r.answer.toLowerCase()){note.textContent='Проверьте ответ.';return}
+  done=work.completed=Math.max(done,i+1);save();
+  if(can(i+1))show(i+1);else{show(i);note.textContent=done===lessons.length?'Все уроки пройдены.':'Следующий урок закрыт.'}
+ };
+ entries.push({a,sub,page,next,kind});
+});
+function show(n){
+ if(!can(n))return;
+ index=n;
+ get('counter').textContent='Пройдено '+done+' из '+entries.length;
+ entries.forEach(({a,sub,kind,page,next},i)=>{
+  page.hidden=i!==n;a.setAttribute('aria-disabled',!can(i));if(i===n)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  sub.textContent=(i<done?'✓ ':can(i)?'':'🔒 ')+kind;
+  if(i!==n)page.querySelector('video')?.pause();
+  page.querySelectorAll('input,textarea,button').forEach(b=>b.disabled=!!locked||(!preview&&i<done));
+  next.hidden=!!locked||(!preview&&i<done&&i+1===entries.length);
+  next.disabled=!!locked;next.textContent=i<done?'Далее':'Завершить урок';
+ });
+ dispatchEvent(new Event('module-ui-update'));scrollTo(0,0)
+}
+get('findLesson').oninput=e=>entries.forEach(({a})=>a.classList.toggle('study-filtered',!a.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim())));
+addEventListener('message',e=>{
+ if(e.source!==parent)return;
+ if(e.data?.type==='course-theme')document.documentElement.dataset.theme=e.data.mode;
+ if(e.data?.type==='course-go'&&/^#lesson-\d+$/.test(e.data.hash))show(+e.data.hash.slice(8))
+});
+show(window.pickLesson?pickLesson(done,done):0)
+})();
+</script></body></html>

@@ -84,6 +84,7 @@ def page(env,start,active,course,account,profile,tail,review,snapshot):
    body+=review_modules.personal(active,key)
   if not exam:
    body=(p.ROOT/'win_arcade.html').read_text()+body
+  body+=(p.ROOT/'study-shell.html').read_text()
   return p.response(start,course_icons.numbered(p.page(course['title'],body,module=True),number),headers=[('Cache-Control','no-store'),('Content-Security-Policy',"default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"),('Permissions-Policy','display-capture=()')])
  # Only a checkpoint created by 'next' can be confirmed. Never take lab
  # answers, console history or completion counts from the confirmation page.
