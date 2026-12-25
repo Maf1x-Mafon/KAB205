@@ -36,6 +36,17 @@ html body :is(.studio-next,.lesson-page button.lesson-complete,#os #next){border
 .studio .study-nav a[aria-current=page]{background:#43321d!important}
 .studio #pages article[hidden]{display:none!important}
 .study-search input:focus-visible{outline:2px solid #fab335}
+@media(max-width:900px){
+ #os #rail .study-title{display:none}
+ #os #rail .study-search{color:var(--ink)}
+ #os #rail .study-search input{background:var(--ground);color:var(--ink);border-color:var(--edge)}
+ #os #rail .study-search input::placeholder{color:var(--quiet)}
+}
+@media(max-width:767px){
+ html body .lesson-drawer-panel .study-search{color:var(--lesson-ink)!important}
+ html body .lesson-drawer-panel .study-search input{color:var(--lesson-ink);background:var(--lesson-paper);border-color:var(--lesson-border)}
+ html body .lesson-drawer-panel .study-search input::placeholder{color:inherit;opacity:.72}
+}
 </style>
 <script>
 (()=>{
