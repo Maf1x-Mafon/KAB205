@@ -142,7 +142,7 @@ def overview(start):
   for row in db.execute('SELECT w.account,w.course FROM extra_work w JOIN extra_courses c ON c.id=w.course WHERE w.completed>=c.lessons'):
    if row[0] in completed:completed[row[0]].add(row[1])
  titles=[('python',base,visible)]+[(c['id'],c['title'],c['visible']) for c in courses]
- staff='<a class="settings-destination" href="/admin/staff"><span>03</span><h2>Управление администраторами, преподавателями и внештатными аккаунтами</h2></a>' if is_owner(m.ADMIN_CONTEXT.get()) else ''
+ staff='<a class="settings-destination" href="/admin/staff"><span>03</span><h2>Управление аккаунтами</h2></a>' if is_owner(m.ADMIN_CONTEXT.get()) else ''
  import appearance
  current=m.ADMIN_CONTEXT.get()
  season_link='<a class="button" href="/account-ui/appearance"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10 7.7 9 6.5 5m11 14-1.2-4 4.2-1M3.5 14l4.2 1-1.2 4m11-14-1.2 4 4.2 1"/></svg> Внешний вид</a>' if current and appearance.permitted(('staff',current['login'])) else ''
