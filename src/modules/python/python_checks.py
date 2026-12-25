@@ -21,6 +21,8 @@ def setup():
     db.execute('ALTER TABLE exercise_checks ADD COLUMN verified_fails INTEGER NOT NULL DEFAULT 0')
    if 'passed_code_hash' not in columns:
     db.execute("ALTER TABLE exercise_checks ADD COLUMN passed_code_hash TEXT NOT NULL DEFAULT ''")
+   if 'passed_at' not in columns:
+    db.execute('ALTER TABLE exercise_checks ADD COLUMN passed_at INTEGER')
   _ready=True
 
 def specs():
@@ -128,7 +130,10 @@ def route(env,start,active):
      db.execute('INSERT OR IGNORE INTO exercise_checks(owner,exercise,account,admin_login,updated) VALUES(?,?,?,?,?)',(owner,key,account if not active else None,login,now))
      db.execute('INSERT INTO exercise_runs(id,owner,exercise,revision,source_hash,created,finished,outcome) VALUES(?,?,?,?,?,?,?,?)',(run,owner,key,revision,digest,now,now,outcome))
      if result['passed']:
-      db.execute('UPDATE exercise_checks SET passed=1,passed_code_hash=?,updated=? WHERE owner=? AND exercise=?',(hashlib.sha256(code.encode()).hexdigest(),now,owner,key))
+      digest_code=hashlib.sha256(code.encode()).hexdigest()
+      db.execute('''UPDATE exercise_checks SET passed=1,passed_code_hash=?,updated=?,
+       passed_at=CASE WHEN passed_code_hash=? AND passed_at IS NOT NULL THEN passed_at ELSE ? END
+       WHERE owner=? AND exercise=?''',(digest_code,now,digest_code,time.time_ns()//1_000_000,owner,key))
      else:
       db.execute('UPDATE exercise_checks SET verified_fails=min(?,verified_fails+1),updated=? WHERE owner=? AND exercise=?',(LIMIT,now,owner,key))
      db.execute('DELETE FROM exercise_runs WHERE created<?',(now-3*86400,))

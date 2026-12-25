@@ -125,7 +125,7 @@ def tools(active):
     detail='Курсы, дисциплины, импорт и перевод' if r in PLAN_MANAGERS else 'Создание групп, импорт списков и перевод студентов'
     links=f'<a class="settings-destination" href="/admin/academics"><span>+</span><h2>Направления и группы</h2><p>{detail}</p></a>'
     if r in ('teacher','admin'):
-        links+='<a class="settings-destination" href="/admin/students?view=password"><span>03</span><h2>Пароли студентов</h2><p>Найти студента и сразу установить новый пароль</p></a>'
+        links+='<a class="settings-destination" href="/admin/students?view=password"><span>03</span><h2>Смена пароля студента</h2><p>Найти студента и сразу установить новый пароль</p></a>'
     return links
 
 def move(db,ident,dest,actor,expected=None):

@@ -290,7 +290,7 @@ def student_password_list(start,active):
  for student in rows:
   if student['group_code'] in scope:groups.setdefault(student['group_code'],[]).append(student)
  out=m.navbar()+"""<main class="catalog pwd-directory"><a href="/admin">← Управление</a>
- <h1>Пароли студентов</h1>
+ <h1>Смена пароля студента</h1>
  <p>Выберите студента, чтобы установить новый пароль без заявки. Для смены пароля нужна зарегистрированная учётная запись.</p>
  <style>
  .pwd-directory .pwd-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
@@ -338,7 +338,7 @@ def student_password_list(start,active):
   text.oninput=group.onchange=filter;filter();
  })();
  </script>"""
- return p.response(start,p.page('Пароли студентов',out))
+ return p.response(start,p.page('Смена пароля студента',out))
 
 
 def person(start,ident,error='',view='access',active=None,changed=False,selected=''):

@@ -181,7 +181,32 @@ async function request(action,exercise){
 }
 function merge(data){state={...data,timers:{...state.timers,...data.timers}};if(data.now)offset=data.now-Date.now();ready=true;render()}
 function duration(ms){const n=Math.max(0,Math.floor(ms/1000)),h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':')}
-function render(){for(const [key,p]of panels){const t=state.timers[key];p.label.hidden=own;const text=p.notice|| (review?(t?'Время до последнего изменения: '+duration(t.last_edit-t.started):'Время работы не зафиксировано'):(t?'С первого изменения кода: '+duration(Date.now()+offset-t.started):'Время редактирования считается с первой правки кода.'));if(p.label.textContent!==text)p.label.textContent=text;p.label.title=review?'Зафиксированный интервал между первым и последним изменением кода':'Время с первого изменения кода, включая перерывы и закрытие страницы';}}
+function render(){
+ for(const [key,p] of panels){
+  const t=state.timers[key];
+  p.label.hidden=own;
+  const passed=p.box.dataset.codePassed==='true';
+  const fixed=review||window.__COURSE_COMPLETED__||seed?.completedReview||passed;
+  const end=passed?(state.accepted?.[key]??p.checkedAt??t?.last_edit):t?.last_edit;
+  let text=fixed?'Время работы не зафиксировано':'Отсчёт начнётся с первой правки кода.';
+  if(t)text=fixed?(passed?'Решено за ':'Время работы · ')+duration(end-t.started)
+                 :'С первой правки · '+duration(Date.now()+offset-t.started);
+  if(p.label.textContent!==(p.notice||text))p.label.textContent=p.notice||text;
+  p.label.title=fixed?'От первой правки до проверки или последнего изменения':'С первой правки, включая перерывы';
+ }
+}
+document.addEventListener('course-task-checked',event=>{
+ const key=String(event.detail?.key),p=panels.get(key);
+ if(!p||own||review)return;
+ if(event.detail.passed&&p.box.dataset.codePassed==='true'){
+  p.checkedAt??=Date.now()+offset;
+  if(p.edited&&ready){
+   p.edited=false;
+   request('GET').then(merge).catch(()=>{p.edited=true});
+  }
+ }
+ render();
+});
 // Keep one request in flight. Changing a field while saving queues its latest edit.
 const queue=new Set();
 let running=false,wakeup=0,retryAt=0,nextWrite=0,failures=0;
@@ -237,8 +262,11 @@ function scan(){
  const code=box.querySelector(':scope > .solution-editor > textarea')||box.querySelector('textarea:not(.python-stdin)');if(!code)return;
  const key=box.dataset.editorKey||box.dataset.compilerKey||box.dataset.exerciseKey||code.id||box.id||'compiler-'+index;
  if(panels.get(key)?.code===code||panels.get(key)?.code.isConnected)return;const label=document.createElement('span');label.className='exercise-time';label.dataset.exercise=key;code.insertAdjacentElement('afterend',label);
- const p={label,code,last:code.value,due:0,notice:""};panels.set(key,p);
+ const p={label,box,code,last:code.value,due:0,notice:""};panels.set(key,p);
  code.addEventListener('input',()=>{const changed=code.value!==p.last;p.last=code.value;if(!changed||review||own||code.readOnly||code.disabled)return;const now=Date.now();
+ p.edited=true;p.checkedAt=null;
+ if(state.accepted)delete state.accepted[key];
+ render();
  if(state.timers[key]||queue.has(key))return;
  if(!queue.has(key))p.firstPending=now;
  p.due=state.timers[key]||running?Math.min(now+750,(p.firstPending||now)+5000):now;

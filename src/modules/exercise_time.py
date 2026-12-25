@@ -65,7 +65,10 @@ def completed(db,account,course):
 
 def snapshot(db,account,course):
  import admin_settings
- return {'course':course,'account_id':account,
+ accepted={}
+ if course=='python' and account is not None:
+  accepted=dict(db.execute('SELECT exercise,coalesce(passed_at,updated*1000) FROM exercise_checks WHERE owner=? AND passed=1',('student:'+str(account),)))
+ return {'accepted':accepted,'course':course,'account_id':account,
          'revision':admin_settings.revision(db,account,course) if account is not None else 0,
          'timers':read(db,account,course) if account is not None else {},
          'now':time.time_ns()//1_000_000}

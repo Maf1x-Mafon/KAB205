@@ -285,7 +285,7 @@ def student_settings(start,notice=''):
   can_transfer=academic.role(ADMIN_CONTEXT.get()) in academic.GROUP_MANAGERS
  n=total()
  opts=''.join(f'<option>{html.escape(g)}</option>' for g in p.GROUPS)
- out=navbar()+f'<main class="catalog"><h1>Управление учениками</h1><p role="status">{html.escape(notice)}</p><p class="student-tools-bar"><a class="button" href="/admin/students/add">＋ Добавить студента</a> {'<a class="button secondary" href="/admin/academics">Группы и импорт</a>' if can_transfer else ''} {'<a class="button secondary" href="/admin/students?view=password">Пароли студентов</a>' if can_password else ''}</p>'
+ out=navbar()+f'<main class="catalog"><h1>Управление учениками</h1><p role="status">{html.escape(notice)}</p><p class="student-tools-bar"><a class="button" href="/admin/students/add">＋ Добавить студента</a> {'<a class="button secondary" href="/admin/academics">Группы и импорт</a>' if can_transfer else ''} {'<a class="button secondary" href="/admin/students?view=password">Смена пароля студента</a>' if can_password else ''}</p>'
  out+='<div class="student-search"><label>Поиск студента<input type="search" id="student-search" placeholder="Имя, фамилия или почта" autocomplete="off"></label><label>Группа<select id="student-group"><option value="">Все группы</option>'+''.join('<option>'+html.escape(g)+'</option>' for g in p.GROUPS)+'</select></label><button type="button" id="collapse-groups">Свернуть все</button><p id="search-count" role="status"></p></div>'
  for group in p.GROUPS:
   course_count=totals[group]
